@@ -31,6 +31,7 @@ English, light and dark, on a computer and a phone. Needs no external services a
 | **Imports** | Reports of other tools become evidence, and their findings wait for your decision |
 | **Reports** | Executive summary, technical report, action plan and comparison as PDF, CSV and JSON |
 | **Webhooks** | Signed messages to another application when an assessment is completed or a risk becomes critical. Off at first |
+| **Single sign-on** | With Keycloak or another OpenID Connect provider, which then decides the roles. Off at first |
 | **Organisations** | Several in one installation, isolated from each other, with five roles and an audit log that cannot be changed |
 
 ## Try it
@@ -80,6 +81,7 @@ format is refused. See [import formats](docs/import-formats.md).
 
 - [Installation](docs/installation.md): Docker Compose, https, every setting, without Docker
 - [Administration](docs/administration.md): roles, backup and restore, updates, retention, redaction
+- [Single sign-on](docs/single-sign-on.md): settings, an example with Keycloak, roles
 - [Reports](docs/reports.md): what they contain and how the result is counted
 - [Import formats](docs/import-formats.md), [webhooks](docs/webhooks.md) and [API](docs/api.md)
 - [Architecture](docs/architecture.md): the parts, and how organisations are isolated
@@ -89,7 +91,6 @@ format is refused. See [import formats](docs/import-formats.md).
 
 - It sends no email. Password links are given to people by hand, and due dates are seen on the dashboard.
 - An organisation has one webhook, with two events.
-- There is no single sign-on.
 - Uploaded files are not checked for malware. They are only downloaded, never opened by the server or shown in a page.
 - Redaction finds known patterns, not everything. Read a report before giving it to others.
 
