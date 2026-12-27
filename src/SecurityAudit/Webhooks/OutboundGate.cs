@@ -8,7 +8,7 @@ namespace SecurityAudit.Webhooks;
 public sealed class BlockedAddressException() : Exception("The address is not allowed.");
 
 /// <summary>
-/// The only way out of the server. The address is checked when the connection is made, after the name has been resolved,
+/// The way out for addresses that people type in. The address is checked when the connection is made, after the name has been resolved,
 /// and the connection goes to the checked address itself, so a name that changes in between gets nowhere. Redirects are
 /// never followed, and no proxy or cookies are used. The rules are those of webhook-delivery-kit.
 /// </summary>

@@ -76,6 +76,8 @@ public sealed class User
     public required string Name { get; set; }
     /// <summary>Null until the person has opened the setup link and chosen a password.</summary>
     public string? PasswordHash { get; set; }
+    /// <summary>The person at the single sign-on provider ("sub"). Null for a person who signs in only here.</summary>
+    public string? OidcSubject { get; set; }
     public bool IsPlatformAdmin { get; set; }
     public bool Disabled { get; set; }
     public string Language { get; set; } = "en";
@@ -101,6 +103,11 @@ public sealed class Session
     public DateTime LastSeenAt { get; set; }
     public DateTime ExpiresAt { get; set; }
     public string? UserAgent { get; set; }
+    /// <summary>The person and the session at the single sign-on provider that this session came from. Null after a password.</summary>
+    public string? SsoSubject { get; set; }
+    public string? SsoSessionId { get; set; }
+    /// <summary>For signing out at the provider too, encrypted with the application's data protection keys.</summary>
+    public string? IdToken { get; set; }
 }
 
 /// <summary>A single-use link with which a person chooses a password. The application sends no email: an administrator passes it on.</summary>

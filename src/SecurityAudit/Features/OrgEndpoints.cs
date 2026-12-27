@@ -12,7 +12,8 @@ public static class OrgEndpoints
     public sealed record OrganizationChange(string Name, string? BusinessId, string? Industry, OrgSettings Settings);
     public sealed record CategoryView(Guid Id, string Key, string Name, int Controls);
     public sealed record CategoryRequest(string Name);
-    public sealed record MemberView(Guid UserId, string Name, string Email, Role Role, bool Pending, bool Disabled, bool TotpEnabled, DateTime? LastSignInAt);
+    /// <param name="RoleFromProvider">The next single sign-on decides the role again.</param>
+    public sealed record MemberView(Guid UserId, string Name, string Email, Role Role, bool Pending, bool Disabled, bool TotpEnabled, bool SingleSignOn, bool RoleFromProvider, DateTime? LastSignInAt);
     public sealed record MemberRequest(string Name, string Email, Role Role);
     public sealed record RoleRequest(Role Role);
     public sealed record TokenView(Guid Id, string Name, DateTime CreatedAt, DateTime ExpiresAt, DateTime? LastUsedAt);
@@ -74,9 +75,13 @@ public static class OrgEndpoints
             await db.SaveChangesAsync(cancel);
         }).Needs(Permission.Audit);
 
-        group.MapGet("/members", async (AuditDb db, CancellationToken cancel) => await db.Memberships.OrderBy(m => m.User!.Name)
-            .Select(m => new MemberView(m.UserId, m.User!.Name, m.User.Email, m.Role, m.User.PasswordHash == null, m.User.Disabled, m.User.TotpEnabled, m.User.LastSignInAt)).ToListAsync(cancel)).Needs(Permission.Manage);
-        group.MapPost("/members", AddMemberAsync).Needs(Permission.Manage);
+        group.MapGet("/members", async (AuditDb db, Tenant tenant, AppSettings settings, CancellationToken cancel) =>
+        {
+            var provided = await SsoAccounts.OrganizationAsync(db, settings, cancel) == tenant.OrganizationId;
+            return await db.Memberships.OrderBy(m => m.User!.Name).Select(m => new MemberView(m.UserId, m.User!.Name, m.User.Email, m.Role, m.User.PasswordHash == null && m.User.OidcSubject == null,
+                m.User.Disabled, m.User.TotpEnabled, m.User.OidcSubject != null, provided && m.User.OidcSubject != null, m.User.LastSignInAt)).ToListAsync(cancel);
+        }).Needs(Permission.Manage);
+        group.MapPost("/members", AddMemberAsync).NeedsLocalLogin().Needs(Permission.Manage);
         group.MapPut("/members/{user:guid}", async (Guid user, RoleRequest request, AuditDb db, Tenant tenant, AuditLog audit, CancellationToken cancel) =>
         {
             await using var transaction = await db.Database.BeginTransactionAsync(cancel);
@@ -103,11 +108,15 @@ public static class OrgEndpoints
             {
                 throw AppException.Conflict("shared_account", "This account is used elsewhere too. Ask the platform administrator for the link.");
             }
+            if (member.User.OidcSubject is not null)
+            {
+                throw AppException.Conflict("sso_account", "This person signs in with single sign-on and needs no password here.");
+            }
             var token = await AuthEndpoints.NewLinkAsync(db, user, clock.UtcNow(), cancel);
             audit.Add("member.link_created", "user", user, member.User.Name);
             await db.SaveChangesAsync(cancel);
             return new PlatformEndpoints.LinkToken(user, token);
-        }).Needs(Permission.Manage);
+        }).NeedsLocalLogin().Needs(Permission.Manage);
 
         group.MapGet("/import-tokens", async (AuditDb db, CancellationToken cancel) => await db.ImportTokens.OrderBy(t => t.Name)
             .Select(t => new TokenView(t.Id, t.Name, t.CreatedAt, t.ExpiresAt, t.LastUsedAt)).ToListAsync(cancel)).Needs(Permission.Manage);
@@ -151,7 +160,7 @@ public static class OrgEndpoints
     public static Task<Organization> CurrentOrganizationAsync(this AuditDb db, Tenant tenant, CancellationToken cancel) =>
         db.Organizations.SingleAsync(o => o.Id == tenant.OrganizationId, cancel);
 
-    private static async Task ChangeOrganizationAsync(OrganizationChange request, AuditDb db, Tenant tenant, AuditLog audit, WebhookOutbox webhooks, CancellationToken cancel)
+    private static async Task ChangeOrganizationAsync(OrganizationChange request, AuditDb db, Tenant tenant, AuditLog audit, WebhookOutbox webhooks, AppSettings settings, CancellationToken cancel)
     {
         var o = await db.CurrentOrganizationAsync(tenant, cancel);
         var s = request.Settings ?? throw AppException.Invalid("settings", "This is required.");
@@ -173,7 +182,13 @@ public static class OrgEndpoints
             Check.Range(auditDays, "auditRetentionDays", 90, 3650);
         }
         s.RedactionTerms = [.. (s.RedactionTerms ?? []).Select(t => Check.Optional(t, "redactionTerms", 100)).Where(t => t.Length > 1).Distinct(StringComparer.OrdinalIgnoreCase).Take(200)];
-        o.Name = Check.Required(request.Name, "name", 160);
+        var name = Check.Required(request.Name, "name", 160);
+        // Neither away from the name in the setting nor to it: the roles of single sign-on follow the name.
+        if (settings.Sso is { Organization: not null } sso && sso.Names(o.Name) != sso.Names(name))
+        {
+            throw AppException.Conflict("sso_organization_name", "The roles of single sign-on follow this name. Change OIDC_ORGANIZATION on the server first.");
+        }
+        o.Name = name;
         o.BusinessId = Check.Optional(request.BusinessId, "businessId", 40);
         o.Industry = Check.Optional(request.Industry, "industry", 80);
         var reclassify = (o.Settings.MediumFrom, o.Settings.HighFrom, o.Settings.CriticalFrom) != (s.MediumFrom, s.HighFrom, s.CriticalFrom);

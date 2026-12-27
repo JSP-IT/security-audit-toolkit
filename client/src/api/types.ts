@@ -111,6 +111,11 @@ export interface AuditRow {
   detail: string;
 }
 
+export interface AutomaticSignIn {
+  redirect: boolean;
+  signedOut: boolean;
+}
+
 export interface CategoryRequest {
   name: string;
 }
@@ -363,6 +368,8 @@ export interface Info {
   needsSetup: boolean;
   demo: boolean;
   maxUploadBytes: number;
+  localLogin: boolean;
+  singleSignOn: SingleSignOnInfo | null;
 }
 
 export interface ItemChangeView {
@@ -445,6 +452,8 @@ export interface Me {
   language: string;
   isPlatformAdmin: boolean;
   totpEnabled: boolean;
+  hasPassword: boolean;
+  singleSignOn: boolean;
   organizations: OrgRole[];
 }
 
@@ -462,6 +471,8 @@ export interface MemberView {
   pending: boolean;
   disabled: boolean;
   totpEnabled: boolean;
+  singleSignOn: boolean;
+  roleFromProvider: boolean;
   lastSignInAt: string | null;
 }
 
@@ -788,6 +799,14 @@ export interface SignInRequest {
   code: string | null;
 }
 
+export interface SignOutAnswer {
+  redirect: string | null;
+}
+
+export interface SingleSignOnInfo {
+  name: string | null;
+}
+
 export interface SourceItem {
   assessmentId: string;
   assessmentTitle: string;
@@ -878,6 +897,7 @@ export interface UserRow {
   disabled: boolean;
   pending: boolean;
   totpEnabled: boolean;
+  singleSignOn: boolean;
   lastSignInAt: string | null;
   organizations: string[];
 }

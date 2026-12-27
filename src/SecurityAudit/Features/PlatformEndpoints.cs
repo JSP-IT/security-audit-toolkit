@@ -15,7 +15,7 @@ public static class PlatformEndpoints
 {
     public sealed record OrganizationRow(Guid Id, string Name, string? Industry, DateTime CreatedAt, int Members, int Assessments, int OverdueAssessments, int OpenRisks, int CriticalRisks, decimal? LatestScore, bool IsMember);
     public sealed record OrganizationRequest(string Name, string? BusinessId, string? Industry, string Language);
-    public sealed record UserRow(Guid Id, string Name, string Email, bool IsPlatformAdmin, bool Disabled, bool Pending, bool TotpEnabled, DateTime? LastSignInAt, IReadOnlyList<string> Organizations);
+    public sealed record UserRow(Guid Id, string Name, string Email, bool IsPlatformAdmin, bool Disabled, bool Pending, bool TotpEnabled, bool SingleSignOn, DateTime? LastSignInAt, IReadOnlyList<string> Organizations);
     public sealed record UserRequest(string Name, string Email, string Language, bool IsPlatformAdmin);
     public sealed record UserChange(bool Disabled, bool IsPlatformAdmin);
     public sealed record LinkToken(Guid UserId, string? Token);
@@ -32,7 +32,7 @@ public static class PlatformEndpoints
         {
             var pattern = Common.Pattern(search);
             return await db.Users.Where(u => pattern == null || EF.Functions.ILike(u.Name, pattern, Common.EscapeCharacter) || EF.Functions.ILike(u.Email, pattern, Common.EscapeCharacter)).OrderBy(u => u.Name).ThenBy(u => u.Id)
-                .Select(u => new UserRow(u.Id, u.Name, u.Email, u.IsPlatformAdmin, u.Disabled, u.PasswordHash == null, u.TotpEnabled, u.LastSignInAt,
+                .Select(u => new UserRow(u.Id, u.Name, u.Email, u.IsPlatformAdmin, u.Disabled, u.PasswordHash == null && u.OidcSubject == null, u.TotpEnabled, u.OidcSubject != null, u.LastSignInAt,
                     db.Memberships.IgnoreQueryFilters().Where(m => m.UserId == u.Id).Select(m => m.Organization!.Name).OrderBy(n => n).ToList())).PageAsync(page, pageSize, cancel);
         });
         platform.MapPost("/users", async (UserRequest request, AuditDb db, AuditLog audit, TimeProvider clock, CancellationToken cancel) =>
@@ -43,7 +43,7 @@ public static class PlatformEndpoints
             audit.Add("platform.user_created", "user", user.Id, user.Name);
             await db.SaveChangesAsync(cancel);
             return new LinkToken(user.Id, token);
-        });
+        }).NeedsLocalLogin();
         platform.MapPut("/users/{id:guid}", ChangeUserAsync);
         platform.MapPost("/users/{id:guid}/setup-link", async (Guid id, AuditDb db, AuditLog audit, TimeProvider clock, CancellationToken cancel) =>
         {
@@ -52,14 +52,14 @@ public static class PlatformEndpoints
             audit.Add("platform.link_created", "user", user.Id, user.Name);
             await db.SaveChangesAsync(cancel);
             return new LinkToken(user.Id, token);
-        });
+        }).NeedsLocalLogin();
         platform.MapPost("/users/{id:guid}/reset-totp", async (Guid id, AuditDb db, AuditLog audit, CancellationToken cancel) =>
         {
             var user = await db.Users.SingleOrDefaultAsync(u => u.Id == id, cancel) ?? throw AppException.NotFound();
             (user.TotpEnabled, user.TotpSecret, user.RecoveryCodeHashes) = (false, null, []);
             audit.Add("platform.totp_reset", "user", user.Id, user.Name);
             await db.SaveChangesAsync(cancel);
-        });
+        }).NeedsLocalLogin();
         platform.MapGet("/audit", async (int? page, int? pageSize, AuditDb db, CancellationToken cancel) =>
             await db.AuditEvents.Where(a => a.OrganizationId == null).OrderByDescending(a => a.Id)
                 .Select(a => new OrgEndpoints.AuditRow(a.Id, a.At, a.Actor, a.Action, a.EntityType, a.EntityId, a.Detail)).PageAsync(page, pageSize, cancel));
@@ -98,8 +98,12 @@ public static class PlatformEndpoints
     }
 
     /// <summary>The creator becomes the first administrator of the organisation, so that it can be used at once.</summary>
-    private static async Task<Created> CreateOrganizationAsync(OrganizationRequest request, AuditDb db, Tenant tenant, CurrentUser current, AuditLog audit, TimeProvider clock, CancellationToken cancel)
+    private static async Task<Created> CreateOrganizationAsync(OrganizationRequest request, AuditDb db, Tenant tenant, CurrentUser current, AuditLog audit, AppSettings settings, TimeProvider clock, CancellationToken cancel)
     {
+        if (settings.Sso is { Organization: null } && await db.Organizations.AnyAsync(cancel))
+        {
+            throw AppException.Conflict("sso_organization", "The roles of single sign-on are for the only organisation. Set OIDC_ORGANIZATION on the server before making another one.");
+        }
         var organization = new Organization
         {
             Name = Check.Required(request.Name, "name", 160),
@@ -108,15 +112,21 @@ public static class PlatformEndpoints
             Language = Check.Language(request.Language),
             CreatedAt = clock.UtcNow(),
         };
-        tenant.Enter(organization.Id, Role.OrgAdmin);
-        db.Organizations.Add(organization);
-        db.Memberships.Add(new Membership { OrganizationId = organization.Id, UserId = current.Required.Id, Role = Role.OrgAdmin, CreatedAt = clock.UtcNow() });
-        var (categories, templates) = Catalogue.For(organization.Id, organization.Language, clock.UtcNow());
-        db.Categories.AddRange(categories);
-        db.Templates.AddRange(templates);
+        AddOrganization(db, tenant, organization, current.Required);
         audit.Add("organization.created", "organization", organization.Id, organization.Name);
         await db.SaveChangesAsync(cancel);
         return new Created(organization.Id);
+    }
+
+    /// <summary>Adds an organisation with its first administrator and the ready-made categories and templates. The caller saves.</summary>
+    public static void AddOrganization(AuditDb db, Tenant tenant, Organization organization, User admin)
+    {
+        tenant.Enter(organization.Id, Role.OrgAdmin);
+        db.Organizations.Add(organization);
+        db.Memberships.Add(new Membership { OrganizationId = organization.Id, UserId = admin.Id, Role = Role.OrgAdmin, CreatedAt = organization.CreatedAt });
+        var (categories, templates) = Catalogue.For(organization.Id, organization.Language, organization.CreatedAt);
+        db.Categories.AddRange(categories);
+        db.Templates.AddRange(templates);
     }
 
     /// <summary>Deletes everything of the organisation. The name is asked again, so that a slip does not do it.</summary>

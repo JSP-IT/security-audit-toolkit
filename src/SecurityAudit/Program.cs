@@ -70,7 +70,12 @@ builder.Services.AddSingleton<OutboundGate>();
 builder.Services.AddSingleton<WebhookService>();
 builder.Services.AddHostedService(services => services.GetRequiredService<WebhookService>());
 
-builder.Services.AddAuthentication(SessionHandler.SchemeName).AddScheme<AuthenticationSchemeOptions, SessionHandler>(SessionHandler.SchemeName, null);
+var authentication = builder.Services.AddAuthentication(SessionHandler.SchemeName).AddScheme<AuthenticationSchemeOptions, SessionHandler>(SessionHandler.SchemeName, null);
+builder.Services.AddScoped<SsoAccounts>();
+if (settings.Sso is { } sso)
+{
+    authentication.AddSingleSignOn(sso, settings.RequireHttps);
+}
 // Closed by default: an endpoint without its own rule needs a session.
 builder.Services.AddAuthorizationBuilder().SetFallbackPolicy(new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 builder.Services.AddProblemDetails();
@@ -151,7 +156,8 @@ app.UseExceptionHandler();
 if (settings.RequireHttps)
 {
     app.UseHsts();
-    app.Use((http, next) => http.Request.IsHttps || http.Request.Path == "/health" ? next(http)
+    // The provider can tell about a sign-out inside the server's own network. The signature of its message is checked.
+    app.Use((http, next) => http.Request.IsHttps || http.Request.Path == "/health" || http.Request.Path == BackchannelLogout.Path ? next(http)
         : throw new AppException(403, "https", "Use an encrypted connection (https)."));
 }
 app.UseDefaultFiles();
@@ -166,9 +172,10 @@ app.UseRateLimiter();
 app.Use((http, next) =>
 {
     // Another site cannot add this header without a permission that this server never gives, so it stops forged requests
-    // together with the SameSite cookie. The ingest endpoint has no cookie and needs a token instead.
+    // together with the SameSite cookie. The ingest endpoint and the provider's message
+    // about a sign-out have no cookie and need a token instead.
     var changes = !(HttpMethods.IsGet(http.Request.Method) || HttpMethods.IsHead(http.Request.Method) || HttpMethods.IsOptions(http.Request.Method));
-    return changes && http.Request.Headers["X-Requested-With"] != "security-audit-toolkit" && http.Request.Path != "/api/v1/ingest"
+    return changes && http.Request.Headers["X-Requested-With"] != "security-audit-toolkit" && http.Request.Path != "/api/v1/ingest" && http.Request.Path != BackchannelLogout.Path
         ? throw new AppException(403, "header", "The header X-Requested-With is missing.") : next(http);
 });
 app.UseAuthentication();
@@ -189,6 +196,7 @@ RiskEndpoints.Map(org);
 DashboardEndpoints.Map(org);
 ReportEndpoints.Map(org);
 WebhookEndpoints.Map(org);
+SingleSignOn.Map(app);
 api.MapFallback("{*path}", () => { throw AppException.NotFound(); }).AllowAnonymous().ExcludeFromDescription();
 app.MapFallbackToFile("index.html").AllowAnonymous();
 
@@ -198,6 +206,11 @@ await using (var scope = app.Services.CreateAsyncScope())
     await db.Database.MigrateAsync();
     if (args is ["--recover", var email])
     {
+        if (!settings.LocalLogin)
+        {
+            Console.WriteLine("Passwords are not in use. Give the person the role platform-admin at the single sign-on provider, or if the provider is lost, set AUTH_LOCAL_LOGIN=true, start the application again and repeat this command.");
+            return 1;
+        }
         var token = await PlatformEndpoints.RecoverAsync(db, scope.ServiceProvider.GetRequiredService<AuditLog>(), TimeProvider.System, email, CancellationToken.None);
         Console.WriteLine(token is null ? "This is not the address of an open platform administrator account."
             : $"Open this page of the application within 7 days and choose a new password: /set-password#{token}");
@@ -207,10 +220,11 @@ await using (var scope = app.Services.CreateAsyncScope())
     {
         await scope.ServiceProvider.GetRequiredService<DemoData>().AddAsync(language, CancellationToken.None);
     }
-    else if (settings.SetupCode is null && !await db.Users.AnyAsync())
+    else if (settings.LocalLogin && settings.SetupCode is null && await AuthEndpoints.NeedsSetupAsync(db, CancellationToken.None))
     {
         app.Logger.LogWarning("No administrator yet. Open the application and use this setup code: {Code}", app.Services.GetRequiredService<SetupGate>().Code);
     }
+    await SsoAccounts.CheckAsync(db, settings, CancellationToken.None);
 }
 await app.RunAsync();
 return 0;

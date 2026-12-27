@@ -17,12 +17,21 @@ public static class AuthEndpoints
     private const int MaxFailures = 5;
     private static readonly TimeSpan LockTime = TimeSpan.FromMinutes(15);
 
-    public sealed record Info(string Version, bool NeedsSetup, bool Demo, int MaxUploadBytes);
+    /// <param name="LocalLogin">Whether people sign in with a password. False only with single sign-on.</param>
+    /// <param name="SingleSignOn">Null when it is off.</param>
+    public sealed record Info(string Version, bool NeedsSetup, bool Demo, int MaxUploadBytes, bool LocalLogin, SingleSignOnInfo? SingleSignOn);
+    /// <param name="Name">The name of the provider for the button. Null: say "single sign-on".</param>
+    public sealed record SingleSignOnInfo(string? Name);
+    /// <param name="Redirect">Go to the provider without asking.</param>
+    /// <param name="SignedOut">The person has just signed out: say so.</param>
+    public sealed record AutomaticSignIn(bool Redirect, bool SignedOut);
+    /// <param name="Redirect">Where to go to sign out at the single sign-on provider too. Null: stay here.</param>
+    public sealed record SignOutAnswer(string? Redirect);
     public sealed record SetupRequest(string Code, string Name, string Email, string Password, string Language);
     public sealed record SignInRequest(string Email, string Password, string? Code);
     public sealed record SignInAnswer(bool NeedsCode);
     public sealed record OrgRole(Guid Id, string Name, Role Role);
-    public sealed record Me(Guid Id, string Name, string Email, string Language, bool IsPlatformAdmin, bool TotpEnabled, IReadOnlyList<OrgRole> Organizations);
+    public sealed record Me(Guid Id, string Name, string Email, string Language, bool IsPlatformAdmin, bool TotpEnabled, bool HasPassword, bool SingleSignOn, IReadOnlyList<OrgRole> Organizations);
     /// <param name="Name">Null keeps the present name.</param>
     public sealed record ProfileRequest(string? Name, string Language);
     public sealed record PasswordRequest(string Current, string Password);
@@ -38,12 +47,19 @@ public static class AuthEndpoints
     {
         var open = api.MapGroup("").WithTags("Sign-in").AllowAnonymous();
         open.MapGet("/info", async (AuditDb db, AppSettings settings, CancellationToken cancel) =>
-            new Info(AppVersion.Value, !await db.Users.AnyAsync(cancel), settings.DemoData is not null, settings.MaxUploadBytes));
-        open.MapPost("/setup", SetupAsync).RequireRateLimiting("sign-in");
-        open.MapPost("/sign-in", SignInAsync).RequireRateLimiting("sign-in");
+            new Info(AppVersion.Value, settings.LocalLogin && await NeedsSetupAsync(db, cancel), settings.DemoData is not null, settings.MaxUploadBytes, settings.LocalLogin,
+                settings.Sso is { } sso ? new SingleSignOnInfo(sso.ProviderName) : null));
+        open.MapPost("/setup", SetupAsync).NeedsLocalLogin().RequireRateLimiting("sign-in");
+        open.MapPost("/sign-in", SignInAsync).NeedsLocalLogin().RequireRateLimiting("sign-in");
+        // A change, because the answer is given once: it takes away or leaves a short-lived cookie.
+        open.MapPost("/sign-in/automatic", (HttpContext http, AppSettings settings) =>
+        {
+            var (redirect, signedOut) = SingleSignOn.Automatic(http, settings);
+            return new AutomaticSignIn(redirect, signedOut);
+        });
         open.MapPost("/setup-links/check", async (LinkRequest request, AuditDb db, TimeProvider clock, CancellationToken cancel) =>
-            await FindLinkAsync(db, request.Token, clock, cancel) is { User: { } user } ? new LinkInfo(user.Name, user.Email) : throw LinkGone()).RequireRateLimiting("sign-in");
-        open.MapPost("/setup-links/use", UseLinkAsync).RequireRateLimiting("sign-in");
+            await FindLinkAsync(db, request.Token, clock, cancel) is { User: { } user } ? new LinkInfo(user.Name, user.Email) : throw LinkGone()).NeedsLocalLogin().RequireRateLimiting("sign-in");
+        open.MapPost("/setup-links/use", UseLinkAsync).NeedsLocalLogin().RequireRateLimiting("sign-in");
 
         var me = api.MapGroup("/me").WithTags("Own account");
         me.MapGet("", MeAsync);
@@ -59,10 +75,12 @@ public static class AuthEndpoints
         });
         me.MapPost("/sign-out", async (HttpContext http, CurrentUser current, AuditDb db, AppSettings settings, CancellationToken cancel) =>
         {
-            await db.Sessions.Where(s => s.Id == current.Session!.Id).ExecuteDeleteAsync(cancel);
+            var session = current.Session!;
+            await db.Sessions.Where(s => s.Id == session.Id).ExecuteDeleteAsync(cancel);
             SessionHandler.RemoveCookie(http, settings);
+            return new SignOutAnswer(await SingleSignOn.SignOutAddressAsync(http, settings, session, cancel));
         });
-        me.MapPut("/password", ChangePasswordAsync).RequireRateLimiting("sign-in");
+        me.MapPut("/password", ChangePasswordAsync).NeedsLocalLogin().RequireRateLimiting("sign-in");
         me.MapGet("/sessions", async (CurrentUser current, AuditDb db, TimeProvider clock, CancellationToken cancel) =>
         {
             var (user, session, now) = (current.Required.Id, current.Session!.Id, clock.UtcNow());
@@ -85,8 +103,8 @@ public static class AuthEndpoints
             user.TotpSecret = Protector(protection).Protect(secret);
             await db.SaveChangesAsync(cancel);
             return new TotpStart(secret, $"otpauth://totp/Security%20Audit%20Toolkit:{Uri.EscapeDataString(user.Email)}?secret={secret}&issuer=Security%20Audit%20Toolkit");
-        });
-        me.MapPost("/totp/enable", EnableTotpAsync).RequireRateLimiting("sign-in");
+        }).NeedsLocalLogin();
+        me.MapPost("/totp/enable", EnableTotpAsync).NeedsLocalLogin().RequireRateLimiting("sign-in");
         me.MapPost("/totp/disable", async (TotpRequest request, CurrentUser current, AuditDb db, AuditLog audit, IDataProtectionProvider protection, TimeProvider clock, CancellationToken cancel) =>
         {
             var user = current.Required;
@@ -97,17 +115,20 @@ public static class AuthEndpoints
             (user.TotpEnabled, user.TotpSecret, user.RecoveryCodeHashes) = (false, null, []);
             audit.Add("account.totp_disabled");
             await db.SaveChangesAsync(cancel);
-        }).RequireRateLimiting("sign-in");
+        }).NeedsLocalLogin().RequireRateLimiting("sign-in");
     }
 
     private static IDataProtector Protector(IDataProtectionProvider protection) => protection.CreateProtector("totp");
+
+    /// <summary>Until there is a platform administrator. People from single sign-on may be here already, without that right.</summary>
+    public static async Task<bool> NeedsSetupAsync(AuditDb db, CancellationToken cancel) => !await db.Users.AnyAsync(u => u.IsPlatformAdmin, cancel);
 
     private static async Task SetupAsync(SetupRequest request, HttpContext http, SetupGate gate, AuditDb db, AuditLog audit, AppSettings settings, TimeProvider clock, CancellationToken cancel)
     {
         await gate.Lock.WaitAsync(cancel);
         try
         {
-            if (await db.Users.AnyAsync(cancel))
+            if (!await NeedsSetupAsync(db, cancel))
             {
                 throw AppException.Conflict("setup_done", "The first administrator already exists.");
             }
@@ -221,7 +242,7 @@ public static class AuthEndpoints
         // The person's own memberships in every organisation: the only place besides the platform pages that looks across them.
         var organizations = await db.Memberships.IgnoreQueryFilters().Where(m => m.UserId == user.Id).OrderBy(m => m.Organization!.Name)
             .Select(m => new OrgRole(m.OrganizationId, m.Organization!.Name, m.Role)).ToListAsync(cancel);
-        return new Me(user.Id, user.Name, user.Email, user.Language, user.IsPlatformAdmin, user.TotpEnabled, organizations);
+        return new Me(user.Id, user.Name, user.Email, user.Language, user.IsPlatformAdmin, user.TotpEnabled, user.PasswordHash is not null, user.OidcSubject is not null, organizations);
     }
 
     private static async Task ChangePasswordAsync(PasswordRequest request, CurrentUser current, AuditDb db, AuditLog audit, CancellationToken cancel)
