@@ -229,6 +229,16 @@ test('a webhook is set up, and a failed test tells the reason', async () => {
   await accessible(page);
 });
 
+test('the auditor reads the audit log but not the other settings', async () => {
+  await open(auditorPage, 'Settings');
+  await expect(auditorPage.getByRole('link', { name: 'People' })).toHaveCount(0);
+  await auditorPage.getByRole('link', { name: 'Audit log' }).click();
+  await expect(auditorPage.getByRole('cell', { name: 'Webhook tested' })).toBeVisible();
+  await accessible(auditorPage);
+  await auditorPage.goto(`${organization}/settings/members`);
+  await expect(auditorPage.getByRole('heading', { name: 'Categories' })).toBeVisible();
+});
+
 test('every control is assessed and the assessment is completed', async () => {
   await open(auditorPage, 'Assessments');
   await auditorPage.getByRole('link', { name: 'Recovery check' }).click();

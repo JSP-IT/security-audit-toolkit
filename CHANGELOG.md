@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The setting `OUTBOUND_PRIVATE_HOSTS` for receivers in your own network, and `compose.webhooks.yaml`, which gives the
   application a way out when it is used with `compose.https.yaml`.
 
+### Changed
+
+- An auditor may read the audit log of the organisation, in *Settings → Audit log*.
+
 ## [0.1.0] - 2026-12-27
 
 First version.

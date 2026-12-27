@@ -55,8 +55,8 @@ turned on. All of those go through one gate, `Webhooks/OutboundGate.cs`.
 |---|---|---|---|---|
 | View: everything in the organisation, and reports | ✓ | ✓ | ✓ | ✓ |
 | Contribute: results, evidence, imports, risks, own actions | | ✓ | ✓ | ✓ |
-| Audit: assessments, templates, completing, accepting and closing risks | | | ✓ | ✓ |
-| Manage: people, settings, deleting, reopening, audit log | | | | ✓ |
+| Audit: assessments, templates, completing, accepting and closing risks, reading the audit log | | | ✓ | ✓ |
+| Manage: people, settings, deleting, reopening | | | | ✓ |
 
 The platform administrator is a separate right for organisations and accounts. It does not open the data of an
 organisation: for that the person needs a membership like everyone else.

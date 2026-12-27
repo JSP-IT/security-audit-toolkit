@@ -426,22 +426,23 @@ export default function Settings() {
   const manage = org.can('manage');
   const base = org.page('settings');
   if (!org.can('audit')) return <Alert>{t('error.forbidden')}</Alert>;
+  const categories = { to: `${base}/categories`, label: t('settings.categories') };
+  const audit = { to: `${base}/audit`, label: t('settings.audit') };
+  const tabs = manage
+    ? [
+        { to: base, label: t('settings.general'), end: true },
+        { to: `${base}/members`, label: t('settings.members') },
+        { to: `${base}/classification`, label: t('settings.classification') },
+        categories,
+        { to: `${base}/privacy`, label: t('settings.privacy') },
+        { to: `${base}/tokens`, label: t('settings.tokens') },
+        { to: `${base}/webhook`, label: t('settings.webhook') },
+        audit,
+      ]
+    : [categories, audit];
   return (
     <Page title={t('nav.settings')} intro={org.name}>
-      {manage && (
-        <Tabs
-          items={[
-            { to: base, label: t('settings.general'), end: true },
-            { to: `${base}/members`, label: t('settings.members') },
-            { to: `${base}/classification`, label: t('settings.classification') },
-            { to: `${base}/categories`, label: t('settings.categories') },
-            { to: `${base}/privacy`, label: t('settings.privacy') },
-            { to: `${base}/tokens`, label: t('settings.tokens') },
-            { to: `${base}/webhook`, label: t('settings.webhook') },
-            { to: `${base}/audit`, label: t('settings.audit') },
-          ]}
-        />
-      )}
+      <Tabs items={tabs} />
       <Loaded query={query}>
         {(data) =>
           manage ? (
@@ -457,7 +458,11 @@ export default function Settings() {
               <Route path="*" element={<Navigate to={base} replace />} />
             </Routes>
           ) : (
-            <Categories />
+            <Routes>
+              <Route path="categories" element={<Categories />} />
+              <Route path="audit" element={<Audit />} />
+              <Route path="*" element={<Navigate to={`${base}/categories`} replace />} />
+            </Routes>
           )
         }
       </Loaded>

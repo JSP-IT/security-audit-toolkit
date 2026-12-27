@@ -549,8 +549,8 @@ export const en = {
 
   'roleText.viewer': 'Sees everything of the organisation and downloads reports. Changes nothing.',
   'roleText.contributor': 'Records results, adds evidence and risks, and does the actions given to them.',
-  'roleText.auditor': 'Also makes assessments and templates, and accepts, verifies and closes risks.',
-  'roleText.orgAdmin': 'Also manages the people, the settings and the audit log.',
+  'roleText.auditor': 'Also makes assessments and templates, accepts, verifies and closes risks, and reads the audit log.',
+  'roleText.orgAdmin': 'Also manages the people and the settings.',
 
   'settings.general': 'Organisation',
   'settings.members': 'People',
