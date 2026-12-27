@@ -30,8 +30,10 @@ function watch(p: Page) {
 
 async function accessible(p: Page) {
   await p.waitForLoadState('networkidle');
+  // A button is pale while its request is on the way.
+  await expect(p.locator('button[type=submit]:disabled')).toHaveCount(0);
   const { violations } = await new AxeBuilder({ page: p }).analyze();
-  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ""}`).join(', ')}`)).toEqual([]);
 }
 
 async function open(p: Page, link: string, heading = link) {
@@ -63,7 +65,7 @@ test('the first administrator needs the code of the server', async () => {
   await page.getByLabel('Email address').fill('alex@example.com');
   await page.getByLabel('New password').fill(Password);
   await button(page, 'Create the account').click();
-  await expect(page.getByText('The setup code is wrong.')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveText('The setup code is wrong.');
   await expect(page.getByLabel('Setup code')).toBeFocused();
   await page.getByLabel('Setup code').fill(process.env.E2E_SETUP_CODE ?? '');
   await page.getByLabel('New password').fill(Password);
@@ -174,7 +176,7 @@ test('an action is assigned, done, and the risk is verified by another person', 
   await dialog.getByLabel('Title').fill('Repair the backup job');
   await dialog.getByLabel('Assignee').selectOption({ label: 'Alex Admin' });
   await dialog.getByLabel('Due').fill(inDays(7));
-  await button(dialog, 'Create').click();
+  await button(dialog, 'Save').click();
   await expect(dialog).toHaveCount(0);
   await accessible(auditorPage);
 
@@ -229,7 +231,7 @@ test('every control is assessed and the assessment is completed', async () => {
 async function makeReport(p: Page, kind: string, format: 'pdf' | 'csv' | 'json') {
   await open(p, 'Reports');
   await p.getByRole('radio', { name: kind }).check();
-  await p.getByLabel('Format').selectOption(format);
+  await p.getByLabel('Format', { exact: true }).selectOption(format);
   const download = p.waitForEvent('download');
   await button(p, 'Download the report').click();
   const file = await download;

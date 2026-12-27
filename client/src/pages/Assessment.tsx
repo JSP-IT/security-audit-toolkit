@@ -82,7 +82,7 @@ function Control({ item, assessment, locked }: { item: ItemView; assessment: Ass
         <div className="control-body">
           {item.guidance && <p>{item.guidance}</p>}
           <p className="small">
-            {t('template.weight')}: {item.weight}
+            {t('template.weight')}: {item.weight}{' '}
             {item.frameworks.map((f) => (
               <span key={f.framework + f.reference} className="tag">
                 {f.framework} {f.reference}

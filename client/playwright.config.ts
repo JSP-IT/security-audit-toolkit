@@ -10,6 +10,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
+    actionTimeout: 15_000,
     baseURL: process.env.E2E_URL ?? 'http://127.0.0.1:8510',
     // CI installs Chromium; elsewhere the Google Chrome of the computer is used.
     channel: process.env.CI ? undefined : 'chrome',
