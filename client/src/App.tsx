@@ -7,7 +7,7 @@ import { LanguageProvider, useSetLanguage, useText } from './i18n';
 import { Layout } from './Layout';
 import { Setup, SetPassword, SignIn } from './pages/Entrance';
 import { MeContext, OrgProvider, useMe } from './session';
-import { Alert, Empty, Loaded, ToastProvider } from './ui';
+import { Alert, Page, Loaded, ToastProvider } from './ui';
 
 // The entrance is small; each part of the application is loaded when it is opened.
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -32,9 +32,9 @@ const Platform = lazy(() => import('./pages/Platform'));
 function NotFound() {
   const { t } = useText();
   return (
-    <Empty icon="search" title={t('notFound.title')}>
-      {t('notFound.text')}
-    </Empty>
+    <Page title={t('notFound.title')}>
+      <p>{t('notFound.text')}</p>
+    </Page>
   );
 }
 
@@ -45,9 +45,9 @@ function Home() {
   if (last) return <Navigate to={`/o/${last.id}`} replace />;
   if (me.isPlatformAdmin) return <Navigate to="/platform" replace />;
   return (
-    <Empty icon="building" title={t('home.none')}>
-      {t('home.noneText')}
-    </Empty>
+    <Page title={t('home.none')}>
+      <p>{t('home.noneText')}</p>
+    </Page>
   );
 }
 

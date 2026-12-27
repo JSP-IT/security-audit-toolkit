@@ -189,6 +189,13 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AuditDb>();
     await db.Database.MigrateAsync();
+    if (args is ["--recover", var email])
+    {
+        var token = await PlatformEndpoints.RecoverAsync(db, scope.ServiceProvider.GetRequiredService<AuditLog>(), TimeProvider.System, email, CancellationToken.None);
+        Console.WriteLine(token is null ? "This is not the address of an open platform administrator account."
+            : $"Open this page of the application within 7 days and choose a new password: /set-password#{token}");
+        return token is null ? 1 : 0;
+    }
     if (settings.DemoData is { } language)
     {
         await scope.ServiceProvider.GetRequiredService<DemoData>().AddAsync(language, CancellationToken.None);

@@ -1,0 +1,881 @@
+{
+  "format": "security-audit-template",
+  "version": 1,
+  "name": "Pienyrityksen tietoturvan perustaso",
+  "description": "Kaikki osa-alueet, kolme kontrollia kussakin. Sopii vuosittaiseksi katselmukseksi.",
+  "controls": [
+    {
+      "categoryKey": "iam",
+      "categoryName": "Käyttäjä- ja käyttöoikeushallinta",
+      "code": "IAM-1",
+      "title": "Jokaisella on oma käyttäjätunnus",
+      "guidance": "Listaa järjestelmien käyttäjätunnukset. Etsi yhteiskäyttötunnukset ja tunnukset, joilla ei ole nimettyä omistajaa.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.16"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "5.1"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.AA-01"
+        }
+      ]
+    },
+    {
+      "categoryKey": "iam",
+      "categoryName": "Käyttäjä- ja käyttöoikeushallinta",
+      "code": "IAM-2",
+      "title": "Käyttöoikeudet päättyvät henkilön lähtiessä",
+      "guidance": "Vertaa viimeksi lähteneitä henkilöitä tunnuksiin, jotka ovat yhä käytössä.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.18"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "6.2"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.AA-05"
+        }
+      ]
+    },
+    {
+      "categoryKey": "iam",
+      "categoryName": "Käyttäjä- ja käyttöoikeushallinta",
+      "code": "IAM-3",
+      "title": "Käyttöoikeudet tarkistetaan vähintään kerran vuodessa",
+      "guidance": "Pyydä viimeisin tarkistus: kuka teki, milloin ja mitä poistettiin.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.18"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "6.8"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.AA-05"
+        }
+      ]
+    },
+    {
+      "categoryKey": "mfa",
+      "categoryName": "Monivaiheinen tunnistautuminen",
+      "code": "MFA-1",
+      "title": "Sähköposti ja pilvipalvelut vaativat monivaiheisen tunnistautumisen",
+      "guidance": "Tarkista palvelujen kirjautumiskäytännöt ja niiden poikkeukset.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.5"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "6.3"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.AA-03"
+        }
+      ]
+    },
+    {
+      "categoryKey": "mfa",
+      "categoryName": "Monivaiheinen tunnistautuminen",
+      "code": "MFA-2",
+      "title": "Etäyhteydet vaativat monivaiheisen tunnistautumisen",
+      "guidance": "VPN, etätyöpöytä ja palveluntarjoajien hallintatyökalut.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.5"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "6.4"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.AA-03"
+        }
+      ]
+    },
+    {
+      "categoryKey": "mfa",
+      "categoryName": "Monivaiheinen tunnistautuminen",
+      "code": "MFA-3",
+      "title": "Ylläpitotunnukset vaativat monivaiheisen tunnistautumisen",
+      "guidance": "Kaikki ylläpitotunnukset, myös hätätunnus ja toimittajien tunnukset.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.5"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "6.5"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.AA-03"
+        }
+      ]
+    },
+    {
+      "categoryKey": "backup-recovery",
+      "categoryName": "Varmuuskopiointi ja palautus",
+      "code": "BAC-1",
+      "title": "Tärkeät tiedot varmuuskopioidaan automaattisesti",
+      "guidance": "Vertaa tärkeiden järjestelmien luetteloa varmuuskopioinnin kattavuuteen. Muista pilvipalvelut.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.13"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "11.2"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.DS-11"
+        }
+      ]
+    },
+    {
+      "categoryKey": "backup-recovery",
+      "categoryName": "Varmuuskopiointi ja palautus",
+      "code": "BAC-2",
+      "title": "Yksi kopio on hyökkääjän ulottumattomissa",
+      "guidance": "Irrotettu tai muuttumaton kopio, jota tavalliset ylläpitotunnukset eivät voi poistaa.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.13"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "11.4"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.DS-11"
+        }
+      ]
+    },
+    {
+      "categoryKey": "backup-recovery",
+      "categoryName": "Varmuuskopiointi ja palautus",
+      "code": "BAC-3",
+      "title": "Palautusta on testattu vuoden sisällä",
+      "guidance": "Tuo restore-evidence-raportti tai liitä testin pöytäkirja.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.13"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "11.5"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.DS-11"
+        }
+      ]
+    },
+    {
+      "categoryKey": "update-management",
+      "categoryName": "Ohjelmistopäivitykset",
+      "code": "UPD-1",
+      "title": "Käyttöjärjestelmät päivittyvät automaattisesti",
+      "guidance": "Tarkista työasemien, palvelinten ja puhelinten päivitystila ja kriittisten päivitysten viive.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.8"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "7.3"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.PS-02"
+        }
+      ]
+    },
+    {
+      "categoryKey": "update-management",
+      "categoryName": "Ohjelmistopäivitykset",
+      "code": "UPD-2",
+      "title": "Sovellukset ja verkkolaitteet pidetään ajan tasalla",
+      "guidance": "Selaimet, toimisto-ohjelmat, palomuurit, reitittimet ja tukiasemat.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.8"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "7.4"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.PS-02"
+        }
+      ]
+    },
+    {
+      "categoryKey": "update-management",
+      "categoryName": "Ohjelmistopäivitykset",
+      "code": "UPD-3",
+      "title": "Käytössä ei ole ohjelmistoja, joiden tuki on päättynyt",
+      "guidance": "Tuo laiteluettelo, jossa on tuen päättymispäivät.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.8"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "2.2"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.PS-02"
+        }
+      ]
+    },
+    {
+      "categoryKey": "endpoint-security",
+      "categoryName": "Päätelaitteiden suojaus",
+      "code": "END-1",
+      "title": "Haittaohjelmasuojaus on käytössä kaikilla laitteilla",
+      "guidance": "Vertaa suojauksen hallinnassa näkyviä laitteita laiteluetteloon.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.7"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "10.1"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "DE.CM-09"
+        }
+      ]
+    },
+    {
+      "categoryKey": "endpoint-security",
+      "categoryName": "Päätelaitteiden suojaus",
+      "code": "END-2",
+      "title": "Laitteista on ajantasainen luettelo",
+      "guidance": "Poimi satunnaisia laitteita ja etsi ne luettelosta, ja päinvastoin.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.9"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "1.1"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "ID.AM-01"
+        }
+      ]
+    },
+    {
+      "categoryKey": "endpoint-security",
+      "categoryName": "Päätelaitteiden suojaus",
+      "code": "END-3",
+      "title": "Laitteet noudattavat hyväksyttyä perusasetusta",
+      "guidance": "Tuo configuration-baseline-raportti tai kuvaa, miten asetuksia hallitaan.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.9"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "4.1"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.PS-01"
+        }
+      ]
+    },
+    {
+      "categoryKey": "data-retention",
+      "categoryName": "Tietojen säilytys",
+      "code": "RET-1",
+      "title": "Tiedoille on määritelty säilytysajat",
+      "guidance": "Etsi kirjallinen ohje, jossa on tietolajit ja niiden säilytysajat.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.33"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "3.4"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "ID.AM-08"
+        }
+      ]
+    },
+    {
+      "categoryKey": "data-retention",
+      "categoryName": "Tietojen säilytys",
+      "code": "RET-2",
+      "title": "Vanhentuneet tiedot poistetaan",
+      "guidance": "Tuo data-retention-auditor-raportti tärkeimmistä tallennuspaikoista.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.10"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "3.5"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "ID.AM-08"
+        }
+      ]
+    },
+    {
+      "categoryKey": "data-retention",
+      "categoryName": "Tietojen säilytys",
+      "code": "RET-3",
+      "title": "Henkilötietojen säilytyspaikat tiedetään",
+      "guidance": "Pyydä seloste käsittelytoimista ja vertaa sitä käytössä oleviin järjestelmiin.",
+      "weight": 1,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.9"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "3.2"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "ID.AM-07"
+        }
+      ]
+    },
+    {
+      "categoryKey": "encryption",
+      "categoryName": "Salaus",
+      "code": "ENC-1",
+      "title": "Kannettavat ja puhelimet on salattu",
+      "guidance": "Tarkista salauksen tila laitehallinnasta tai laitteilta.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.24"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "3.6"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.DS-01"
+        }
+      ]
+    },
+    {
+      "categoryKey": "encryption",
+      "categoryName": "Salaus",
+      "code": "ENC-2",
+      "title": "Tietoliikenne on salattu",
+      "guidance": "Verkkosivut, sähköpostin välitys, tiedonsiirrot ja toimipaikkojen väliset yhteydet.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.24"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "3.10"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.DS-02"
+        }
+      ]
+    },
+    {
+      "categoryKey": "encryption",
+      "categoryName": "Salaus",
+      "code": "ENC-3",
+      "title": "Avaimilla ja varmenteilla on omistaja ja voimassaolon seuranta",
+      "guidance": "Missä palautusavaimet ovat, kuka voi käyttää niitä ja mitä tapahtuu ennen varmenteen vanhenemista.",
+      "weight": 2,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.24"
+        }
+      ]
+    },
+    {
+      "categoryKey": "admin-privileges",
+      "categoryName": "Ylläpito-oikeudet",
+      "code": "ADM-1",
+      "title": "Päivittäinen työ tehdään ilman ylläpito-oikeuksia",
+      "guidance": "Ylläpitäjillä on erillinen tunnus ylläpitotöihin.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.2"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "5.4"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.AA-05"
+        }
+      ]
+    },
+    {
+      "categoryKey": "admin-privileges",
+      "categoryName": "Ylläpito-oikeudet",
+      "code": "ADM-2",
+      "title": "Ylläpito-oikeudet on rajattu niitä tarvitseville",
+      "guidance": "Listaa järjestelmien ylläpitäjät ja jokaisen peruste.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.2"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "6.8"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.AA-05"
+        }
+      ]
+    },
+    {
+      "categoryKey": "admin-privileges",
+      "categoryName": "Ylläpito-oikeudet",
+      "code": "ADM-3",
+      "title": "Oletussalasanat on vaihdettu",
+      "guidance": "Verkkolaitteet, tulostimet, kamerat ja sovellukset. Kysy ja katso dokumenteista: älä kokeile salasanoja.",
+      "weight": 3,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.17"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "4.7"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.AA-01"
+        }
+      ]
+    },
+    {
+      "categoryKey": "logging-monitoring",
+      "categoryName": "Lokitus ja valvonta",
+      "code": "LOG-1",
+      "title": "Kirjautumisista ja ylläpitotoimista jää loki",
+      "guidance": "Tarkista, että lokitus on päällä sähköpostipalvelussa, palvelimilla ja palomuurissa.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.15"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "8.2"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.PS-04"
+        }
+      ]
+    },
+    {
+      "categoryKey": "logging-monitoring",
+      "categoryName": "Lokitus ja valvonta",
+      "code": "LOG-2",
+      "title": "Hälytyksiin reagoidaan",
+      "guidance": "Kuka saa hälytykset, myös lomien aikana. Katso viimeisin hälytys.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.16"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "8.11"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "DE.AE-02"
+        }
+      ]
+    },
+    {
+      "categoryKey": "logging-monitoring",
+      "categoryName": "Lokitus ja valvonta",
+      "code": "LOG-3",
+      "title": "Lokit säilyvät riittävän kauan eikä niitä voi muuttaa",
+      "guidance": "Vähintään 90 päivää on tavallinen lähtökohta.",
+      "weight": 1,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.15"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "8.10"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.PS-04"
+        }
+      ]
+    },
+    {
+      "categoryKey": "incident-response",
+      "categoryName": "Poikkeamiin varautuminen",
+      "code": "INC-1",
+      "title": "Tietoturvapoikkeamia varten on kirjallinen ohje",
+      "guidance": "Kuka päättää, kenelle soitetaan ja miten järjestelmät eristetään. Ohje on luettavissa ilman verkkoa.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.24"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "17.4"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "RS.MA-01"
+        }
+      ]
+    },
+    {
+      "categoryKey": "incident-response",
+      "categoryName": "Poikkeamiin varautuminen",
+      "code": "INC-2",
+      "title": "Yhteystiedot ja ilmoitusvelvollisuudet tunnetaan",
+      "guidance": "Palveluntarjoajat, viranomaiset, vakuutus ja asiakkaat sekä ilmoitusten määräajat.",
+      "weight": 2,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.5"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "17.2"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "RS.CO-02"
+        }
+      ]
+    },
+    {
+      "categoryKey": "incident-response",
+      "categoryName": "Poikkeamiin varautuminen",
+      "code": "INC-3",
+      "title": "Ohjetta on harjoiteltu vuoden sisällä",
+      "guidance": "Lyhyt pöytäharjoitus riittää. Etsi kirjatut opit.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.24"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "17.7"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "ID.IM-02"
+        }
+      ]
+    },
+    {
+      "categoryKey": "supply-chain",
+      "categoryName": "Ohjelmistojen toimitusketju",
+      "code": "SUP-1",
+      "title": "Tietoihin tai järjestelmiin pääsevät toimittajat on luetteloitu",
+      "guidance": "Jokaisesta: mihin on pääsy, kuka on yhteyshenkilö ja mitä sopimus sanoo tietoturvasta.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.19"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "15.1"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "GV.SC-04"
+        }
+      ]
+    },
+    {
+      "categoryKey": "supply-chain",
+      "categoryName": "Ohjelmistojen toimitusketju",
+      "code": "SUP-2",
+      "title": "Ohjelmistokomponenttien muutokset tarkistetaan ennen julkaisua",
+      "guidance": "Omille ohjelmistoille: tuo sbom-release-diff-raportti. Muuten merkitse ei sovellettavaksi.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.21"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "16.4"
+        }
+      ]
+    },
+    {
+      "categoryKey": "supply-chain",
+      "categoryName": "Ohjelmistojen toimitusketju",
+      "code": "SUP-3",
+      "title": "Ohjelmistot hankitaan vain hyväksytyistä lähteistä",
+      "guidance": "Miten uudet ohjelmistot ja pilvipalvelut hyväksytään ja kuka saa asentaa.",
+      "weight": 2,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.19"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "2.1"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.PS-05"
+        }
+      ]
+    },
+    {
+      "categoryKey": "business-continuity",
+      "categoryName": "Liiketoiminnan jatkuvuus",
+      "code": "BCP-1",
+      "title": "Tärkeimmillä toiminnoilla on jatkuvuussuunnitelma",
+      "guidance": "Miten työ jatkuu, kun verkko, järjestelmä tai toimitilat eivät ole käytettävissä.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.29"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "RC.RP-01"
+        }
+      ]
+    },
+    {
+      "categoryKey": "business-continuity",
+      "categoryName": "Liiketoiminnan jatkuvuus",
+      "code": "BCP-2",
+      "title": "Palautusjärjestys ja tavoiteajat on sovittu",
+      "guidance": "Kuinka kauan järjestelmät voivat olla poissa ja kuinka paljon tietoa saa kadota.",
+      "weight": 2,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.30"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "11.1"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "GV.OC-04"
+        }
+      ]
+    },
+    {
+      "categoryKey": "business-continuity",
+      "categoryName": "Liiketoiminnan jatkuvuus",
+      "code": "BCP-3",
+      "title": "Avainhenkilöillä on varahenkilöt",
+      "guidance": "Ylläpito, toimittajasuhteet ja maksut toimivat myös yhden henkilön poissa ollessa.",
+      "weight": 1,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.30"
+        }
+      ]
+    },
+    {
+      "categoryKey": "awareness",
+      "categoryName": "Henkilöstön tietoturvaosaaminen",
+      "code": "AWA-1",
+      "title": "Kaikki saavat tietoturvakoulutuksen aloittaessaan ja vuosittain",
+      "guidance": "Katso osallistujaluettelot ja sisältö.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.6.3"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "14.1"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.AT-01"
+        }
+      ]
+    },
+    {
+      "categoryKey": "awareness",
+      "categoryName": "Henkilöstön tietoturvaosaaminen",
+      "code": "AWA-2",
+      "title": "Henkilöstö tunnistaa tietojenkalastelun ja laskuhuijaukset",
+      "guidance": "Kysy, miten muuttunut tilinumero varmistetaan.",
+      "weight": 2,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.6.3"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "14.2"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.AT-01"
+        }
+      ]
+    },
+    {
+      "categoryKey": "awareness",
+      "categoryName": "Henkilöstön tietoturvaosaaminen",
+      "code": "AWA-3",
+      "title": "Epäilystä on helppo ilmoittaa",
+      "guidance": "Kaikki tietävät, minne ilmoitetaan, eikä ilmoittajaa syyllistetä.",
+      "weight": 2,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.6.8"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "14.6"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.AT-01"
+        }
+      ]
+    }
+  ]
+}

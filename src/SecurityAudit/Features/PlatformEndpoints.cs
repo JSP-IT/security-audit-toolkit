@@ -65,6 +65,24 @@ public static class PlatformEndpoints
                 .Select(a => new OrgEndpoints.AuditRow(a.Id, a.At, a.Actor, a.Action, a.EntityType, a.EntityId, a.Detail)).PageAsync(page, pageSize, cancel));
     }
 
+    /// <summary>
+    /// For the keeper of the server, when no platform administrator can sign in any more (--recover): a new password link,
+    /// without the second step. Null when the address is not a platform administrator's.
+    /// </summary>
+    public static async Task<string?> RecoverAsync(AuditDb db, AuditLog audit, TimeProvider clock, string email, CancellationToken cancel)
+    {
+        var address = email.Trim().ToLowerInvariant();
+        if (await db.Users.SingleOrDefaultAsync(u => u.Email == address && u.IsPlatformAdmin && !u.Disabled, cancel) is not { } user)
+        {
+            return null;
+        }
+        var token = await AuthEndpoints.NewLinkAsync(db, user.Id, clock.UtcNow(), cancel);
+        (user.TotpEnabled, user.TotpSecret, user.RecoveryCodeHashes) = (false, null, []);
+        audit.Add("platform.link_created", "user", user.Id, user.Name, actor: "server");
+        await db.SaveChangesAsync(cancel);
+        return token;
+    }
+
     private static async Task<List<OrganizationRow>> OrganizationsAsync(AuditDb db, CurrentUser current, TimeProvider clock, CancellationToken cancel)
     {
         var today = clock.Today();

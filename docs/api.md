@@ -1,0 +1,62 @@
+# API
+
+The pages use the same API as everyone else. Its description (OpenAPI 3.1) is in [openapi.json](openapi.json), and an
+installation gives it at `/openapi/v1.json`. Everything is under `/api/v1`, in JSON.
+
+Before version 1.0 the API can change in any release; the [changelog](../CHANGELOG.md) tells when it does.
+
+## Sending reports with a token
+
+For scheduled jobs. The only endpoint that accepts a token:
+
+```bash
+curl --fail -H "Authorization: Bearer $SAT_TOKEN" -F file=@report.json https://audit.example.com/api/v1/ingest
+```
+
+| Field | Meaning |
+|---|---|
+| `file` | The report, at most 10 MB |
+| `adapter` | Optional: the format, such as `restore-evidence`. Without it the format is recognised from the content |
+
+The answer is `{"id": "…"}`. Tokens are made in *Settings → Import tokens* and belong to one organisation.
+
+## Everything else: a session
+
+Sign in for a cookie, and send the header `X-Requested-With: security-audit-toolkit` with every request that changes
+something. The header stops other web sites from using the session of a person.
+
+```bash
+base=http://localhost:8510/api/v1
+curl --fail -c cookies -H 'X-Requested-With: security-audit-toolkit' -H 'Content-Type: application/json' \
+  -d '{"email":"viewer@example.com","password":"demo-password-1234"}' $base/sign-in
+curl --fail -b cookies $base/me                                              # your organisations
+curl --fail -b cookies "$base/organizations/$ORG/risks?severity=critical&open=true"
+curl --fail -b cookies -o report.pdf "$base/organizations/$ORG/reports/executive?format=pdf&language=en"
+```
+
+With two-step sign-in the first answer is `{"needsCode": true}`; send the same request again with `code`.
+
+## Lists
+
+`search`, `sort`, `descending`, `page` and `pageSize` (at most 200) work the same way in every long list, with the
+filters of that list. The answer has `items`, `total`, `page` and `pageSize`.
+
+## Errors
+
+Errors follow RFC 9457, with a stable `code` and, for a form, the messages of its fields:
+
+```json
+{ "title": "This is required.", "status": 400, "code": "invalid", "fields": { "title": "This is required." } }
+```
+
+| Status | Meaning |
+|---|---|
+| 400 | A value is wrong |
+| 401 | Not signed in, or the token is wrong or has expired |
+| 403 | The role does not allow this, or the header is missing |
+| 404 | Not found, or in an organisation where you are not a member |
+| 409 | The state does not allow this, or someone else changed the row (`changed`): read it again |
+| 413, 415, 422 | The file is too large, of a wrong type, or not a report of a known version |
+| 429 | Too many attempts. Wait a minute |
+
+Rows that several people edit have a `rowVersion`. Send the one you read back with the change.

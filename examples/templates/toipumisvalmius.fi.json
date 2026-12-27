@@ -1,0 +1,264 @@
+{
+  "format": "security-audit-template",
+  "version": 1,
+  "name": "Toipumisvalmius",
+  "description": "Varmuuskopiot, poikkeamat ja jatkuvuus: toipuisiko organisaatio vakavasta häiriöstä?",
+  "controls": [
+    {
+      "categoryKey": "backup-recovery",
+      "categoryName": "Varmuuskopiointi ja palautus",
+      "code": "BAC-1",
+      "title": "Tärkeät tiedot varmuuskopioidaan automaattisesti",
+      "guidance": "Vertaa tärkeiden järjestelmien luetteloa varmuuskopioinnin kattavuuteen. Muista pilvipalvelut.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.13"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "11.2"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.DS-11"
+        }
+      ]
+    },
+    {
+      "categoryKey": "backup-recovery",
+      "categoryName": "Varmuuskopiointi ja palautus",
+      "code": "BAC-2",
+      "title": "Yksi kopio on hyökkääjän ulottumattomissa",
+      "guidance": "Irrotettu tai muuttumaton kopio, jota tavalliset ylläpitotunnukset eivät voi poistaa.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.13"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "11.4"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.DS-11"
+        }
+      ]
+    },
+    {
+      "categoryKey": "backup-recovery",
+      "categoryName": "Varmuuskopiointi ja palautus",
+      "code": "BAC-3",
+      "title": "Palautusta on testattu vuoden sisällä",
+      "guidance": "Tuo restore-evidence-raportti tai liitä testin pöytäkirja.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.13"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "11.5"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.DS-11"
+        }
+      ]
+    },
+    {
+      "categoryKey": "incident-response",
+      "categoryName": "Poikkeamiin varautuminen",
+      "code": "INC-1",
+      "title": "Tietoturvapoikkeamia varten on kirjallinen ohje",
+      "guidance": "Kuka päättää, kenelle soitetaan ja miten järjestelmät eristetään. Ohje on luettavissa ilman verkkoa.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.24"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "17.4"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "RS.MA-01"
+        }
+      ]
+    },
+    {
+      "categoryKey": "incident-response",
+      "categoryName": "Poikkeamiin varautuminen",
+      "code": "INC-2",
+      "title": "Yhteystiedot ja ilmoitusvelvollisuudet tunnetaan",
+      "guidance": "Palveluntarjoajat, viranomaiset, vakuutus ja asiakkaat sekä ilmoitusten määräajat.",
+      "weight": 2,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.5"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "17.2"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "RS.CO-02"
+        }
+      ]
+    },
+    {
+      "categoryKey": "incident-response",
+      "categoryName": "Poikkeamiin varautuminen",
+      "code": "INC-3",
+      "title": "Ohjetta on harjoiteltu vuoden sisällä",
+      "guidance": "Lyhyt pöytäharjoitus riittää. Etsi kirjatut opit.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.24"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "17.7"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "ID.IM-02"
+        }
+      ]
+    },
+    {
+      "categoryKey": "business-continuity",
+      "categoryName": "Liiketoiminnan jatkuvuus",
+      "code": "BCP-1",
+      "title": "Tärkeimmillä toiminnoilla on jatkuvuussuunnitelma",
+      "guidance": "Miten työ jatkuu, kun verkko, järjestelmä tai toimitilat eivät ole käytettävissä.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.29"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "RC.RP-01"
+        }
+      ]
+    },
+    {
+      "categoryKey": "business-continuity",
+      "categoryName": "Liiketoiminnan jatkuvuus",
+      "code": "BCP-2",
+      "title": "Palautusjärjestys ja tavoiteajat on sovittu",
+      "guidance": "Kuinka kauan järjestelmät voivat olla poissa ja kuinka paljon tietoa saa kadota.",
+      "weight": 2,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.30"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "11.1"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "GV.OC-04"
+        }
+      ]
+    },
+    {
+      "categoryKey": "business-continuity",
+      "categoryName": "Liiketoiminnan jatkuvuus",
+      "code": "BCP-3",
+      "title": "Avainhenkilöillä on varahenkilöt",
+      "guidance": "Ylläpito, toimittajasuhteet ja maksut toimivat myös yhden henkilön poissa ollessa.",
+      "weight": 1,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.30"
+        }
+      ]
+    },
+    {
+      "categoryKey": "data-retention",
+      "categoryName": "Tietojen säilytys",
+      "code": "RET-1",
+      "title": "Tiedoille on määritelty säilytysajat",
+      "guidance": "Etsi kirjallinen ohje, jossa on tietolajit ja niiden säilytysajat.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.33"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "3.4"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "ID.AM-08"
+        }
+      ]
+    },
+    {
+      "categoryKey": "encryption",
+      "categoryName": "Salaus",
+      "code": "ENC-3",
+      "title": "Avaimilla ja varmenteilla on omistaja ja voimassaolon seuranta",
+      "guidance": "Missä palautusavaimet ovat, kuka voi käyttää niitä ja mitä tapahtuu ennen varmenteen vanhenemista.",
+      "weight": 2,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.24"
+        }
+      ]
+    },
+    {
+      "categoryKey": "logging-monitoring",
+      "categoryName": "Lokitus ja valvonta",
+      "code": "LOG-3",
+      "title": "Lokit säilyvät riittävän kauan eikä niitä voi muuttaa",
+      "guidance": "Vähintään 90 päivää on tavallinen lähtökohta.",
+      "weight": 1,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.15"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "8.10"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.PS-04"
+        }
+      ]
+    }
+  ]
+}

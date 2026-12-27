@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using SecurityAudit.Auth;
 using SecurityAudit.Data;
 using SecurityAudit.Features;
@@ -156,6 +157,25 @@ public sealed class AccountTests
         var second = await team.Admin.PostAsync<PlatformEndpoints.LinkToken>($"~/members/{link.UserId}/setup-link");
         app.Time.Now = app.Time.Now.AddDays(8);
         await app.Anonymous().FailsAsync(410, "link_gone", HttpMethod.Post, "setup-links/check", new { token = second.Token });
+    }
+
+    [Fact]
+    public async Task The_keeper_of_the_server_can_recover_a_platform_administrator_but_nobody_else()
+    {
+        await using var app = await TestApp.StartAsync();
+        await app.UserAsync("Boss", platformAdmin: true);
+        await app.UserAsync("Worker");
+        async Task<string?> RecoverAsync(string email)
+        {
+            await using var scope = app.Services.CreateAsyncScope();
+            return await PlatformEndpoints.RecoverAsync(scope.ServiceProvider.GetRequiredService<AuditDb>(), scope.ServiceProvider.GetRequiredService<AuditLog>(), app.Time, email, CancellationToken.None);
+        }
+        Assert.Null(await RecoverAsync("worker@example.com"));
+        Assert.Null(await RecoverAsync("nobody@example.com"));
+        var token = await RecoverAsync("Boss@example.com");
+        var boss = app.Anonymous();
+        await boss.PostAsync("setup-links/use", new { token, password = "another long sentence" });
+        Assert.Contains((await boss.GetAsync<Paged<OrgEndpoints.AuditRow>>("platform/audit")).Items, row => row is { Action: "platform.link_created", Actor: "server" });
     }
 
     [Fact]

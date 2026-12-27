@@ -1,0 +1,264 @@
+{
+  "format": "security-audit-template",
+  "version": 1,
+  "name": "Recovery readiness",
+  "description": "Backups, incidents and continuity: could the organisation recover from a serious incident?",
+  "controls": [
+    {
+      "categoryKey": "backup-recovery",
+      "categoryName": "Backup and recovery",
+      "code": "BAC-1",
+      "title": "Important data is backed up automatically",
+      "guidance": "Compare the list of important systems with what the backup jobs cover, cloud services included.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.13"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "11.2"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.DS-11"
+        }
+      ]
+    },
+    {
+      "categoryKey": "backup-recovery",
+      "categoryName": "Backup and recovery",
+      "code": "BAC-2",
+      "title": "One copy is out of reach of an attacker",
+      "guidance": "An offline or unchangeable copy that the everyday administrator accounts cannot delete.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.13"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "11.4"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.DS-11"
+        }
+      ]
+    },
+    {
+      "categoryKey": "backup-recovery",
+      "categoryName": "Backup and recovery",
+      "code": "BAC-3",
+      "title": "Restoring has been tested within a year",
+      "guidance": "Import a restore-evidence report, or attach the record of the test.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.13"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "11.5"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.DS-11"
+        }
+      ]
+    },
+    {
+      "categoryKey": "incident-response",
+      "categoryName": "Incident response",
+      "code": "INC-1",
+      "title": "There is a written plan for security incidents",
+      "guidance": "Who decides, who is called, and how systems are isolated. The plan can be read without the network.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.24"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "17.4"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "RS.MA-01"
+        }
+      ]
+    },
+    {
+      "categoryKey": "incident-response",
+      "categoryName": "Incident response",
+      "code": "INC-2",
+      "title": "Contacts and reporting duties are known",
+      "guidance": "Service providers, authorities, insurance and customers, with the time limits of notifications.",
+      "weight": 2,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.5"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "17.2"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "RS.CO-02"
+        }
+      ]
+    },
+    {
+      "categoryKey": "incident-response",
+      "categoryName": "Incident response",
+      "code": "INC-3",
+      "title": "The plan has been practised within a year",
+      "guidance": "A short tabletop exercise is enough. Look for the lessons that were written down.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.24"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "17.7"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "ID.IM-02"
+        }
+      ]
+    },
+    {
+      "categoryKey": "business-continuity",
+      "categoryName": "Business continuity",
+      "code": "BCP-1",
+      "title": "The most important operations have a continuity plan",
+      "guidance": "How work goes on when the network, a system or the premises are not available.",
+      "weight": 3,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.29"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "RC.RP-01"
+        }
+      ]
+    },
+    {
+      "categoryKey": "business-continuity",
+      "categoryName": "Business continuity",
+      "code": "BCP-2",
+      "title": "The order and target times of recovery are agreed",
+      "guidance": "How long each system may be away and how much data may be lost.",
+      "weight": 2,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.30"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "11.1"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "GV.OC-04"
+        }
+      ]
+    },
+    {
+      "categoryKey": "business-continuity",
+      "categoryName": "Business continuity",
+      "code": "BCP-3",
+      "title": "Key people have deputies",
+      "guidance": "Administration rights, supplier contacts and payments also work when one person is away.",
+      "weight": 1,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.30"
+        }
+      ]
+    },
+    {
+      "categoryKey": "data-retention",
+      "categoryName": "Data retention",
+      "code": "RET-1",
+      "title": "Retention periods are defined for the data",
+      "guidance": "Look for a written policy that names the kinds of data and their periods.",
+      "weight": 2,
+      "evidenceRequired": true,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.5.33"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "3.4"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "ID.AM-08"
+        }
+      ]
+    },
+    {
+      "categoryKey": "encryption",
+      "categoryName": "Encryption",
+      "code": "ENC-3",
+      "title": "Keys and certificates have an owner and an expiry follow-up",
+      "guidance": "Where recovery keys are kept, who can use them, and what happens before a certificate expires.",
+      "weight": 2,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.24"
+        }
+      ]
+    },
+    {
+      "categoryKey": "logging-monitoring",
+      "categoryName": "Logging and monitoring",
+      "code": "LOG-3",
+      "title": "Logs are kept long enough and cannot be changed",
+      "guidance": "At least 90 days is a common starting point.",
+      "weight": 1,
+      "evidenceRequired": false,
+      "frameworks": [
+        {
+          "framework": "ISO/IEC 27001:2022",
+          "reference": "A.8.15"
+        },
+        {
+          "framework": "CIS Controls v8.1",
+          "reference": "8.10"
+        },
+        {
+          "framework": "NIST CSF 2.0",
+          "reference": "PR.PS-04"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+# Changelog
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0]
+
+First version.
+
+### Added
+
+- **Assessments** from templates: 39 ready-made controls in 13 categories, three templates in Finnish and English,
+  templates and categories of your own, weighted results, history of each control, review and locking at completion.
+- **Recurring assessments** that are created before their due date.
+- **Evidence** with versions, owners, collection and expiry dates, links to controls and risks, checksums, optional
+  encryption and redacted copies.
+- **Risks** with a configurable 5 × 5 classification, owners, due dates, remediation instructions, comments, attachments,
+  acceptance with a reason and an end date, and verification before closing.
+- **Remediation actions** with an assignee and a due date.
+- **Imports** of the reports of configuration-baseline, data-retention-auditor, restore-evidence and sbom-release-diff, an
+  asset inventory (CSV) and findings of your own (JSON), in the pages or from a scheduled job with a token.
+- **Dashboard** with results over time, risks by severity and month, results by category, evidence and due dates.
+- **Reports**: executive summary, technical report, action plan and comparison as PDF, CSV and JSON.
+- **Organisations** isolated from each other, five roles, two-step sign-in and an audit log that cannot be changed.
+- Retention rules, Docker Compose with optional https, demonstration data, and pages in Finnish and English with a light
+  and a dark theme.
+
+[Unreleased]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/JSP-IT/security-audit-toolkit/releases/tag/v0.1.0
