@@ -550,8 +550,8 @@ export const fi: Record<keyof typeof en, string> = {
 
   'roleText.viewer': 'Näkee kaiken organisaation tiedon ja lataa raportteja. Ei muuta mitään.',
   'roleText.contributor': 'Kirjaa tuloksia, lisää näyttöä ja riskejä sekä tekee omat toimenpiteensä.',
-  'roleText.auditor': 'Tekee lisäksi katselmukset ja mallipohjat sekä hyväksyy, varmistaa ja sulkee riskit.',
-  'roleText.orgAdmin': 'Hallitsee lisäksi henkilöitä, asetuksia ja lokia.',
+  'roleText.auditor': 'Tekee lisäksi katselmukset ja mallipohjat, hyväksyy, varmistaa ja sulkee riskit sekä lukee lokia.',
+  'roleText.orgAdmin': 'Hallitsee lisäksi henkilöitä ja asetuksia.',
 
   'settings.general': 'Organisaatio',
   'settings.members': 'Henkilöt',
@@ -610,7 +610,7 @@ export const fi: Record<keyof typeof en, string> = {
   'token.delete': 'Poista avain',
   'token.deleteText': 'Työt, jotka käyttävät avainta "{name}", eivät voi enää lähettää raportteja.',
 
-  'webhook.intro': 'Kertoo toiselle sovellukselle, esimerkiksi AI Workflow Toolkitille, kun organisaatiossa tapahtuu jotain. Jokainen tapahtuma allekirjoitetaan, jotta vastaanottaja voi varmistaa lähettäjän.',
+  'webhook.intro': 'Kertoo toiselle sovellukselle, esimerkiksi Tekoälytyönkulut-sovellukselle, kun organisaatiossa tapahtuu jotain. Jokainen tapahtuma allekirjoitetaan, jotta vastaanottaja voi varmistaa lähettäjän.',
   'webhook.url': 'Vastaanottajan osoite',
   'webhook.urlHint': 'Alkaa https://. Palvelimen ylläpitäjä voi sallia nimettyjä oman verkon koneita.',
   'webhook.secret': 'Salaisuus',

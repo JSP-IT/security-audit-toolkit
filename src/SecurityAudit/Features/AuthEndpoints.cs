@@ -23,7 +23,8 @@ public static class AuthEndpoints
     public sealed record SignInAnswer(bool NeedsCode);
     public sealed record OrgRole(Guid Id, string Name, Role Role);
     public sealed record Me(Guid Id, string Name, string Email, string Language, bool IsPlatformAdmin, bool TotpEnabled, IReadOnlyList<OrgRole> Organizations);
-    public sealed record ProfileRequest(string Name, string Language);
+    /// <param name="Name">Null keeps the present name.</param>
+    public sealed record ProfileRequest(string? Name, string Language);
     public sealed record PasswordRequest(string Current, string Password);
     public sealed record LinkInfo(string Name, string Email);
     public sealed record LinkRequest(string Token);
@@ -49,7 +50,10 @@ public static class AuthEndpoints
         me.MapPut("", async (ProfileRequest request, CurrentUser current, AuditDb db, CancellationToken cancel) =>
         {
             var user = current.Required;
-            user.Name = Check.Required(request.Name, "name", 120);
+            if (request.Name is not null)
+            {
+                user.Name = Check.Required(request.Name, "name", 120);
+            }
             user.Language = Check.Language(request.Language);
             await db.SaveChangesAsync(cancel);
         });

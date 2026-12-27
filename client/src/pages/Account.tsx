@@ -4,7 +4,7 @@ import { call, useApi, useChange } from '../api/client';
 import type { RecoveryCodes, SessionInfo, TotpStart } from '../api/types';
 import { useSetLanguage, useText, type Language } from '../i18n';
 import { useMe } from '../session';
-import { setTheme, theme, type Theme } from '../theme';
+import { setTheme, useTheme, type Theme } from '../theme';
 import { Alert, Badge, Card, Form, FormDialog, Input, Loaded, Page, Select, useOptions, useToast } from '../ui';
 
 function Profile() {
@@ -13,6 +13,7 @@ function Profile() {
   const options = useOptions();
   const toast = useToast();
   const setLanguage = useSetLanguage();
+  const theme = useTheme();
   const { run, busy, error } = useChange();
   return (
     <Card title={t('account.profile')}>
@@ -20,18 +21,20 @@ function Profile() {
         error={error}
         onSubmit={(v) => {
           const language = v.text('language') as Language;
-          void run(() => call('PUT', 'me', { name: v.text('name'), language })).then((done) => {
-            if (!done) return;
+          void run(async () => {
+            await call('PUT', 'me', { name: v.text('name'), language });
             setLanguage(language);
             setTheme(v.text('theme') as Theme);
-            toast(t('common.saved'));
+          }).then((done) => {
+            if (done) toast(t('common.saved'));
           });
         }}
       >
         <Input name="name" label={t('common.name')} defaultValue={me.name} autoComplete="name" maxLength={120} required />
         <Input name="email" label={t('common.email')} defaultValue={me.email} readOnly required />
-        <Select name="language" label={t('common.language')} defaultValue={me.language} options={options('language', ['fi', 'en'])} required />
-        <Select name="theme" label={t('theme.label')} defaultValue={theme()} options={options('theme', ['system', 'light', 'dark'])} required />
+        {/* The keys take in a choice that was made in another application, and leave the name as it is being written. */}
+        <Select key={`language ${me.language}`} name="language" label={t('common.language')} defaultValue={me.language} options={options('language', ['fi', 'en'])} required />
+        <Select key={`theme ${theme}`} name="theme" label={t('theme.label')} defaultValue={theme} options={options('theme', ['system', 'light', 'dark'])} required />
         <div className="buttons wide">
           <button type="submit" className="button primary" disabled={busy}>
             {t('common.save')}

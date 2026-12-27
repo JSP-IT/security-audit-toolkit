@@ -145,7 +145,7 @@ public static class OrgEndpoints
                 .Where(a => pattern == null || EF.Functions.ILike(a.Actor, pattern, Common.EscapeCharacter) || EF.Functions.ILike(a.Action, pattern, Common.EscapeCharacter) || EF.Functions.ILike(a.Detail, pattern, Common.EscapeCharacter))
                 .Where(a => (start == null || a.At >= start) && (end == null || a.At < end)).OrderByDescending(a => a.Id)
                 .Select(a => new AuditRow(a.Id, a.At, a.Actor, a.Action, a.EntityType, a.EntityId, a.Detail)).PageAsync(page, pageSize, cancel);
-        }).Needs(Permission.Manage);
+        }).Needs(Permission.Audit);
     }
 
     public static Task<Organization> CurrentOrganizationAsync(this AuditDb db, Tenant tenant, CancellationToken cancel) =>

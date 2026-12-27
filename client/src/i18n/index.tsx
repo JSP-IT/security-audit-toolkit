@@ -1,11 +1,12 @@
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ApiError } from '../api/client';
+import { share, useShared, type Language } from '../preferences';
 import { en } from './en';
 import { fi } from './fi';
 import { serverMessage } from './server';
 
 export type Key = keyof typeof en;
-export type Language = 'en' | 'fi';
+export type { Language };
 const Texts: Record<Language, Record<Key, string>> = { en, fi };
 const Locales: Record<Language, string> = { en: 'en-GB', fi: 'fi-FI' };
 
@@ -66,16 +67,21 @@ function make(language: Language) {
 
 export type I18n = ReturnType<typeof make>;
 
-const Context = createContext<{ i18n: I18n; setLanguage: (language: Language) => void } | null>(null);
+/** The switch of the application: other applications hear of it too, unless the language only comes from the person's account. */
+export type SetLanguage = (language: Language, own?: boolean) => void;
+
+const Context = createContext<{ i18n: I18n; setLanguage: SetLanguage } | null>(null);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setState] = useState<Language>(stored);
+  const [own, setOwn] = useState<Language>(stored);
+  const language = useShared().language ?? own;
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
-  const setLanguage = useCallback((next: Language) => {
+  const setLanguage = useCallback<SetLanguage>((next, switched = true) => {
     localStorage.setItem('language', next);
-    setState(next);
+    setOwn(next);
+    if (switched) share('language', next);
   }, []);
   const value = useMemo(() => ({ i18n: make(language), setLanguage }), [language, setLanguage]);
   return <Context value={value}>{children}</Context>;
@@ -87,7 +93,7 @@ export function useText(): I18n {
   return context.i18n;
 }
 
-export function useSetLanguage(): (language: Language) => void {
+export function useSetLanguage(): SetLanguage {
   const context = use(Context);
   if (!context) throw new Error('No language');
   return context.setLanguage;

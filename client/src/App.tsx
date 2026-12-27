@@ -1,11 +1,12 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
-import { ApiError, useApi } from './api/client';
+import { ApiError, call, useApi } from './api/client';
 import type { Info, Me } from './api/types';
 import { LanguageProvider, useSetLanguage, useText } from './i18n';
 import { Layout } from './Layout';
 import { Setup, SetPassword, SignIn } from './pages/Entrance';
+import { isLanguage, useShared } from './preferences';
 import { MeContext, OrgProvider, useMe } from './session';
 import { Alert, Page, Loaded, ToastProvider } from './ui';
 
@@ -76,10 +77,18 @@ function Gate() {
   const setLanguage = useSetLanguage();
   const { error } = useText();
   const location = useLocation();
-  const language = me.data?.language;
+  const client = useQueryClient();
+  const saved = me.data?.language;
+  const { language } = useShared();
   useEffect(() => {
-    if (language === 'fi' || language === 'en') setLanguage(language);
-  }, [language, setLanguage]);
+    if (!saved) return;
+    if (language === null) {
+      if (isLanguage(saved)) setLanguage(saved, false);
+      return;
+    }
+    // A language that was chosen in another application is saved for the person, as one that is chosen here.
+    if (language !== saved) call('PUT', 'me', { language }).then(() => client.invalidateQueries({ queryKey: ['me'] }), () => undefined);
+  }, [client, language, saved, setLanguage]);
 
   if (location.pathname === '/set-password') return <SetPassword />;
   if (info.data?.needsSetup) return <Setup />;

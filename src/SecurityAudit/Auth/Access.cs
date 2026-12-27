@@ -94,9 +94,9 @@ public enum Permission
     View,
     /// <summary>Contributor and up: answers, evidence, imports, risks and one's own actions.</summary>
     Contribute,
-    /// <summary>Auditor and up: templates, assessments and decisions on risks.</summary>
+    /// <summary>Auditor and up: templates, assessments, decisions on risks, and reading the audit log.</summary>
     Audit,
-    /// <summary>Organisation administrator: members, settings, tokens and the audit log.</summary>
+    /// <summary>Organisation administrator: members, settings, tokens and the webhook.</summary>
     Manage,
 }
 

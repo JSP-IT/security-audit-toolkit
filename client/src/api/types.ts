@@ -620,7 +620,7 @@ export interface Preview {
 }
 
 export interface ProfileRequest {
-  name: string;
+  name: string | null;
   language: string;
 }
 

@@ -115,6 +115,26 @@ public sealed class AccessTests
     }
 
     [Fact]
+    public async Task An_auditor_reads_the_audit_log_and_nothing_else_of_the_administration()
+    {
+        await using var app = await TestApp.StartAsync();
+        string[] Reading(Permission permission) => [.. Endpoints(app).Where(e => e.Method == HttpMethod.Get && e.Permission == permission).Select(e => e.Path).Order(StringComparer.Ordinal)];
+        Assert.Equal(["~/audit"], Reading(Permission.Audit));
+        // Whoever adds an endpoint here decides about the auditor too.
+        Assert.Equal(["~/import-tokens", "~/members", "~/webhook", "~/webhook/deliveries"], Reading(Permission.Manage));
+
+        var ours = await app.TeamAsync("Our");
+        var theirs = await app.TeamAsync("Their");
+        await theirs.Auditor.RiskAsync("Their risk");
+        await ours.Auditor.RiskAsync("Our risk");
+        var log = await ours.Auditor.GetAsync<Paged<OrgEndpoints.AuditRow>>("~/audit");
+        Assert.Contains(log.Items, a => a.Action == "risk.created" && a.Detail == "R-1 Our risk");
+        Assert.DoesNotContain(log.Items, a => a.Detail.Contains("Their", StringComparison.Ordinal) || a.Actor.Contains("Their", StringComparison.Ordinal));
+        await ours.Contributor.FailsAsync(403, "forbidden", HttpMethod.Get, "~/audit");
+        await ours.Auditor.FailsAsync(403, "forbidden", HttpMethod.Get, "platform/audit");
+    }
+
+    [Fact]
     public async Task Nobody_reaches_another_organisation_through_any_endpoint()
     {
         await using var app = await TestApp.StartAsync();
