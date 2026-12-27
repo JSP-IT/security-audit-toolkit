@@ -610,7 +610,7 @@ export const fi: Record<keyof typeof en, string> = {
   'token.delete': 'Poista avain',
   'token.deleteText': 'Työt, jotka käyttävät avainta "{name}", eivät voi enää lähettää raportteja.',
 
-  'webhook.intro': 'Kertoo toiselle sovellukselle, esimerkiksi AI Workflow Toolkitille, kun organisaatiossa tapahtuu jotain. Jokainen tapahtuma allekirjoitetaan, jotta vastaanottaja voi varmistaa lähettäjän.',
+  'webhook.intro': 'Kertoo toiselle sovellukselle, esimerkiksi Tekoälytyönkulut-sovellukselle, kun organisaatiossa tapahtuu jotain. Jokainen tapahtuma allekirjoitetaan, jotta vastaanottaja voi varmistaa lähettäjän.',
   'webhook.url': 'Vastaanottajan osoite',
   'webhook.urlHint': 'Alkaa https://. Palvelimen ylläpitäjä voi sallia nimettyjä oman verkon koneita.',
   'webhook.secret': 'Salaisuus',
