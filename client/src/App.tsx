@@ -71,7 +71,7 @@ function OrgFrame() {
   );
 }
 
-function Gate() {
+function Gate({ notice }: { notice: string | null }) {
   const info = useApi<Info>('info');
   const me = useApi<Me>('me');
   const setLanguage = useSetLanguage();
@@ -91,8 +91,8 @@ function Gate() {
   }, [client, language, saved, setLanguage]);
 
   if (location.pathname === '/set-password') return <SetPassword />;
-  if (info.data?.needsSetup) return <Setup />;
-  if (me.error?.status === 401) return <Loaded query={info}>{(data) => <SignIn info={data} />}</Loaded>;
+  if (info.data?.needsSetup) return <Setup info={info.data} notice={notice} />;
+  if (me.error?.status === 401) return <Loaded query={info}>{(data) => <SignIn info={data} notice={notice} />}</Loaded>;
   if (me.error) return <Alert>{error(me.error)}</Alert>;
   if (!me.data) return null;
   return (
@@ -127,7 +127,8 @@ function Gate() {
   );
 }
 
-export function App() {
+/** @param notice The code of a message for the sign-in page. */
+export function App({ notice = null }: { notice?: string | null }) {
   const [client] = useState(
     () =>
       new QueryClient({
@@ -139,7 +140,7 @@ export function App() {
       <LanguageProvider>
         <ToastProvider>
           <BrowserRouter>
-            <Gate />
+            <Gate notice={notice} />
           </BrowserRouter>
         </ToastProvider>
       </LanguageProvider>

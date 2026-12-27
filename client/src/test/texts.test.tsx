@@ -85,7 +85,7 @@ describe('texts', () => {
     expect(missing([...events, 'assessment.completed', 'assessment.submitted', 'assessment.reopened', 'webhook.created', 'webhook.changed'].map((event) => `audit.${event}`))).toEqual([]);
     // Only one event has a name that is put together from parts: the three states above.
     expect(server.match(/audit\.Add\(\$"/g)?.length).toBe(1);
-    const names = ['actor.system', 'actor.server', 'user.active', 'user.disabled', 'user.platformAdmin', 'report.notRedacted', 'redacted.value', 'redacted.key', 'redacted.token'];
+    const names = ['actor.system', 'actor.server', 'actor.sso', 'user.active', 'user.disabled', 'user.platformAdmin', 'report.notRedacted', 'redacted.value', 'redacted.key', 'redacted.token'];
     expect(missing(names)).toEqual([]);
     // An event without a detail in words: no "system", "server" or "disabled=True" of the program.
     expect(all(/actor: "([^"]+)"/g).filter((actor) => !/^\{actor\.\w+\}$/.test(actor))).toEqual([]);

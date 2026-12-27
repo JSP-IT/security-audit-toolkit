@@ -2,9 +2,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { call, useApi } from './api/client';
-import type { Info } from './api/types';
+import type { Info, SignOutAnswer } from './api/types';
 import { useText, type Key } from './i18n';
 import { can, useMe } from './session';
+import { leave } from './singleSignOn';
 import { setTheme, useTheme } from './theme';
 import { Icon, type IconName } from './ui';
 
@@ -137,8 +138,12 @@ export function Layout({ children }: { children: ReactNode }) {
             aria-label={t('nav.signOut')}
             title={t('nav.signOut')}
             onClick={() => {
-              void call('POST', 'me/sign-out').finally(() => {
+              void call<SignOutAnswer>('POST', 'me/sign-out').then((answer) => answer.redirect, () => null).then((redirect) => {
                 client.clear();
+                if (redirect) {
+                  leave(redirect);
+                  return;
+                }
                 void navigate('/');
                 window.location.reload();
               });

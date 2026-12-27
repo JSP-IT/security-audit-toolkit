@@ -1,10 +1,10 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { call, useChange } from '../api/client';
-import type { ApiError } from '../api/client';
-import type { Info, LinkInfo, SignInAnswer } from '../api/types';
+import { ApiError, call, useChange } from '../api/client';
+import type { AutomaticSignIn, Info, LinkInfo, SignInAnswer } from '../api/types';
 import { useSetLanguage, useText } from '../i18n';
+import { leave, signInAddress } from '../singleSignOn';
 import { Alert, Form, Input } from '../ui';
 
 function Entrance({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
@@ -35,11 +35,27 @@ function NewPassword() {
   return <Input name="password" type="password" label={t('entrance.newPassword')} hint={t('entrance.passwordHint')} autoComplete="new-password" minLength={12} maxLength={200} required />;
 }
 
-export function Setup() {
+/** The button to the provider, and what went wrong there. */
+function SingleSignOn({ info, notice }: { info: Info; notice: string | null }) {
+  const { t, language, error } = useText();
+  if (!info.singleSignOn) return null;
+  return (
+    <>
+      {notice && <Alert>{error(new ApiError(0, notice, ''))}</Alert>}
+      <a className={info.localLogin ? 'button' : 'button primary'} href={signInAddress(language)}>
+        {info.singleSignOn.name ? t('signIn.with', { name: info.singleSignOn.name }) : t('signIn.single')}
+      </a>
+      {info.localLogin && <p className="or">{t('signIn.or')}</p>}
+    </>
+  );
+}
+
+export function Setup({ info, notice }: { info: Info; notice: string | null }) {
   const { t, language } = useText();
   const { run, busy, error } = useChange();
   return (
     <Entrance title={t('setup.title')} intro={t('setup.intro')}>
+      <SingleSignOn info={info} notice={notice} />
       <Form
         error={error}
         onSubmit={(v) => void run(() => call('POST', 'setup', { code: v.text('code'), name: v.text('name'), email: v.text('email'), password: v.data.get('password'), language }))}
@@ -56,12 +72,37 @@ export function Setup() {
   );
 }
 
-export function SignIn({ info }: { info: Info }) {
+export function SignIn({ info, notice }: { info: Info; notice: string | null }) {
+  const { t, language } = useText();
+  // The server tells whether to go straight to the provider. It says so once a minute, and not after signing out or with a message to read.
+  const automatic = useQuery({
+    queryKey: ['sign-in/automatic'],
+    queryFn: () => call<AutomaticSignIn>('POST', 'sign-in/automatic'),
+    enabled: info.singleSignOn !== null && !notice,
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+  });
+  const redirect = automatic.data?.redirect ?? false;
+  useEffect(() => {
+    if (redirect) leave(signInAddress(language));
+  }, [redirect, language]);
+  if (automatic.isLoading || redirect) return <p className="loading">{t('common.loading')}</p>;
+  return (
+    <Entrance title={t('signIn.title')}>
+      {automatic.data?.signedOut && <Alert kind="success">{t('signIn.signedOut')}</Alert>}
+      <SingleSignOn info={info} notice={notice} />
+      {info.localLogin && <PasswordSignIn info={info} />}
+    </Entrance>
+  );
+}
+
+function PasswordSignIn({ info }: { info: Info }) {
   const { t } = useText();
   const { run, busy, error, setError } = useChange();
   const [needsCode, setNeedsCode] = useState(false);
   return (
-    <Entrance title={t('signIn.title')}>
+    <>
       {info.demo && <Alert kind="info">{t('signIn.demo')}</Alert>}
       <Form
         error={error}
@@ -84,7 +125,7 @@ export function SignIn({ info }: { info: Info }) {
         </button>
       </Form>
       <p className="hint">{t('signIn.forgotten')}</p>
-    </Entrance>
+    </>
   );
 }
 

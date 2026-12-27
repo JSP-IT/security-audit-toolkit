@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router';
 import { call, useApi, useChange, withQuery } from '../api/client';
-import type { Created, LinkToken, OrganizationRow, PagedOfAuditRow, PagedOfUserRow, UserRow } from '../api/types';
+import type { Created, Info, LinkToken, OrganizationRow, PagedOfAuditRow, PagedOfUserRow, UserRow } from '../api/types';
 import { useText } from '../i18n';
 import { useMe } from '../session';
 import { Alert, Badge, Card, Checkbox, ConfirmDialog, Empty, FormDialog, Icon, Input, List, Loaded, NothingFound, Page, Pager, SearchBox, Select, useFilters, useOptions } from '../ui';
@@ -113,6 +113,7 @@ function Users() {
   const filters = useFilters();
   const query = useApi<PagedOfUserRow>(withQuery('platform/users', { search: filters.get('search'), page: filters.get('page') }), true);
   const organizations = useApi<OrganizationRow[]>('platform/organizations');
+  const local = useApi<Info>('info').data?.localLogin;
   const { run, busy, error } = useChange();
   const [dialog, setDialog] = useState<{ kind: 'new' } | { kind: 'edit' | 'join' | 'totp'; user: UserRow } | null>(null);
   const [link, setLink] = useState<string | null>(null);
@@ -124,11 +125,14 @@ function Users() {
       title={t('nav.users')}
       intro={t('user.intro')}
       actions={
-        <button type="button" className="button primary" onClick={() => { setDialog({ kind: 'new' }); }}>
-          <Icon name="plus" /> {t('user.new')}
-        </button>
+        local && (
+          <button type="button" className="button primary" onClick={() => { setDialog({ kind: 'new' }); }}>
+            <Icon name="plus" /> {t('user.new')}
+          </button>
+        )
       }
     >
+      {local === false && <p>{t('user.fromProvider')}</p>}
       {error && <Alert>{text(error)}</Alert>}
       <div className="filters">
         <SearchBox filters={filters} label={t('user.search')} />
@@ -148,13 +152,13 @@ function Users() {
                     label: t('common.name'),
                     render: (u) => (
                       <>
-                        {u.name} {u.isPlatformAdmin && <Badge kind="info">{t('user.platformAdmin')}</Badge>} {u.pending && <Badge kind="warning">{t('member.pending')}</Badge>} {u.disabled && <Badge kind="bad">{t('member.disabled')}</Badge>}
+                        {u.name} {u.isPlatformAdmin && <Badge kind="info">{t('user.platformAdmin')}</Badge>} {u.singleSignOn && <Badge>{t('member.singleSignOn')}</Badge>} {u.pending && <Badge kind="warning">{t('member.pending')}</Badge>} {u.disabled && <Badge kind="bad">{t('member.disabled')}</Badge>}
                         <span className="small">{u.email}</span>
                       </>
                     ),
                   },
                   { label: t('nav.organizations'), render: (u) => u.organizations.join(', ') || '–' },
-                  { label: t('member.twoStep'), render: (u) => t(u.totpEnabled ? 'common.yes' : 'common.no') },
+                  { label: t('member.twoStep'), render: (u) => t(u.totpEnabled ? 'common.yes' : u.singleSignOn ? 'member.twoStepProvider' : 'common.no') },
                   { label: t('member.lastSignIn'), render: (u) => time(u.lastSignInAt) },
                   {
                     label: t('common.actions'),
@@ -168,16 +172,18 @@ function Users() {
                             <button type="button" className="button small" aria-label={`${t('user.rights')}: ${u.name}`} onClick={() => { setDialog({ kind: 'edit', user: u }); }}>
                               {t('user.rights')}
                             </button>
-                            <button
-                              type="button"
-                              className="button small"
-                              disabled={busy}
-                              aria-label={`${t('member.newLink')}: ${u.name}`}
-                              onClick={() => void run(() => call<LinkToken>('POST', `platform/users/${u.id}/setup-link`)).then((done) => { setLink(done?.value.token ?? null); })}
-                            >
-                              {t('member.newLink')}
-                            </button>
-                            {u.totpEnabled && (
+                            {local && (
+                              <button
+                                type="button"
+                                className="button small"
+                                disabled={busy}
+                                aria-label={`${t('member.newLink')}: ${u.name}`}
+                                onClick={() => void run(() => call<LinkToken>('POST', `platform/users/${u.id}/setup-link`)).then((done) => { setLink(done?.value.token ?? null); })}
+                              >
+                                {t('member.newLink')}
+                              </button>
+                            )}
+                            {local && u.totpEnabled && (
                               <button type="button" className="button small" aria-label={`${t('user.resetTotp')}: ${u.name}`} onClick={() => { setDialog({ kind: 'totp', user: u }); }}>
                                 {t('user.resetTotp')}
                               </button>
@@ -211,6 +217,7 @@ function Users() {
       {dialog?.kind === 'edit' && (
         <FormDialog title={t('user.rights')} submit={t('common.save')} done={t('common.saved')} onClose={close} onSave={(v) => call('PUT', `platform/users/${dialog.user.id}`, { disabled: v.checked('disabled'), isPlatformAdmin: v.checked('isPlatformAdmin') })}>
           <p className="wide">{dialog.user.name}</p>
+          {dialog.user.singleSignOn && <div className="wide"><Alert kind="info">{t('user.rightFromProvider')}</Alert></div>}
           <Checkbox name="isPlatformAdmin" label={t('user.platformAdmin')} hint={t('user.platformAdminHint')} defaultChecked={dialog.user.isPlatformAdmin} />
           <Checkbox name="disabled" label={t('user.disabled')} hint={t('user.disabledHint')} defaultChecked={dialog.user.disabled} />
         </FormDialog>
