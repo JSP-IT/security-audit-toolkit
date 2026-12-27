@@ -203,6 +203,32 @@ test('an action is assigned, done, and the risk is verified by another person', 
   await expect(auditorPage.getByText('Verified and closed by Andrea Auditor')).toBeVisible();
 });
 
+test('a webhook is set up, and a failed test tells the reason', async () => {
+  await page.goto(`${organization}/settings/webhook`);
+  await expect(page.getByLabel('Send events')).not.toBeChecked();
+  await expect(page.getByRole('heading', { name: 'Sent events' })).toHaveCount(0);
+  const address = page.getByLabel('Address of the receiver');
+  await address.fill('https://127.0.0.1/hook');
+  await page.getByLabel('Send events').check();
+  await page.getByLabel('An assessment is completed').check();
+  await button(page, 'Save').click();
+  await expect(address).toBeFocused();
+  await expect(page.getByText('The server does not allow connections to this address.').first()).toBeVisible();
+  await accessible(page);
+  // A name that nothing ever has: this test sends nothing to anyone.
+  await address.fill('https://receiver.invalid/hook');
+  await button(page, 'Save').click();
+  const dialog = page.getByRole('dialog', { name: 'The new secret' });
+  expect(await dialog.getByRole('textbox').inputValue()).toMatch(/^[A-Za-z0-9+/]{43}=$/);
+  await accessible(page);
+  await button(dialog, 'Close').last().click();
+  await expect(page.getByText('No events yet')).toBeVisible();
+  await button(page, 'Send a test').click();
+  await expect(page.getByRole('alert')).toHaveText('No connection to the receiver.');
+  await expect(page.getByRole('cell', { name: 'Failed' })).toBeVisible();
+  await accessible(page);
+});
+
 test('every control is assessed and the assessment is completed', async () => {
   await open(auditorPage, 'Assessments');
   await auditorPage.getByRole('link', { name: 'Recovery check' }).click();
@@ -226,6 +252,9 @@ test('every control is assessed and the assessment is completed', async () => {
   await button(auditorPage.getByRole('dialog'), 'Complete').click();
   await expect(auditorPage.getByText('The assessment is complete.')).toBeVisible();
   await expect(button(auditorPage, 'Save')).toHaveCount(0);
+
+  await button(page, 'Refresh').click();
+  await expect(page.getByRole('cell', { name: 'An assessment is completed Recovery check' })).toBeVisible();
 });
 
 async function makeReport(p: Page, kind: string, format: 'pdf' | 'csv' | 'json') {
@@ -277,7 +306,7 @@ test('the pages work in Finnish, in the dark and on a phone', async () => {
   await expect(page.locator('html')).toHaveAttribute('lang', 'fi');
   await page.setViewportSize({ width: 390, height: 800 });
   await page.emulateMedia({ colorScheme: 'dark' });
-  for (const [path, heading] of [['', 'Yleiskuva'], ['/assessments', 'Katselmukset'], ['/evidence', 'Näyttö'], ['/risks', 'Riskit'], ['/reports', 'Raportit'], ['/settings/audit', 'Asetukset']] as const) {
+  for (const [path, heading] of [['', 'Yleiskuva'], ['/assessments', 'Katselmukset'], ['/evidence', 'Näyttö'], ['/risks', 'Riskit'], ['/reports', 'Raportit'], ['/settings/webhook', 'Asetukset'], ['/settings/audit', 'Asetukset']] as const) {
     await page.goto(organization + path);
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
     await accessible(page);
