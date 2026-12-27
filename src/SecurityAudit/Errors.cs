@@ -45,8 +45,12 @@ public sealed class ErrorHandler(IProblemDetailsService problems, ILogger<ErrorH
         if (error is null)
         {
             // The type and the place, not the message: a database message can carry the values of a row.
-            log.LogError("Unhandled {Type} in {Method} {Route}{NewLine}{Trace}", exception.GetType().Name, httpContext.Request.Method,
-                (httpContext.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText, Environment.NewLine, exception.StackTrace);
+            // The method comes from the endpoint and not from the request: the sender can write anything as a method.
+            // The feature still has the endpoint, which the middleware has already taken away from the context.
+            var endpoint = httpContext.Features.Get<IExceptionHandlerFeature>()?.Endpoint;
+            log.LogError("Unhandled {Type} in {Method} {Route}{NewLine}{Trace}", exception.GetType().Name,
+                string.Join(',', endpoint?.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? []),
+                (endpoint as RouteEndpoint)?.RoutePattern.RawText, Environment.NewLine, exception.StackTrace);
             error = new AppException(500, "error", "The server could not handle the request.");
         }
         httpContext.Response.StatusCode = error.Status;
