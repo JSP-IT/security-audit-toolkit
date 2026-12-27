@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-27
+
+### Changed
+
+- The Finnish name of the role *Auditor* is **Auditoija** everywhere. It was *Katselmoija*, which was hard to tell from the
+  assessment itself, *katselmus*. The rights of the role are the same.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added
@@ -52,6 +59,7 @@ First version.
 - Retention rules, Docker Compose with optional https, demonstration data, and pages in Finnish and English with a light
   and a dark theme.
 
-[Unreleased]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/JSP-IT/security-audit-toolkit/releases/tag/v0.1.0

@@ -117,7 +117,7 @@ export const fi: Record<keyof typeof en, string> = {
   'onboarding.done': 'tehty',
   'onboarding.dismiss': 'Piilota',
   'onboarding.members': 'Lisää henkilöt',
-  'onboarding.membersText': 'Anna jokaiselle rooli: katselmoija, osallistuja tai lukija.',
+  'onboarding.membersText': 'Anna jokaiselle rooli: auditoija, osallistuja tai lukija.',
   'onboarding.assessment': 'Aloita katselmus',
   'onboarding.assessmentText': 'Valitse mallipohja ja käy sen kontrollit läpi.',
   'onboarding.evidence': 'Lisää näyttöä',
@@ -414,13 +414,13 @@ export const fi: Record<keyof typeof en, string> = {
   'risk.attachments': 'Liitteet',
   'risk.noAttachments': 'Ei liitteitä.',
   'risk.history': 'Historia',
-  'risk.waiting': 'Työ on tehty ja odottaa katselmoijan varmistusta.',
+  'risk.waiting': 'Työ on tehty ja odottaa auditoijan varmistusta.',
   'risk.acceptedBy': 'Hyväksynyt {name}, {time}.',
   'risk.acceptedUntil': 'Hyväksyntä päättyy {date}.',
   'risk.closedBy': 'Varmistanut ja sulkenut {name}, {time}.',
 
   'decision.submit': 'Lähetä varmistettavaksi',
-  'decision.submitText': 'Katselmoija tarkistaa, että riski on todella pienentynyt. Kaikkien toimenpiteiden pitää olla ensin tehty.',
+  'decision.submitText': 'Auditoija tarkistaa, että riski on todella pienentynyt. Kaikkien toimenpiteiden pitää olla ensin tehty.',
   'decision.submitDone': 'Lähetetty varmistettavaksi.',
   'decision.verify': 'Varmista ja sulje',
   'decision.verifyText': 'Riski suljetaan ja sen toimenpiteet merkitään varmistetuiksi.',
@@ -549,7 +549,7 @@ export const fi: Record<keyof typeof en, string> = {
 
   'role.viewer': 'Lukija',
   'role.contributor': 'Osallistuja',
-  'role.auditor': 'Katselmoija',
+  'role.auditor': 'Auditoija',
   'role.orgAdmin': 'Organisaation ylläpitäjä',
 
   'roleText.viewer': 'Näkee kaiken organisaation tiedon ja lataa raportteja. Ei muuta mitään.',
