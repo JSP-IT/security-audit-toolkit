@@ -1,5 +1,7 @@
 using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using SecurityAudit.Data;
 using SecurityAudit.Features;
@@ -14,7 +16,7 @@ public sealed class ImportTests
     private static readonly ImportReader Reader = new([new ConfigurationBaselineAdapter(), new DataRetentionAdapter(), new RestoreEvidenceAdapter(), new SbomReleaseDiffAdapter(), new AssetInventoryAdapter(), new FindingsAdapter()]);
 
     private static ParsedReport Read(byte[] content, string? adapter = null, string language = "en") => Reader.Read(content, adapter, Today, language);
-    private static ParsedReport Read(string text, string? adapter = null) => Read(Encoding.UTF8.GetBytes(text), adapter);
+    private static ParsedReport Read(string text, string? adapter = null, string language = "en") => Read(Encoding.UTF8.GetBytes(text), adapter, language);
     private static string Refused(string text, string? adapter = null) => Assert.Throws<AppException>(() => Read(text, adapter)).Code;
 
     private static string Changed(string file, Action<JsonNode> change)
@@ -74,36 +76,62 @@ public sealed class ImportTests
     [Fact]
     public void Broken_reports_are_refused()
     {
-        Assert.Equal("import_invalid", Refused("{\"a\":"));
-        Assert.Equal("import_invalid", Refused("{\"format\":\"x\",\"format\":\"security-audit-findings\"}"));
-        Assert.Equal("import_invalid", Refused(string.Concat(Enumerable.Repeat("[", 100))));
+        Assert.Equal("import_not_json", Refused("{\"a\":"));
+        Assert.Equal("import_not_json", Refused("{\"format\":\"x\",\"format\":\"security-audit-findings\"}"));
+        Assert.Equal("import_not_json", Refused(string.Concat(Enumerable.Repeat("[", 100))));
         Assert.Equal("import_unknown", Refused("{}"));
         Assert.Equal("import_unknown", Refused("hello"));
         Assert.Equal("import_mismatch", Refused(Encoding.UTF8.GetString(Samples.Import("findings.json")), "restore-evidence"));
         Assert.Equal("invalid", Refused("{}", "nonsense"));
-        Assert.Equal("import_invalid", Refused(Changed("restore-evidence.json", j => j.AsObject().Remove("checks"))));
-        Assert.Equal("import_invalid", Refused(Changed("restore-evidence.json", j => j["checks"]![0]!["status"] = "perhaps")));
-        Assert.Equal("import_invalid", Refused(Changed("data-retention-auditor.json", j => j["summary"]!["overdue"] = "five")));
-        Assert.Equal("import_invalid", Refused(Changed("configuration-baseline.json", j => j["summary"]!["total"] = 9)));
-        Assert.Equal("import_invalid", Refused(Changed("sbom-release-diff.json", j => j["policy"] = null)));
-        Assert.Equal("import_invalid", Refused(Changed("findings.json", j => j["findings"]![0]!["severity"] = "awful")));
-        Assert.Equal("import_invalid", Assert.Throws<AppException>(() => Read([0x7B, 0xFF, 0xFE])).Code);
-        Assert.Equal("too_large", Assert.Throws<AppException>(() => Read(new byte[SuppliedData.MaxBytes + 1])).Code);
-        Assert.Equal("import_invalid", Refused("{\"format\":\"security-audit-findings\",\"version\":1,\"title\":\"t\",\"findings\":[" + string.Join(',', Enumerable.Repeat("{\"severity\":\"low\",\"title\":\"x\"}", ImportReader.MaxFindings + 1)) + "]}"));
+        Assert.Equal("import_fields", Refused(Changed("restore-evidence.json", j => j.AsObject().Remove("checks"))));
+        Assert.Equal("import_fields", Refused(Changed("restore-evidence.json", j => j["checks"]![0]!["status"] = "perhaps")));
+        Assert.Equal("import_fields", Refused(Changed("data-retention-auditor.json", j => j["summary"]!["overdue"] = "five")));
+        Assert.Equal("import_summary", Refused(Changed("configuration-baseline.json", j => j["summary"]!["total"] = 9)));
+        Assert.Equal("import_fields", Refused(Changed("sbom-release-diff.json", j => j["policy"] = null)));
+        Assert.Equal("import_fields", Refused(Changed("findings.json", j => j["findings"]![0]!["severity"] = "awful")));
+        Assert.Equal("import_not_text", Assert.Throws<AppException>(() => Read([0x7B, 0xFF, 0xFE])).Code);
+        Assert.Equal("import_too_large", Assert.Throws<AppException>(() => Read(new byte[SuppliedData.MaxBytes + 1])).Code);
+        Assert.Equal("import_too_many", Refused("{\"format\":\"security-audit-findings\",\"version\":1,\"title\":\"t\",\"findings\":[" + string.Join(',', Enumerable.Repeat("{\"severity\":\"low\",\"title\":\"x\"}", ImportReader.MaxFindings + 1)) + "]}"));
     }
 
     [Theory]
-    [InlineData("asset_v2,type\nA,x\n", "import_version")]
-    [InlineData("asset_v1,colour\nA,x\n", "import_invalid")]
-    [InlineData("asset_v1,type,type\nA,x,y\n", "import_invalid")]
-    [InlineData("asset_v1,type\nA\n", "import_invalid")]
-    [InlineData("asset_v1,type\n,laptop\n", "import_invalid")]
-    [InlineData("asset_v1,supported_until\nA,31.12.2026\n", "import_invalid")]
-    [InlineData("asset_v1,encrypted\nA,maybe\n", "import_invalid")]
-    [InlineData("asset_v1,admin_users\nA,many\n", "import_invalid")]
-    [InlineData("asset_v1,type\n", "import_invalid")]
-    [InlineData("asset_v1,type\nA,\"open\n", "import_invalid")]
-    public void Broken_inventories_are_refused(string csv, string code) => Assert.Equal(code, Refused(csv));
+    [InlineData("asset_v2,type\nA,x\n", "import_version", "adapter=asset-inventory-csv version=2 supported=1")]
+    [InlineData("asset_v1,colour\nA,x\n", "import_column_unknown", "column=colour known=asset_v1, type, owner, system, supported_until, last_updated, encrypted, backup, mfa, admin_users")]
+    [InlineData("asset_v1,type,type\nA,x,y\n", "import_column_twice", "column=type")]
+    [InlineData("asset_v1,type\nA\n", "import_row_fields", "row=2 fields=1 header=2")]
+    [InlineData("asset_v1,type\n,laptop\n", "import_row_name", "row=2")]
+    [InlineData("asset_v1,supported_until\nA,31.12.2026\n", "import_row_date", "row=2 column=supported_until")]
+    [InlineData("asset_v1,encrypted\nA,yes\nB,maybe\n", "import_row_flag", "row=3 column=encrypted")]
+    [InlineData("asset_v1,admin_users\nA,many\n", "import_row_number", "row=2 column=admin_users")]
+    [InlineData("asset_v1,type\n", "import_no_assets", "")]
+    [InlineData("asset_v1,type\nA,\"open\n", "import_quote", "")]
+    public void Broken_inventories_are_refused(string csv, string code, string values)
+    {
+        var error = Assert.Throws<AppException>(() => Read(csv));
+        Assert.Equal((422, code), (error.Status, error.Code));
+        Assert.Equal(values, string.Join(' ', error.Values!.Select(v => $"{v.Key}={v.Value}")));
+    }
+
+    [Fact]
+    public async Task A_refusal_carries_its_code_and_values_for_the_reader_s_own_language()
+    {
+        await using var app = await TestApp.StartAsync();
+        var team = await app.TeamAsync();
+        var answer = await team.Contributor.SendAsync(HttpMethod.Post, "~/imports/preview", Browser.File("devices.csv", "asset_v1,encrypted\nA,maybe\n"));
+        Assert.Equal(422, (int)answer.StatusCode);
+        var problem = await answer.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("import_row_flag", problem.GetProperty("code").GetString());
+        Assert.Equal("""{"row":"2","column":"encrypted"}""", problem.GetProperty("values").GetRawText());
+    }
+
+    [Fact]
+    public void Findings_of_a_finnish_organisation_have_no_english_of_the_adapters()
+    {
+        Assert.Contains(Read(Samples.Import("restore-evidence.json"), language: "fi").Findings, f => f.Title == "Palautustarkistus epäonnistui – tiedosto on olemassa: db/invoices.csv");
+        Assert.Contains(Read(Samples.Import("sbom-release-diff.json"), language: "fi").Findings, f => f.Detail.StartsWith("Syy: vertailtavat luettelot", StringComparison.Ordinal));
+        var secret = Read(Changed("findings.json", j => j["findings"]![0]!["title"] = "password=hunter22"), language: "fi");
+        Assert.Equal("password=[peitetty]", secret.Findings[0].Title);
+    }
 
     [Fact]
     public void Finnish_spreadsheets_and_empty_fields_work()

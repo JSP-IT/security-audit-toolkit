@@ -39,7 +39,7 @@ public sealed class ReportTests
                     var response = await team.Viewer.SendAsync(HttpMethod.Get, $"~/reports/{kind}?format={format}&language={language}&assessmentId={later}&compareToId={earlier}");
                     var content = await response.Content.ReadAsByteArrayAsync();
                     Assert.True(response.IsSuccessStatusCode, Encoding.UTF8.GetString(content));
-                    Assert.Equal($"{kind}-2026-12-01.{format}", response.Content.Headers.ContentDisposition!.FileName);
+                    Assert.Equal($"{new ReportTexts(language).FileName(kind)}-2026-12-01.{format}", response.Content.Headers.ContentDisposition!.FileName);
                     if (format == "pdf")
                     {
                         using var pdf = PdfReader.Open(new MemoryStream(content), PdfDocumentOpenMode.Import);
@@ -87,7 +87,13 @@ public sealed class ReportTests
             Assert.Contains(secret, (await team.Viewer.GetAsync<JsonElement>(path + "&redact=false")).GetRawText(), StringComparison.Ordinal);
         }
         var log = (await team.Admin.GetAsync<Paged<OrgEndpoints.AuditRow>>("~/audit?search=report.exported")).Items;
-        Assert.Contains(log, l => l.Detail.Contains("not redacted", StringComparison.Ordinal));
+        Assert.Contains(log, l => l.Detail == "{reportKind.technical}, JSON");
+        Assert.Contains(log, l => l.Detail == "{reportKind.technical}, JSON ({report.notRedacted})");
+        var finnish = await team.Viewer.SendAsync(HttpMethod.Get, path.Replace("json", "csv", StringComparison.Ordinal) + "&language=fi");
+        Assert.StartsWith("tekninen-katselmusraportti-", finnish.Content.Headers.ContentDisposition!.FileName!.Trim('"'), StringComparison.Ordinal);
+        var text = await finnish.Content.ReadAsStringAsync();
+        Assert.Contains("[peitetty", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("[redacted", text, StringComparison.Ordinal);
     }
 
     [Fact]

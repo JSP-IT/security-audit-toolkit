@@ -34,9 +34,9 @@ public static class ReportEndpoints
                 "csv" => (CsvReport.Render(report), "text/csv; charset=utf-8"),
                 _ => (JsonSerializer.SerializeToUtf8Bytes(report, indented ??= new JsonSerializerOptions(json.Value.SerializerOptions) { WriteIndented = true }), "application/json"),
             };
-            audit.Add("report.exported", "report", null, $"{kind}.{format}{(request.Redact ? "" : " (not redacted)")}");
+            audit.Add("report.exported", "report", null, $"{{reportKind.{kind}}}, {format.ToUpperInvariant()}{(request.Redact ? "" : " ({report.notRedacted})")}");
             await db.SaveChangesAsync(cancel);
-            return Results.File(content, type, $"{kind}-{report.GeneratedAt:yyyy-MM-dd}.{format}");
+            return Results.File(content, type, $"{new ReportTexts(report.Language).FileName(kind)}-{report.GeneratedAt:yyyy-MM-dd}.{format}");
         }).WithTags("Reports").Needs(Permission.View).Produces(200, contentType: "application/octet-stream").WithSummary("Download a report as PDF, CSV or JSON");
     }
 }

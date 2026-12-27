@@ -10,33 +10,57 @@ public static partial class Redactor
 {
     private const RegexOptions Options = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.NonBacktracking;
 
+    private static readonly Dictionary<string, (string En, string Fi)> Marks = new()
+    {
+        ["value"] = ("[redacted]", "[peitetty]"),
+        ["key"] = ("[redacted key]", "[peitetty avain]"),
+        ["token"] = ("[redacted token]", "[peitetty tunniste]"),
+        ["email"] = ("[redacted email]", "[peitetty sähköposti]"),
+        ["account"] = ("[redacted account]", "[peitetty tilinumero]"),
+        ["identity"] = ("[redacted identity code]", "[peitetty henkilötunnus]"),
+        ["address"] = ("[redacted address]", "[peitetty osoite]"),
+    };
+
+    /// <summary>What replaces a piece of text. Without a language it is a name that the user interface translates.</summary>
+    private static string Mark(string kind, string language) => language switch
+    {
+        "" => $"{{redacted.{kind}}}",
+        "fi" => Marks[kind].Fi,
+        _ => Marks[kind].En,
+    };
+
     /// <summary>Removes only credentials: used for everything that is stored from imports and for the audit log.</summary>
-    public static string Secrets(string text)
+    public static string Secrets(string text, string language)
     {
         if (string.IsNullOrEmpty(text))
         {
             return "";
         }
-        text = PrivateKey().Replace(text, "[redacted key]");
-        text = Authorization().Replace(text, m => IsCredential(m) ? $"{m.Groups[1].Value} [redacted]" : m.Value);
-        text = UrlPassword().Replace(text, "$1[redacted]@");
-        text = Assignment().Replace(text, "$1$2[redacted]");
-        return KnownToken().Replace(text, "[redacted token]");
+        text = PrivateKey().Replace(text, Mark("key", language));
+        text = Authorization().Replace(text, m => IsCredential(m) ? $"{m.Groups[1].Value} {Mark("value", language)}" : m.Value);
+        text = UrlPassword().Replace(text, $"$1{Mark("value", language)}@");
+        text = Assignment().Replace(text, $"$1$2{Mark("value", language)}");
+        return KnownToken().Replace(text, Mark("token", language));
     }
 
     /// <summary>Removes credentials, personal identifiers, network addresses and the organisation's own words.</summary>
-    public static string All(string text, IEnumerable<string> terms)
+    public static string All(string text, IEnumerable<string> terms, string language)
     {
-        text = Secrets(text);
-        text = Email().Replace(text, "[redacted email]");
-        text = Iban().Replace(text, "[redacted account]");
-        text = PersonalId().Replace(text, "[redacted identity code]");
-        text = Ipv4().Replace(text, "[redacted address]");
-        text = Ipv6().Replace(text, "[redacted address]");
-        text = Mac().Replace(text, "[redacted address]");
+        text = Secrets(text, language);
+        text = Email().Replace(text, Mark("email", language));
+        text = Iban().Replace(text, Mark("account", language));
+        text = PersonalId().Replace(text, Mark("identity", language));
+        text = Ipv4().Replace(text, Mark("address", language));
+        text = Ipv6().Replace(text, Mark("address", language));
+        text = Mac().Replace(text, Mark("address", language));
         foreach (var term in terms.Where(t => t.Length > 1).OrderByDescending(t => t.Length))
         {
-            text = text.Replace(term, "[redacted]", StringComparison.OrdinalIgnoreCase);
+            text = text.Replace(term, Mark("value", language), StringComparison.OrdinalIgnoreCase);
+        }
+        // A report that was imported in the other language has its marks already.
+        foreach (var (en, fi) in Marks.Values)
+        {
+            text = language == "fi" ? text.Replace(en, fi, StringComparison.Ordinal) : text.Replace(fi, en, StringComparison.Ordinal);
         }
         return text;
     }
@@ -65,7 +89,7 @@ public static partial class Redactor
     [GeneratedRegex(@"(\b[a-z][a-z0-9+.-]*://[^\s:/@]*:)[^\s@/]+@", Options)]
     private static partial Regex UrlPassword();
 
-    [GeneratedRegex("""(\b[\w-]*(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?key|token|salasana)["']?)(\s*[:=]\s*)("[^"\r\n]*"|'[^'\r\n]*'|[^\s,;}&]+)""", Options)]
+    [GeneratedRegex("""(\b[\w-]*(?:password|passwd|pwd|secret|api[_-]?key|access[_-]?key|token|salasana)["']?)(\s*[:=]\s*)(\[(?:redacted|peitetty)[^\]\r\n]*\]|\{redacted\.[a-z]+\}|"[^"\r\n]*"|'[^'\r\n]*'|[^\s,;}&]+)""", Options)]
     private static partial Regex Assignment();
 
     [GeneratedRegex(@"\b(?:AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|xox[abprs]-[A-Za-z0-9-]{10,}|eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*)", RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]

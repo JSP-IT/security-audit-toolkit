@@ -46,7 +46,7 @@ function Content({ data }: { data: ImportView }) {
       <Card title={t('import.report')}>
         <Facts facts={data.facts} />
         <p className="small">
-          {t('import.version', { version: data.formatVersion })}
+          {data.formatVersion === 'unversioned' ? t('import.unversioned') : t('import.version', { version: data.formatVersion })}
           {data.toolVersion && ` · ${t('import.toolVersion', { version: data.toolVersion })}`} · {time(data.importedAt)} · {data.importedBy ?? '–'}
         </p>
         {data.evidenceId && (

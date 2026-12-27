@@ -11,12 +11,18 @@ public sealed class AppException(int status, string code, string message, IDicti
     public int Status { get; } = status;
     public string Code { get; } = code;
     public IDictionary<string, string>? Fields { get; } = fields;
+    /// <summary>The values that belong to the text of the code, such as the row of a file.</summary>
+    public IDictionary<string, string>? Values { get; private init; }
 
     public static AppException NotFound() => new(404, "not_found", "Not found.");
     public static AppException Forbidden(string message = "Your role does not allow this.") => new(403, "forbidden", message);
     public static AppException Conflict(string code, string message) => new(409, code, message);
     public static AppException Invalid(string field, string message) =>
         new(400, "invalid", message, new Dictionary<string, string> { [field] = message });
+
+    /// <summary>What is wrong in the content of a file. The message is for programs and logs; people read the text of the code in their own language.</summary>
+    public static AppException File(string code, string message, params (string Name, string Value)[] values) =>
+        new(422, code, message) { Values = values.ToDictionary(v => v.Name, v => v.Value) };
 }
 
 public sealed class ErrorHandler(IProblemDetailsService problems, ILogger<ErrorHandler> log) : IExceptionHandler
@@ -48,6 +54,10 @@ public sealed class ErrorHandler(IProblemDetailsService problems, ILogger<ErrorH
         if (error.Fields is not null)
         {
             details.Extensions["fields"] = error.Fields;
+        }
+        if (error.Values is { Count: > 0 })
+        {
+            details.Extensions["values"] = error.Values;
         }
         return await problems.TryWriteAsync(new ProblemDetailsContext { HttpContext = httpContext, ProblemDetails = details });
     }

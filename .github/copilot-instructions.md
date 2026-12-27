@@ -33,6 +33,9 @@ The browser test needs a running, empty installation: see [CONTRIBUTING.md](../C
   an example of each format in `examples/imports`. This application works without any of the tools.
 - **Sensitive information**: do not log names, addresses or content. New texts in reports go through redaction.
 - **Texts** in Finnish and English, always both, in `client/src/i18n` (pages) and `src/SecurityAudit/Reports` (reports).
+  The server's English messages are never shown in the Finnish pages: give an error a code with a text (`error.…`), a
+  fault of a file through `AppException.File` with its values, and a value in the audit log its name in braces. An
+  import adapter writes its own words with `data.In(english, finnish)`. The tests in `client/src/test` check this.
 - **Accessibility**: labels, keyboard use, never colour alone. Check both themes and a phone's width.
 - **The Content Security Policy** blocks inline scripts and styles. Use `client/src/styles.css`.
 - **Time**: store UTC. Due dates are dates without a time.

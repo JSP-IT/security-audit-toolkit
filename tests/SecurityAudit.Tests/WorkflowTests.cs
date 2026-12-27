@@ -94,7 +94,7 @@ public sealed class WorkflowTests
         var copy = (await theirs.Auditor.PostAsync<Created>("~/templates/file", file)).Id;
         Assert.Equal("Doors are locked", Assert.Single((await theirs.Auditor.GetAsync<TemplateEndpoints.TemplateView>($"~/templates/{copy}")).Controls).Title);
         Assert.Contains(await theirs.Auditor.GetAsync<List<OrgEndpoints.CategoryView>>("~/categories"), c => c.Name == "Physical security");
-        await theirs.Auditor.FailsAsync(422, "import_version", HttpMethod.Post, "~/templates/file", new { format = "security-audit-template", version = 2, name = "x", controls = Array.Empty<object>() });
+        await theirs.Auditor.FailsAsync(422, "template_version", HttpMethod.Post, "~/templates/file", new { format = "security-audit-template", version = 2, name = "x", controls = Array.Empty<object>() });
     }
 
     [Fact]

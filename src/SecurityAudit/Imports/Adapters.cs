@@ -56,7 +56,7 @@ public sealed class SuppliedData
     {
         if (content.Length > MaxBytes)
         {
-            throw new AppException(413, "too_large", "A report may have at most 10 MB.");
+            throw AppException.File("import_too_large", $"A report may have at most {MaxBytes / 1024 / 1024} MB.", ("max", $"{MaxBytes / 1024 / 1024}"));
         }
         string text;
         try
@@ -65,7 +65,7 @@ public sealed class SuppliedData
         }
         catch (DecoderFallbackException)
         {
-            throw Bad("The file is not UTF-8 text.");
+            throw AppException.File("import_not_text", "The file is not UTF-8 text.");
         }
         if (text.TrimStart() is not ['{' or '[', ..])
         {
@@ -78,14 +78,12 @@ public sealed class SuppliedData
         }
         catch (JsonException)
         {
-            throw Bad("The file is not valid JSON.");
+            throw AppException.File("import_not_json", "The file is not valid JSON.");
         }
     }
 
-    public static AppException Bad(string message) => new(422, "import_invalid", message);
-
-    public static AppException Version(IImportAdapter adapter, string found) => new(422, "import_version",
-        $"This is a {adapter.Key} report of version {Short(found)}. Supported: {string.Join(", ", adapter.Versions)}.");
+    public static AppException Version(IImportAdapter adapter, string found) =>
+        AppException.File("import_version", $"This is a {adapter.Key} report of version {Short(found)}. Supported: {string.Join(", ", adapter.Versions)}.", ("adapter", adapter.Key), ("version", Short(found)), ("supported", string.Join(", ", adapter.Versions)));
 
     public static string Short(string text, int max = 60) => text.Length > max ? text[..max] + "…" : text;
 }
@@ -102,11 +100,11 @@ public sealed class ImportReader(IEnumerable<IImportAdapter> adapters)
     {
         var data = SuppliedData.Read(content, language);
         var chosen = string.IsNullOrEmpty(adapter)
-            ? Adapters.FirstOrDefault(a => a.Recognises(data)) ?? throw new AppException(422, "import_unknown", "The format of the file was not recognised.")
+            ? Adapters.FirstOrDefault(a => a.Recognises(data)) ?? throw AppException.File("import_unknown", "The format of the file was not recognised.")
             : Adapters.FirstOrDefault(a => a.Key == adapter) ?? throw AppException.Invalid("adapter", "Unknown format.");
         if (!chosen.Recognises(data))
         {
-            throw new AppException(422, "import_mismatch", $"The file is not a {chosen.Key} report.");
+            throw AppException.File("import_mismatch", $"The file is not a {chosen.Key} report.", ("adapter", chosen.Key));
         }
         ParsedReport report;
         try
@@ -116,25 +114,25 @@ public sealed class ImportReader(IEnumerable<IImportAdapter> adapters)
         // The readers below throw these when a field is missing or has another type.
         catch (Exception error) when (error is KeyNotFoundException or InvalidOperationException or FormatException)
         {
-            throw SuppliedData.Bad($"The {chosen.Key} report is missing a required field or has a value of the wrong type.");
+            throw AppException.File("import_fields", $"The {chosen.Key} report is missing a required field or has a value of the wrong type.", ("adapter", chosen.Key));
         }
         if (report.Findings.Count > MaxFindings)
         {
-            throw SuppliedData.Bad($"The report has more than {MaxFindings} findings. Split or filter it first.");
+            throw AppException.File("import_too_many", $"The report has more than {MaxFindings} findings. Split or filter it first.", ("max", $"{MaxFindings}"));
         }
         return report with
         {
-            Title = Clean(report.Title, 200),
-            ToolVersion = report.ToolVersion is null ? null : Clean(report.ToolVersion, 60),
-            Facts = report.Facts.Take(40).ToDictionary(f => Clean(f.Key, 60), f => Clean(f.Value, 300)),
-            Findings = [.. report.Findings.Select(f => f with { Code = Clean(f.Code, 80), Title = Clean(f.Title, 300), Detail = Clean(f.Detail, 2000) })],
+            Title = Clean(report.Title, 200, language),
+            ToolVersion = report.ToolVersion is null ? null : Clean(report.ToolVersion, 60, language),
+            Facts = report.Facts.Take(40).ToDictionary(f => f.Key, f => Clean(f.Value, 300, language)),
+            Findings = [.. report.Findings.Select(f => f with { Code = Clean(f.Code, 80, language), Title = Clean(f.Title, 300, language), Detail = Clean(f.Detail, 2000, language) })],
         };
     }
 
     /// <summary>Text of a report is untrusted: no control characters, a limited length, and no credentials.</summary>
-    private static string Clean(string text, int max)
+    private static string Clean(string text, int max, string language)
     {
-        var clean = Redactor.Secrets(new string([.. text.Select(c => char.IsControl(c) && c != '\n' ? ' ' : c)]).Trim());
+        var clean = Redactor.Secrets(new string([.. text.Select(c => char.IsControl(c) && c != '\n' ? ' ' : c)]).Trim(), language);
         return clean.Length > max ? clean[..(max - 1)] + "…" : clean;
     }
 }
@@ -186,7 +184,7 @@ public sealed class ConfigurationBaselineAdapter : IImportAdapter
         var summary = root.GetProperty("summary");
         var findings = root.List("findings").Select(f =>
         {
-            var path = f.Text("path") is { Length: > 0 } p ? p : "(root)";
+            var path = f.Text("path") is { Length: > 0 } p ? p : data.In("(root)", "(juuri)");
             return f.Text("status") switch
             {
                 "MISSING" => new ParsedFinding(Severity.High, "MISSING", data.In($"Required setting is missing: {path}", $"Vaadittu asetus puuttuu: {path}"), data.In("The approved baseline requires this setting, and the configuration does not have it.", "Hyväksytty perustaso vaatii tämän asetuksen, mutta sitä ei ole määritelty."), CategoryKey),
@@ -197,7 +195,7 @@ public sealed class ConfigurationBaselineAdapter : IImportAdapter
         }).ToList();
         if (summary.Count("total") != findings.Count)
         {
-            throw SuppliedData.Bad("The summary of the report does not match its findings: the file may be incomplete.");
+            throw AppException.File("import_summary", "The summary of the report does not match its findings: the file may be incomplete.");
         }
         return new ParsedReport(Key, "unversioned", null, data.In("Configuration compared with its baseline", "Asetusten vertailu perustasoon"), findings.Count == 0 ? "pass" : "fail",
             Counts.ToDictionary(c => c, c => JsonReading.Number(summary.Count(c))), findings);
@@ -229,7 +227,7 @@ public sealed class RestoreEvidenceAdapter : IImportAdapter
         foreach (var check in root.List("checks"))
         {
             // The format may add kinds within version 1, so an unknown kind is handled by its status alone.
-            var what = $"{check.Text("kind")}{(check.TextOrNull("subject") is { } subject ? $": {subject}" : "")}";
+            var what = $"{Kind(check.Text("kind"), data)}{(check.TextOrNull("subject") is { } subject ? $": {subject}" : "")}";
             var detail = string.Join(" ", new[]
             {
                 check.TextOrNull("expected") is { } expected ? data.In($"Expected {expected}.", $"Odotettu: {expected}.") : null,
@@ -276,6 +274,18 @@ public sealed class RestoreEvidenceAdapter : IImportAdapter
                 ? DateOnly.FromDateTime(done.UtcDateTime) : null,
         };
     }
+
+    /// <summary>The kinds that the tool documents. A new kind is shown as the report has it.</summary>
+    private static string Kind(string kind, SuppliedData data) => kind switch
+    {
+        "file_count" => data.In("number of files", "tiedostojen määrä"),
+        "total_bytes" => data.In("total size", "koko yhteensä"),
+        "unlisted_files" => data.In("files outside the manifest", "luettelosta puuttuvat tiedostot"),
+        "presence" => data.In("file exists", "tiedosto on olemassa"),
+        "size" => data.In("file size", "tiedoston koko"),
+        "sha256" => data.In("SHA-256 checksum", "SHA-256-tarkiste"),
+        _ => kind,
+    };
 }
 
 /// <summary>JSON report of <c>retention-auditor --format json</c>, reportVersion 1.x.</summary>
@@ -365,11 +375,11 @@ public sealed class SbomReleaseDiffAdapter : IImportAdapter
         var findings = new List<ParsedFinding>();
         foreach (var violated in policy.List("violated"))
         {
-            findings.Add(new ParsedFinding(Severity.High, "POLICY_VIOLATED", data.In($"The release breaks the policy \"{violated.GetString()}\"", $"Julkaisu rikkoo sääntöä \"{violated.GetString()}\""), data.In("The release gate of the report was set to fail on this change.", "Raportin julkaisuportti oli asetettu hylkäämään tämä muutos."), CategoryKey));
+            findings.Add(new ParsedFinding(Severity.High, "POLICY_VIOLATED", data.In($"The release breaks the policy: {Rule(violated, data)}", $"Julkaisu rikkoo sääntöä: {Rule(violated, data)}"), data.In("The release gate of the report was set to fail on this change.", "Raportin julkaisuportti oli asetettu hylkäämään tämä muutos."), CategoryKey));
         }
         foreach (var c in root.List("ambiguous"))
         {
-            findings.Add(new ParsedFinding(Severity.Medium, "AMBIGUOUS", data.In($"Component could not be matched: {c.Text("identity")}", $"Komponentille ei löytynyt varmaa vastinetta: {c.Text("identity")}"), data.In($"Reason: {c.Text("reason")}. Check by hand what changed.", $"Syy: {c.Text("reason")}. Tarkista käsin, mikä muuttui."), CategoryKey));
+            findings.Add(new ParsedFinding(Severity.Medium, "AMBIGUOUS", data.In($"Component could not be matched: {c.Text("identity")}", $"Komponentille ei löytynyt varmaa vastinetta: {c.Text("identity")}"), data.In($"Reason: {Reason(c.Text("reason"), data)}. Check by hand what changed.", $"Syy: {Reason(c.Text("reason"), data)}. Tarkista käsin, mikä muuttui."), CategoryKey));
         }
         foreach (var c in root.List("license_changed"))
         {
@@ -394,6 +404,27 @@ public sealed class SbomReleaseDiffAdapter : IImportAdapter
             !passed ? "fail" : findings.Any(f => f.Severity >= Severity.Medium) ? "attention" : "pass",
             Counts.ToDictionary(c => c, c => JsonReading.Number(summary.Count(c))), findings);
     }
+
+    /// <summary>The reasons that the tool documents. Another one is shown as the report has it.</summary>
+    private static string Reason(string reason, SuppliedData data) => reason switch
+    {
+        "multiple-candidates" => data.In("several components could be the same one", "usea komponentti voi olla sama"),
+        "duplicate-version-differs" => data.In("the component is there several times in different versions", "komponentti on mukana useaan kertaan eri versioina"),
+        "identity-basis-differs" => data.In("the two documents identify the component in different ways", "vertailtavat luettelot yksilöivät komponentin eri tavoin"),
+        _ => reason,
+    };
+
+    private static string Rule(JsonElement violated, SuppliedData data) => violated.GetString() switch
+    {
+        "added" => data.In("no new components", "ei uusia komponentteja"),
+        "removed" => data.In("no removed components", "ei poistettuja komponentteja"),
+        "version-changed" => data.In("no changed versions", "ei muuttuneita versioita"),
+        "license-changed" => data.In("no changed licences", "ei muuttuneita lisenssejä"),
+        "ambiguous" => data.In("no unclear components", "ei epäselviä komponentteja"),
+        "warning" => data.In("no warnings", "ei varoituksia"),
+        "any-change" => data.In("no changes", "ei muutoksia"),
+        var other => other ?? "",
+    };
 
     private static string Name(JsonElement c) => c.TextOrNull("group") is { Length: > 0 } group ? $"{group}/{c.Text("name")}" : c.Text("name");
 

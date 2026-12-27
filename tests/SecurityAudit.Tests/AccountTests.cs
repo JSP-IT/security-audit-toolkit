@@ -175,7 +175,7 @@ public sealed class AccountTests
         var token = await RecoverAsync("Boss@example.com");
         var boss = app.Anonymous();
         await boss.PostAsync("setup-links/use", new { token, password = "another long sentence" });
-        Assert.Contains((await boss.GetAsync<Paged<OrgEndpoints.AuditRow>>("platform/audit")).Items, row => row is { Action: "platform.link_created", Actor: "server" });
+        Assert.Contains((await boss.GetAsync<Paged<OrgEndpoints.AuditRow>>("platform/audit")).Items, row => row is { Action: "platform.link_created", Actor: "{actor.server}" });
     }
 
     [Fact]

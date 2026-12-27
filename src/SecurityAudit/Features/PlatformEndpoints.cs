@@ -78,7 +78,7 @@ public static class PlatformEndpoints
         }
         var token = await AuthEndpoints.NewLinkAsync(db, user.Id, clock.UtcNow(), cancel);
         (user.TotpEnabled, user.TotpSecret, user.RecoveryCodeHashes) = (false, null, []);
-        audit.Add("platform.link_created", "user", user.Id, user.Name, actor: "server");
+        audit.Add("platform.link_created", "user", user.Id, user.Name, actor: "{actor.server}");
         await db.SaveChangesAsync(cancel);
         return token;
     }
@@ -147,7 +147,7 @@ public static class PlatformEndpoints
         }
         tenant.Enter(id, Role.OrgAdmin);
         db.Memberships.Add(new Membership { OrganizationId = id, UserId = user.Id, Role = Check.Defined(request.Role, "role"), CreatedAt = clock.UtcNow() });
-        audit.Add("member.added", "user", user.Id, $"{user.Name}: {request.Role}");
+        audit.Add("member.added", "user", user.Id, $"{user.Name}: {AuditLog.Name(request.Role)}");
         await db.SaveChangesAsync(cancel);
     }
 
@@ -159,7 +159,7 @@ public static class PlatformEndpoints
         }
         var user = await db.Users.SingleOrDefaultAsync(u => u.Id == id, cancel) ?? throw AppException.NotFound();
         (user.Disabled, user.IsPlatformAdmin) = (request.Disabled, request.IsPlatformAdmin);
-        audit.Add("platform.user_changed", "user", id, $"{user.Name}: disabled={request.Disabled}, platformAdmin={request.IsPlatformAdmin}");
+        audit.Add("platform.user_changed", "user", id, $"{user.Name}: {{user.{(request.Disabled ? "disabled" : "active")}}}{(request.IsPlatformAdmin ? ", {user.platformAdmin}" : "")}");
         await db.SaveChangesAsync(cancel);
         if (request.Disabled)
         {

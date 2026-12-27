@@ -369,7 +369,7 @@ function Tokens() {
 }
 
 export function AuditList({ page }: { page: PagedOfAuditRow }) {
-  const { t, tk, time } = useText();
+  const { t, tk, time, named } = useText();
   return (
     <List
       label={t('settings.audit')}
@@ -377,9 +377,9 @@ export function AuditList({ page }: { page: PagedOfAuditRow }) {
       id={(a) => String(a.id)}
       columns={[
         { label: t('audit.at'), render: (a) => <span className="nowrap">{time(a.at)}</span> },
-        { label: t('audit.actor'), render: (a) => a.actor },
+        { label: t('audit.actor'), render: (a) => named(a.actor) },
         { label: t('audit.action'), render: (a) => tk('audit', a.action) },
-        { label: t('audit.detail'), render: (a) => a.detail },
+        { label: t('audit.detail'), render: (a) => named(a.detail) },
       ]}
     />
   );

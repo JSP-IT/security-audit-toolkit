@@ -288,6 +288,20 @@ test('the pages work in Finnish, in the dark and on a phone', async () => {
   await expect(page.getByRole('heading', { level: 1, name: 'Tuonnit' })).toBeVisible();
 });
 
+test('a rejected import is explained in Finnish', async () => {
+  await page.goto(`${organization}/imports/new`);
+  const refused = async (name: string, content: string, text: string) => {
+    await page.getByLabel('Tiedosto').setInputFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(content) });
+    await button(page, 'Tarkista tiedosto').click();
+    // The whole text: nothing of the server's English message is beside it.
+    await expect(page.getByRole('alert')).toHaveText(text);
+  };
+  await refused('laitteet.csv', 'asset_v1;encrypted\nKone;ehkä\n', 'Rivi 2, sarake encrypted: arvon pitää olla kyllä tai ei.');
+  await refused('raportti.json', '{"format":"security-audit-findings","version":9}', 'Muoto on Muun työkalun havainnot (JSON), mutta sen versiota 9 ei tueta. Tuettu versio: 1.');
+  await refused('raportti.json', '{', 'Tiedosto ei ole kelvollista JSONia.');
+  await accessible(page);
+});
+
 test('signing out ends the session, and the browser reported no errors', async () => {
   await button(auditorPage, 'Sign out').click();
   await expect(auditorPage.getByRole('heading', { name: 'Sign in' })).toBeVisible();

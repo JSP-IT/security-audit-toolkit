@@ -124,7 +124,7 @@ public sealed class PdfReport
                 section.AddParagraph(t["not_completed"]).Format.Font.Bold = true;
             }
         }
-        Small($"{t["generated"]} {report.GeneratedAt:yyyy-MM-dd HH:mm} UTC, {t["by"]} {report.GeneratedBy}");
+        Small($"{t["generated"]} {t.Time(report.GeneratedAt)} UTC, {t["by"]} {report.GeneratedBy}");
         // The notice is at the beginning, where nobody misses it.
         var notice = section.AddParagraph(report.Notice + (report.Redacted ? " " + t["redacted"] : ""));
         notice.Format.Shading.Color = Stripe;

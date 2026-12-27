@@ -59,21 +59,24 @@ public sealed class UnitTests
     [InlineData("postgres://app:s3cret@db/x", "postgres://app:[redacted]@db/x")]
     [InlineData("salasana: kissa123", "salasana: [redacted]")]
     [InlineData("nothing to hide here", "nothing to hide here")]
-    public void Credentials_are_always_removed(string text, string expected) => Assert.Equal(expected, Redactor.Secrets(text));
+    public void Credentials_are_always_removed(string text, string expected) => Assert.Equal(expected, Redactor.Secrets(text, "en"));
 
     [Fact]
     public void Full_redaction_removes_people_addresses_and_own_words()
     {
-        var text = Redactor.All("aino@example.com 131052-308T FI21 1234 5600 0007 85 from 10.0.0.12, fe80::1 and 00:1a:2b:3c:4d:5e about project KETTU (v1.2.3)", ["kettu"]);
+        var text = Redactor.All("aino@example.com 131052-308T FI21 1234 5600 0007 85 from 10.0.0.12, fe80::1 and 00:1a:2b:3c:4d:5e about project KETTU (v1.2.3)", ["kettu"], "en");
         Assert.Equal("[redacted email] [redacted identity code] [redacted account] from [redacted address], [redacted address] and [redacted address] about project [redacted] (v1.2.3)", text);
+        // What was marked in the other language, or is marked twice, reads right in the language of the report.
+        Assert.Equal("[peitetty sähköposti], salasana=[peitetty], token=[peitetty]", Redactor.All("[redacted email], salasana=kissa123, token=[redacted key]", [], "fi"));
+        Assert.Equal("Bearer {redacted.value}", Redactor.Secrets("Bearer abcdefgh12345", ""));
     }
 
     [Fact]
     public void Redaction_is_fast_for_hostile_text()
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        Redactor.All(string.Concat(Enumerable.Repeat("a.a-", 50_000)) + "@", []);
-        Redactor.All(new string('1', 200_000) + new string(':', 1000), []);
+        Redactor.All(string.Concat(Enumerable.Repeat("a.a-", 50_000)) + "@", [], "en");
+        Redactor.All(new string('1', 200_000) + new string(':', 1000), [], "en");
         Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"{watch.Elapsed}");
     }
 

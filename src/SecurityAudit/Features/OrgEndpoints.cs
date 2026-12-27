@@ -81,7 +81,7 @@ public static class OrgEndpoints
             await using var transaction = await db.Database.BeginTransactionAsync(cancel);
             var member = await LockMemberAsync(db, tenant, user, request.Role, cancel);
             member.Role = Check.Defined(request.Role, "role");
-            audit.Add("member.role_changed", "user", user, $"{member.User!.Name}: {request.Role}");
+            audit.Add("member.role_changed", "user", user, $"{member.User!.Name}: {AuditLog.Name(request.Role)}");
             await db.SaveChangesAsync(cancel);
             await transaction.CommitAsync(cancel);
         }).Needs(Permission.Manage);
@@ -209,7 +209,7 @@ public static class OrgEndpoints
         db.Users.Add(user);
         db.Memberships.Add(new Membership { UserId = user.Id, Role = role, CreatedAt = clock.UtcNow() });
         var token = await AuthEndpoints.NewLinkAsync(db, user.Id, clock.UtcNow(), cancel);
-        audit.Add("member.added", "user", user.Id, $"{user.Name}: {role}");
+        audit.Add("member.added", "user", user.Id, $"{user.Name}: {AuditLog.Name(role)}");
         await db.SaveChangesAsync(cancel);
         return new PlatformEndpoints.LinkToken(user.Id, token);
     }

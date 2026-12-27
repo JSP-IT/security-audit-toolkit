@@ -104,6 +104,9 @@ public sealed class ReportTexts(string language)
     public string this[string key] => Language == "fi" ? Texts[key].Fi : Texts[key].En;
     public string Of<T>(T value)
         where T : struct, Enum => this[$"{typeof(T).Name}.{value}"];
+    /// <summary>The beginning of the name of the file, in plain letters.</summary>
+    public string FileName(string kind) => Language != "fi" ? kind : this[kind].ToLowerInvariant().Replace(' ', '-').Replace('ä', 'a').Replace('ö', 'o');
     public string Date(DateOnly? date) => date?.ToString(Language == "fi" ? "d.M.yyyy" : "d MMM yyyy", Culture) ?? "–";
+    public string Time(DateTime at) => $"{Date(DateOnly.FromDateTime(at))} {at.ToString(Language == "fi" ? "H.mm" : "HH:mm", CultureInfo.InvariantCulture)}";
     public string Percent(decimal? value) => value is { } v ? v.ToString("0.#", Culture) + (Language == "fi" ? "\u00a0%" : "%") : "–";
 }

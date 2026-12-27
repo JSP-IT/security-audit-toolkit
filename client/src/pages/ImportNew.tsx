@@ -112,7 +112,7 @@ export default function ImportNew() {
           <p>
             <Outcome value={preview.outcome} /> {tk('adapter', preview.adapter)}{' '}
             <span className="small">
-              {t('import.version', { version: preview.formatVersion })}
+              {preview.formatVersion === 'unversioned' ? t('import.unversioned') : t('import.version', { version: preview.formatVersion })}
               {preview.toolVersion && ` · ${t('import.toolVersion', { version: preview.toolVersion })}`}
             </span>
           </p>

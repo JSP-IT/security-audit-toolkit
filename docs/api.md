@@ -49,6 +49,15 @@ Errors follow RFC 9457, with a stable `code` and, for a form, the messages of it
 { "title": "This is required.", "status": 400, "code": "invalid", "fields": { "title": "This is required." } }
 ```
 
+What is wrong in an imported file has a code of its own, and `values` tell where:
+
+```json
+{ "title": "Row 3: encrypted must be yes or no.", "status": 422, "code": "import_row_flag", "values": { "row": "3", "column": "encrypted" } }
+```
+
+Choose the text that you show by the `code`: `title` is always in English. The codes and their texts in both languages are
+in [en.ts](../client/src/i18n/en.ts) and [fi.ts](../client/src/i18n/fi.ts), under `error.`.
+
 | Status | Meaning |
 |---|---|
 | 400 | A value is wrong |
@@ -56,7 +65,10 @@ Errors follow RFC 9457, with a stable `code` and, for a form, the messages of it
 | 403 | The role does not allow this, or the header is missing |
 | 404 | Not found, or in an organisation where you are not a member |
 | 409 | The state does not allow this, or someone else changed the row (`changed`): read it again |
-| 413, 415, 422 | The file is too large, of a wrong type, or not a report of a known version |
+| 413, 415, 422 | The file is too large, of a wrong type, or its content has the fault that the `code` names |
 | 429 | Too many attempts. Wait a minute |
+
+In the audit log, a value that the pages translate is in braces: `Sofia Sample: {role.contributor}`. The titles of an
+import's findings are written once, in the language of the organisation.
 
 Rows that several people edit have a `rowVersion`. Send the one you read back with the change.

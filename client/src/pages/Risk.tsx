@@ -186,7 +186,7 @@ function Comments({ risk }: { risk: RiskView }) {
 }
 
 function Content({ risk }: { risk: RiskView }) {
-  const { t, tk, date, time, error: text } = useText();
+  const { t, tk, named, date, time, error: text } = useText();
   const org = useOrg();
   const navigate = useNavigate();
   const steps = useSteps();
@@ -330,7 +330,7 @@ function Content({ risk }: { risk: RiskView }) {
               {risk.history.map((h) => (
                 <li key={h.id}>
                   <span className="small">
-                    {time(h.at)} · {h.actor}
+                    {time(h.at)} · {named(h.actor)}
                   </span>
                   {tk('audit', h.action)}
                 </li>

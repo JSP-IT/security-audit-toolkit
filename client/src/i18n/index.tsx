@@ -36,14 +36,17 @@ function make(language: Language) {
       return typeof value === 'number' ? number.format(value) : (value ?? '');
     });
   };
+  /** For keys that are put together from a value of the server. An unknown value is shown as it is. */
+  const tk = (prefix: string, value: string): string => {
+    const key = `${prefix}.${value}`;
+    return has(key) ? texts[key] : value;
+  };
   return {
     language,
     t,
-    /** For keys that are put together from a value of the server. An unknown value is shown as it is. */
-    tk: (prefix: string, value: string): string => {
-      const key = `${prefix}.${value}`;
-      return has(key) ? texts[key] : value;
-    },
+    tk,
+    /** A text of the audit log, where a value such as {role.auditor} is the name of its text. */
+    named: (text: string): string => text.replace(/\{(\w+\.[\w-]+)\}/g, (all, key: string) => (has(key) ? texts[key] : all)),
     date: (value: string | null | undefined): string => (value ? day.format(new Date(`${value.slice(0, 10)}T00:00:00Z`)) : '–'),
     time: (value: string | null | undefined): string => (value ? moment.format(new Date(value)) : '–'),
     month: (value: string): string => month.format(new Date(`${value.slice(0, 7)}-01T00:00:00Z`)),
@@ -53,9 +56,8 @@ function make(language: Language) {
     error: (error: unknown): string => {
       if (!(error instanceof ApiError)) return texts['error.error'];
       const key = `error.${error.code}`;
-      // What is wrong in an imported file is told by the server, after the translated heading.
-      if (error.status === 422 && has(key)) return `${texts[key]} ${error.message}`;
-      if (error.code !== 'invalid' && has(key)) return texts[key];
+      const { adapter } = error.values;
+      if (error.code !== 'invalid' && has(key)) return t(key, adapter ? { ...error.values, adapter: tk('adapter', adapter) } : error.values);
       return serverMessage(error.message, language);
     },
     field: (message: string): string => serverMessage(message, language),

@@ -182,7 +182,7 @@ public static class EvidenceEndpoints
     }
 
     /// <summary>The file as a download. With redacted=true a text file comes with its sensitive information replaced.</summary>
-    private static async Task<IResult> DownloadAsync(Guid id, Guid version, bool? redacted, HttpContext http, AuditDb db, Tenant tenant, FileStore files, AuditLog audit, CancellationToken cancel)
+    private static async Task<IResult> DownloadAsync(Guid id, Guid version, bool? redacted, HttpContext http, AuditDb db, Tenant tenant, CurrentUser current, FileStore files, AuditLog audit, CancellationToken cancel)
     {
         var v = await db.EvidenceVersions.Include(x => x.Evidence).SingleOrDefaultAsync(x => x.Id == version && x.EvidenceId == id, cancel) ?? throw AppException.NotFound();
         var content = await files.ReadAsync(tenant.OrganizationId!.Value, v.Id, v.Sha256, v.Encrypted, cancel);
@@ -193,9 +193,10 @@ public static class EvidenceEndpoints
             {
                 throw AppException.Conflict("not_text", "Only text files can be redacted.");
             }
+            var language = current.Required.Language;
             var settings = (await db.CurrentOrganizationAsync(tenant, cancel)).Settings;
-            content = Encoding.UTF8.GetBytes(Redactor.All(Encoding.UTF8.GetString(content), settings.RedactionTerms));
-            name = $"{Path.GetFileNameWithoutExtension(name)}-redacted{Path.GetExtension(name)}";
+            content = Encoding.UTF8.GetBytes(Redactor.All(Encoding.UTF8.GetString(content), settings.RedactionTerms, language));
+            name = $"{Path.GetFileNameWithoutExtension(name)}-{(language == "fi" ? "peitetty" : "redacted")}{Path.GetExtension(name)}";
         }
         audit.Add(redacted == true ? "evidence.downloaded_redacted" : "evidence.downloaded", "evidence", id, $"{v.Evidence!.Title} (v{v.Number})");
         await db.SaveChangesAsync(cancel);

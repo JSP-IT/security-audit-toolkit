@@ -249,7 +249,7 @@ public static class RiskEndpoints
         db.Expect(risk, request.RowVersion);
         var before = risk.Severity;
         await FillAsync(risk, request, (await db.CurrentOrganizationAsync(tenant, cancel)).Settings, db, cancel);
-        audit.Add("risk.changed", "risk", id, Label(risk) + (before == risk.Severity ? "" : $" ({before} → {risk.Severity})"));
+        audit.Add("risk.changed", "risk", id, Label(risk) + (before == risk.Severity ? "" : $" ({AuditLog.Name(before)} → {AuditLog.Name(risk.Severity)})"));
         await db.SaveChangesAsync(cancel);
     }
 

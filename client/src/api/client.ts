@@ -10,6 +10,8 @@ export class ApiError extends Error {
     readonly code: string,
     message: string,
     readonly fields: Record<string, string> = {},
+    /** What belongs to the places of the text, such as the row of a file. */
+    readonly values: Record<string, string> = {},
   ) {
     super(message);
   }
@@ -30,8 +32,8 @@ async function send(method: Method, path: string, body?: unknown): Promise<Respo
     throw new ApiError(0, 'network', 'The server does not answer.');
   }
   if (!response.ok) {
-    const problem = (await response.json().catch(() => ({}))) as { title?: string; code?: string; fields?: Record<string, string> };
-    throw new ApiError(response.status, problem.code ?? 'error', problem.title ?? response.statusText, problem.fields);
+    const problem = (await response.json().catch(() => ({}))) as { title?: string; code?: string; fields?: Record<string, string>; values?: Record<string, string> };
+    throw new ApiError(response.status, problem.code ?? 'error', problem.title ?? response.statusText, problem.fields, problem.values);
   }
   return response;
 }

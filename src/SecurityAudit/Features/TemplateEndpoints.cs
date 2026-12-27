@@ -135,7 +135,7 @@ public static class TemplateEndpoints
     {
         if (file.Format != FileFormat || file.Version != 1)
         {
-            throw new AppException(422, "import_version", $"Only {FileFormat} files of version 1 are supported.");
+            throw AppException.File("template_version", $"Only {FileFormat} files of version 1 are supported.", ("version", "1"));
         }
         if (file.Controls is not { Count: > 0 and <= MaxControls })
         {

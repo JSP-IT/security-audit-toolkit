@@ -51,5 +51,6 @@ export function serverMessage(message: string, language: Language): string {
   const known = finnish[message];
   if (known) return known;
   const pattern = patterns.find(([expression]) => expression.test(message));
-  return pattern ? message.replace(pattern[0], pattern[1]) : message;
+  // English never gets into the Finnish pages, not even from a server that is newer than this page.
+  return pattern ? message.replace(pattern[0], pattern[1]) : 'Tiedoissa on virhe.';
 }

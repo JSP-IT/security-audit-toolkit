@@ -150,7 +150,7 @@ public sealed class ImportService(ImportReader reader, FileStore files, AuditDb 
             Findings = [.. report.Findings.Select((f, i) => new ImportFinding { Severity = f.Severity, Code = f.Code, Title = f.Title, Detail = f.Detail, CategoryKey = f.CategoryKey, SortOrder = i })],
         };
         db.Imports.Add(run);
-        audit.Add("import.created", "import", run.Id, $"{report.Adapter}: {name}", actor: token);
+        audit.Add("import.created", "import", run.Id, $"{{adapter.{report.Adapter}}}: {name}", actor: token);
         await db.SaveChangesAsync(cancel);
         return run;
     }

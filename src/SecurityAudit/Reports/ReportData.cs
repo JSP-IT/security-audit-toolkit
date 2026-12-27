@@ -32,7 +32,7 @@ public sealed class ReportBuilder(AuditDb db, Tenant tenant, TimeProvider clock)
         var organization = await db.CurrentOrganizationAsync(tenant, cancel);
         var today = clock.Today();
         var terms = organization.Settings.RedactionTerms;
-        string Clean(string text) => request.Redact ? Redactor.All(text, terms) : text;
+        string Clean(string text) => request.Redact ? Redactor.All(text, terms, request.Language) : text;
         bool Wanted(string? key) => request.Categories.Count == 0 || (key is not null && request.Categories.Contains(key));
 
         var assessment = request.AssessmentId is { } id ? await LoadAsync(id, cancel) ?? throw AppException.Invalid("assessmentId", "Unknown assessment.")

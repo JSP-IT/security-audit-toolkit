@@ -29,11 +29,11 @@ public sealed class AssetInventoryAdapter : IImportAdapter
         }
         if (header.Except(Known).FirstOrDefault() is { } unknown)
         {
-            throw SuppliedData.Bad($"Unknown column: {SuppliedData.Short(unknown)}. Known: {string.Join(", ", Known)}.");
+            throw AppException.File("import_column_unknown", $"Unknown column: {SuppliedData.Short(unknown)}. Known: {string.Join(", ", Known)}.", ("column", SuppliedData.Short(unknown)), ("known", string.Join(", ", Known)));
         }
-        if (header.Distinct().Count() != header.Count)
+        if (header.GroupBy(h => h).FirstOrDefault(g => g.Count() > 1) is { Key: var twice })
         {
-            throw SuppliedData.Bad("A column is there twice.");
+            throw AppException.File("import_column_twice", $"The column {twice} is there twice.", ("column", twice));
         }
         var findings = new List<ParsedFinding>();
         var assets = 0;
@@ -46,20 +46,20 @@ public sealed class AssetInventoryAdapter : IImportAdapter
             }
             if (row.Count != header.Count)
             {
-                throw SuppliedData.Bad($"Row {line + 1} has {row.Count} fields, and the header has {header.Count}.");
+                throw AppException.File("import_row_fields", $"Row {line + 1} has {row.Count} fields, and the header has {header.Count}.", ("row", $"{line + 1}"), ("fields", $"{row.Count}"), ("header", $"{header.Count}"));
             }
             string Field(string name) => header.IndexOf(name) is >= 0 and var i ? row[i].Trim() : "";
             DateOnly? Date(string name) => Field(name) is not { Length: > 0 } text ? null
                 : DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date
-                : throw SuppliedData.Bad($"Row {line + 1}: {name} must be a date such as 2026-12-31.");
+                : throw AppException.File("import_row_date", $"Row {line + 1}: {name} must be a date such as 2026-12-31.", ("row", $"{line + 1}"), ("column", name));
             bool? Flag(string name) => Field(name).ToLowerInvariant() switch
             {
                 "" => null,
                 "yes" or "true" or "kyllä" => true,
                 "no" or "false" or "ei" => false,
-                _ => throw SuppliedData.Bad($"Row {line + 1}: {name} must be yes or no."),
+                _ => throw AppException.File("import_row_flag", $"Row {line + 1}: {name} must be yes or no.", ("row", $"{line + 1}"), ("column", name)),
             };
-            var asset = Field("asset_v1") is { Length: > 0 } name ? name : throw SuppliedData.Bad($"Row {line + 1} has no asset name.");
+            var asset = Field("asset_v1") is { Length: > 0 } name ? name : throw AppException.File("import_row_name", $"Row {line + 1} has no asset name.", ("row", $"{line + 1}"));
             var about = string.Join(", ", new[] { Field("type"), Field("system"), Field("owner") }.Where(t => t.Length > 0));
             void Add(Severity severity, string code, string title, string category) => findings.Add(new ParsedFinding(severity, code, $"{title}: {asset}", about, category));
 
@@ -95,7 +95,7 @@ public sealed class AssetInventoryAdapter : IImportAdapter
             {
                 if (!int.TryParse(admins, NumberStyles.None, CultureInfo.InvariantCulture, out var count))
                 {
-                    throw SuppliedData.Bad($"Row {line + 1}: admin_users must be a number.");
+                    throw AppException.File("import_row_number", $"Row {line + 1}: admin_users must be a number.", ("row", $"{line + 1}"), ("column", "admin_users"));
                 }
                 if (count > 3)
                 {
@@ -105,7 +105,7 @@ public sealed class AssetInventoryAdapter : IImportAdapter
         }
         if (assets == 0)
         {
-            throw SuppliedData.Bad("The inventory has no assets.");
+            throw AppException.File("import_no_assets", "The inventory has no assets.");
         }
         return new ParsedReport(Key, "1", null, data.In("Asset inventory", "Laiteluettelo"), findings.Any(f => f.Severity >= Severity.High) ? "fail" : findings.Count > 0 ? "attention" : "pass",
             new Dictionary<string, string> { ["assets"] = JsonReading.Number(assets), ["findings"] = JsonReading.Number(findings.Count) }, findings)
@@ -167,13 +167,13 @@ public static class Csv
         }
         if (quoted)
         {
-            throw SuppliedData.Bad("A quoted field does not end.");
+            throw AppException.File("import_quote", "A quoted field does not end.");
         }
         if (field.Length > 0 || row.Count > 0)
         {
             EndRow();
         }
-        return rows.Count > 0 ? rows : throw SuppliedData.Bad("The file is empty.");
+        return rows.Count > 0 ? rows : throw AppException.File("import_empty", "The file is empty.");
 
         void EndRow()
         {
