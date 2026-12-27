@@ -130,10 +130,13 @@ jobs:
       - name: The encrypted connection works and the plain one is refused
         env:
           SITE_ADDRESS: localhost
+          # Something on GitHub's computers has port 443 at times.
+          HTTPS_PORT: 8443
+          HTTP_REDIRECT_PORT: 8081
         run: |
           docker compose -f compose.yaml -f compose.https.yaml up -d --wait
-          curl -fsSk --retry 5 --retry-all-errors https://localhost/api/v1/info
-          curl -sSI http://localhost/ | grep -qi '^location: https://'
+          curl -fsSk --retry 5 --retry-all-errors https://localhost:8443/api/v1/info
+          curl -sSI http://localhost:8081/ | grep -qi '^location: https://'
       - name: Keep the report of failed tests
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
