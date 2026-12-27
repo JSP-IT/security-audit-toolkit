@@ -4,7 +4,7 @@
 
 | Role | Can |
 |---|---|
-| Read-only viewer | See everything in the organisation and download reports |
+| Viewer | See everything in the organisation and download reports |
 | Contributor | Also assess controls, add evidence, import reports, register risks and do actions |
 | Auditor | Also make assessments, templates and schedules, complete assessments, accept risks and close them, and read the audit log |
 | Organisation administrator | Also manage people, settings, import tokens and the webhook, delete, and reopen |

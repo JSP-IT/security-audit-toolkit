@@ -53,7 +53,7 @@ Another provider works when it puts the roles in the same claim.
 
 | Role at the provider | Here |
 |---|---|
-| `viewer` | Read-only viewer |
+| `viewer` | Viewer |
 | `contributor` | Contributor |
 | `auditor` | Auditor |
 | `admin` | Organisation administrator |

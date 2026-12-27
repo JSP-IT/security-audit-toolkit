@@ -49,6 +49,8 @@ public sealed class AppSettings
             SslMode = Enum.TryParse<SslMode>(Value("DB_SSL_MODE") ?? "Prefer", ignoreCase: true, out var ssl) ? ssl
                 : throw new InvalidOperationException("DB_SSL_MODE must be Disable, Prefer, Require, VerifyCA or VerifyFull."),
             RootCertificate = Value("DB_SSL_ROOT_CERT"),
+            // The connection uses a password. Looking for Kerberos would only write an error of a missing library to the log.
+            GssEncryptionMode = GssEncryptionMode.Disable,
             MaxPoolSize = Number("DB_POOL_SIZE", 30, 1, 500),
         };
 

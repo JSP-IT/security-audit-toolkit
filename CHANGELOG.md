@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
 ### Added
 
 - **Webhooks**: an organisation can send signed events to another application, such as AI Workflow Toolkit, when an assessment
@@ -21,6 +23,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The setup page of the first administrator is open until there is a platform administrator, not only until there is a user.
 - An auditor may read the audit log of the organisation, in *Settings → Audit log*.
+
+### Fixed
+
+- The start no longer writes an error of the library `libgssapi_krb5` to the log. It had no effect on anything.
 
 ## [0.1.0] - 2026-12-27
 
@@ -44,5 +50,6 @@ First version.
 - Retention rules, Docker Compose with optional https, demonstration data, and pages in Finnish and English with a light
   and a dark theme.
 
-[Unreleased]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/JSP-IT/security-audit-toolkit/releases/tag/v0.1.0
