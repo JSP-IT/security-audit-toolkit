@@ -53,7 +53,7 @@ export function Facts({ facts }: { facts: Record<string, string> }) {
   );
 }
 
-export default function ImportNew() {
+function NewImport() {
   const { t, tk, time, size } = useText();
   const org = useOrg();
   const navigate = useNavigate();
@@ -172,4 +172,10 @@ export default function ImportNew() {
       )}
     </Page>
   );
+}
+
+/** The server refuses the import of a reader: the form is not shown to them even with the address of the page. */
+export default function ImportNew() {
+  const { t } = useText();
+  return useOrg().can('contribute') ? <NewImport /> : <Alert>{t('error.forbidden')}</Alert>;
 }

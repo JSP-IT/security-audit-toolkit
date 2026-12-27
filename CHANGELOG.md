@@ -27,6 +27,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - The start no longer writes an error of the library `libgssapi_krb5` to the log. It had no effect on anything.
+- A viewer who opens the address of the import form is told that the role does not allow it. The server refused the import
+  before too, but only after the form had been filled in.
 
 ## [0.1.0] - 2026-12-27
 
