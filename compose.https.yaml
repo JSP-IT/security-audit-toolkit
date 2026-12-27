@@ -1,0 +1,38 @@
+# Adds an encrypted connection with Caddy, which gets and renews the certificate:
+#   docker compose -f compose.yaml -f compose.https.yaml up -d --build --wait
+# SITE_ADDRESS in .env is the public name of the server, such as audit.example.com. A name inside the organisation
+# (audit.internal, localhost) gets a certificate from Caddy's own authority, which the computers have to trust.
+services:
+  app:
+    environment:
+      REQUIRE_HTTPS: "true"
+      # Only Caddy reaches the application in this network.
+      TRUSTED_PROXIES: 172.31.85.0/24
+    ports: !reset []
+    networks: [proxy, back]
+
+  caddy:
+    image: caddy:2.11-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set SITE_ADDRESS in .env}
+    command: ["caddy", "reverse-proxy", "--from", "${SITE_ADDRESS:?Set SITE_ADDRESS in .env}", "--to", "app:8080"]
+    ports:
+      - "${HTTPS_BIND:-0.0.0.0}:${HTTPS_PORT:-443}:443"
+      - "${HTTPS_BIND:-0.0.0.0}:${HTTP_REDIRECT_PORT:-80}:80"
+    volumes:
+      - caddy:/data
+    networks: [front, proxy]
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  proxy:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.85.0/24
+
+volumes:
+  caddy:
