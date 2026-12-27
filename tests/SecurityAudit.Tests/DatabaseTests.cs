@@ -1,8 +1,11 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Npgsql;
 
 namespace SecurityAudit.Tests;
@@ -80,5 +83,33 @@ public sealed class DatabaseTests
     {
         await using var app = await TestApp.StartAsync();
         await app.Anonymous().FailsAsync(404, "not_found", HttpMethod.Get, "nothing/here");
+    }
+
+    [Fact]
+    public async Task An_unexpected_error_is_logged_with_its_place_and_without_the_values()
+    {
+        await using var app = await TestApp.StartAsync();
+        var log = new LogLines();
+        await using var logged = app.WithWebHostBuilder(host => host.ConfigureTestServices(services => services.AddSingleton<ILoggerProvider>(log)));
+        using var client = logged.CreateClient();
+        Assert.True((await client.GetAsync(new Uri("/api/v1/info", UriKind.Relative))).IsSuccessStatusCode);
+        await TemplateDatabase.ExecuteAsync("ALTER TABLE \"Users\" RENAME TO \"Hidden\"", app.Database);
+
+        Assert.Equal(500, (int)(await client.GetAsync(new Uri("/api/v1/info?secret=value", UriKind.Relative))).StatusCode);
+
+        var line = Assert.Single(log.Lines, l => l.StartsWith("Unhandled", StringComparison.Ordinal));
+        Assert.StartsWith("Unhandled PostgresException in GET /api/v1/info", line, StringComparison.Ordinal);
+        Assert.DoesNotContain("secret", line, StringComparison.Ordinal);
+    }
+
+    private sealed class LogLines : ILoggerProvider, ILogger
+    {
+        public System.Collections.Concurrent.ConcurrentQueue<string> Lines { get; } = [];
+        public ILogger CreateLogger(string categoryName) => this;
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Lines.Enqueue(formatter(state, exception));
+        public void Dispose() { }
     }
 }
