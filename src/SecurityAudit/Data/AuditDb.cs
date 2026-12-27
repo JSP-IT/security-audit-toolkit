@@ -53,6 +53,8 @@ public sealed class AuditDb(DbContextOptions<AuditDb> options, Tenant tenant) : 
     public DbSet<RiskComment> Comments => Set<RiskComment>();
     public DbSet<Schedule> Schedules => Set<Schedule>();
     public DbSet<ImportToken> ImportTokens => Set<ImportToken>();
+    public DbSet<Webhook> Webhooks => Set<Webhook>();
+    public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
 
     // Query filters read this property for every query.
@@ -189,6 +191,20 @@ public sealed class AuditDb(DbContextOptions<AuditDb> options, Tenant tenant) : 
             e.HasOne(s => s.Lead).WithMany().HasForeignKey(s => s.LeadId).OnDelete(DeleteBehavior.SetNull);
         });
         modelBuilder.Entity<ImportToken>().HasIndex(t => t.TokenHash).IsUnique();
+        modelBuilder.Entity<Webhook>(e =>
+        {
+            e.Property(w => w.Url).HasMaxLength(500);
+            e.HasIndex(w => w.OrganizationId).IsUnique();
+        });
+        modelBuilder.Entity<WebhookDelivery>(e =>
+        {
+            e.Property(d => d.Event).HasMaxLength(40);
+            e.Property(d => d.Subject).HasMaxLength(300);
+            e.Property(d => d.Error).HasMaxLength(20);
+            e.HasOne(d => d.Webhook).WithMany().HasForeignKey(d => d.WebhookId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(d => d.NextAttemptAt).HasFilter("\"Status\" = 'Pending'");
+            e.HasIndex(d => new { d.OrganizationId, d.CreatedAt });
+        });
         // No foreign keys: the log outlives the organisation and the people it names.
         modelBuilder.Entity<AuditEvent>().HasIndex(a => new { a.OrganizationId, a.At });
 

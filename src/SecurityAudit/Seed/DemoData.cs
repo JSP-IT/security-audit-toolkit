@@ -4,6 +4,7 @@ using SecurityAudit.Auth;
 using SecurityAudit.Data;
 using SecurityAudit.Features;
 using SecurityAudit.Files;
+using SecurityAudit.Webhooks;
 
 namespace SecurityAudit.Seed;
 
@@ -55,6 +56,7 @@ public sealed class DemoData(IServiceScopeFactory scopes, TimeProvider clock, IL
         var current = services.GetRequiredService<CurrentUser>();
         var audit = services.GetRequiredService<AuditLog>();
         var files = services.GetRequiredService<FileStore>();
+        var webhooks = services.GetRequiredService<WebhookOutbox>();
         var today = clock.Today();
 
         var organization = new Organization { Name = name, Industry = industry, Language = language, CreatedAt = Now.AddMonths(-13) };
@@ -159,7 +161,7 @@ public sealed class DemoData(IServiceScopeFactory scopes, TimeProvider clock, IL
         async Task<Risk> RiskAsync(string title, string description, string category, int likelihood, int impact, User owner, int? due, string remediation, int createdMonthsAgo, params (string Title, User Assignee, int Due, ActionStatus Status)[] actions)
         {
             var risk = await RiskEndpoints.NewRiskAsync(new RiskEndpoints.RiskRequest(title, description, categories.Single(c => c.Key == category).Id, likelihood, impact, owner.Id, due is { } d ? today.AddDays(d) : null, remediation, null),
-                db, tenant, current, audit, clock, cancel);
+                db, tenant, current, audit, webhooks, clock, cancel);
             risk.CreatedAt = Now.AddMonths(-createdMonthsAgo);
             foreach (var action in actions)
             {

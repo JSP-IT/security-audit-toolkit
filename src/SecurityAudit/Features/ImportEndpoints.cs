@@ -5,6 +5,7 @@ using SecurityAudit.Auth;
 using SecurityAudit.Data;
 using SecurityAudit.Files;
 using SecurityAudit.Imports;
+using SecurityAudit.Webhooks;
 
 namespace SecurityAudit.Features;
 
@@ -56,7 +57,7 @@ public static class ImportEndpoints
             audit.Add(request.Status == FindingStatus.Dismissed ? "finding.dismissed" : "finding.restored", "import", id, f.Title);
             await db.SaveChangesAsync(cancel);
         }).Needs(Permission.Contribute);
-        group.MapPost("/{id:guid}/findings/{finding:guid}/risk", async (Guid id, Guid finding, FindingRisk request, AuditDb db, Tenant tenant, CurrentUser current, AuditLog audit, TimeProvider clock, CancellationToken cancel) =>
+        group.MapPost("/{id:guid}/findings/{finding:guid}/risk", async (Guid id, Guid finding, FindingRisk request, AuditDb db, Tenant tenant, CurrentUser current, AuditLog audit, WebhookOutbox webhooks, TimeProvider clock, CancellationToken cancel) =>
         {
             await using var transaction = await db.Database.BeginTransactionAsync(cancel);
             await db.LockOrganizationAsync(tenant, cancel);
@@ -67,7 +68,7 @@ public static class ImportEndpoints
             }
             var category = await db.Categories.Where(c => c.Key == f.CategoryKey).Select(c => (Guid?)c.Id).SingleOrDefaultAsync(cancel);
             var risk = await RiskEndpoints.NewRiskAsync(new RiskEndpoints.RiskRequest(request.Title, request.Description, category, request.Likelihood, request.Impact, request.OwnerId, request.DueOn, request.Remediation, null),
-                db, tenant, current, audit, clock, cancel);
+                db, tenant, current, audit, webhooks, clock, cancel);
             // The report itself becomes an attachment of the risk.
             if (await db.Imports.Where(i => i.Id == id).Select(i => i.EvidenceId).SingleAsync(cancel) is { } evidence)
             {

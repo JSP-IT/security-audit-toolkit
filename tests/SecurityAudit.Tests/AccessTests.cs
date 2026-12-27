@@ -204,14 +204,14 @@ public sealed class AccessTests
         var ours = await app.TeamAsync("Our");
         var theirs = await app.TeamAsync("Their");
         await FillOrganisationAsync(app, theirs);
-        foreach (var path in new[] { "~/assessments", "~/evidence", "~/imports", "~/risks", "~/actions" })
+        foreach (var path in new[] { "~/assessments", "~/evidence", "~/imports", "~/risks", "~/actions", "~/webhook/deliveries" })
         {
             Assert.Equal(0, (await ours.Admin.GetAsync<JsonElement>(path)).GetProperty("total").GetInt32());
             Assert.True((await theirs.Admin.GetAsync<JsonElement>(path)).GetProperty("total").GetInt32() > 0, path);
         }
-        foreach (var path in new[] { "~/dashboard", "~/people", "~/members", "~/audit", "~/schedules", "~/import-tokens", "~/reports/remediation?format=json", "" })
+        foreach (var path in new[] { "~/dashboard", "~/people", "~/members", "~/audit", "~/schedules", "~/import-tokens", "~/reports/remediation?format=json", "~/webhook", "" })
         {
-            Assert.DoesNotContain("Their", (await ours.Admin.GetAsync<JsonElement>(path.Length == 0 ? "~" : path)).GetRawText(), StringComparison.Ordinal);
+            Assert.DoesNotContain("their", (await ours.Admin.GetAsync<JsonElement>(path.Length == 0 ? "~" : path)).GetRawText(), StringComparison.OrdinalIgnoreCase);
         }
     }
 
@@ -275,6 +275,9 @@ public sealed class AccessTests
         var schedule = (await a.PostAsync<Created>("~/schedules", new { title = "Their schedule", templateId = template, intervalMonths = 12, nextDueOn = "2027-06-01", leadDays = 10, enabled = true })).Id;
         var token = (await team.Admin.PostAsync<OrgEndpoints.NewToken>("~/import-tokens", new { name = "Their token", days = 5 })).Id;
         var category = (await a.GetAsync<List<OrgEndpoints.CategoryView>>("~/categories"))[0].Id;
+        await team.Admin.PutAsync("~/webhook", new { url = "https://their.example.com/hook", enabled = true, riskCritical = true });
+        await a.RiskAsync("Their worst risk", 5, 5);
+        var delivery = (await team.Admin.GetAsync<Paged<WebhookEndpoints.DeliveryRow>>("~/webhook/deliveries")).Items[0].Id;
         var comment = (await a.GetAsync<RiskEndpoints.RiskView>($"~/risks/{risk}")).Comments[0].Id;
         Dictionary<string, string> Ids(params (string Key, object? Value)[] values) => values.ToDictionary(v => v.Key, v => v.Value!.ToString()!);
         var result = new Dictionary<string, Dictionary<string, string>>
@@ -288,6 +291,7 @@ public sealed class AccessTests
             ["schedules"] = Ids(("id", schedule)),
             ["import-tokens"] = Ids(("id", token)),
             ["categories"] = Ids(("id", category)),
+            ["webhook"] = Ids(("id", delivery)),
             ["members"] = Ids(("user", team.People[Role.Viewer].Id)),
         };
         foreach (var other in new[] { "", "onboarding", "people", "audit", "dashboard", "reports" })

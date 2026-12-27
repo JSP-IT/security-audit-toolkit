@@ -110,6 +110,9 @@ public sealed class Housekeeping(AuditDb db, Tenant tenant, AuditLog audit, File
             }
         }
         await db.SaveChangesAsync(cancel);
+        // An event that failed still has its content, so the history of webhooks is short.
+        var old = now.AddDays(-30);
+        await db.WebhookDeliveries.Where(d => d.Status != DeliveryStatus.Pending && d.CreatedAt < old).ExecuteDeleteAsync(cancel);
         if (organization.Settings.AuditRetentionDays is { } auditDays)
         {
             var limit = now.AddDays(-auditDays);

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SecurityAudit.Auth;
 using SecurityAudit.Data;
+using SecurityAudit.Webhooks;
 
 namespace SecurityAudit.Features;
 
@@ -150,7 +151,7 @@ public static class OrgEndpoints
     public static Task<Organization> CurrentOrganizationAsync(this AuditDb db, Tenant tenant, CancellationToken cancel) =>
         db.Organizations.SingleAsync(o => o.Id == tenant.OrganizationId, cancel);
 
-    private static async Task ChangeOrganizationAsync(OrganizationChange request, AuditDb db, Tenant tenant, AuditLog audit, CancellationToken cancel)
+    private static async Task ChangeOrganizationAsync(OrganizationChange request, AuditDb db, Tenant tenant, AuditLog audit, WebhookOutbox webhooks, CancellationToken cancel)
     {
         var o = await db.CurrentOrganizationAsync(tenant, cancel);
         var s = request.Settings ?? throw AppException.Invalid("settings", "This is required.");
@@ -181,7 +182,9 @@ public static class OrgEndpoints
         {
             foreach (var risk in await db.Risks.ToListAsync(cancel))
             {
+                var before = risk.Severity;
                 risk.Severity = s.Classify(risk.Score);
+                await webhooks.RiskChangedAsync(risk, before, cancel);
             }
         }
         audit.Add("organization.changed", "organization", o.Id, o.Name);

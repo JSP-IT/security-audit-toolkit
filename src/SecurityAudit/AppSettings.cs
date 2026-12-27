@@ -17,6 +17,8 @@ public sealed class AppSettings
     public required string[] TrustedProxies { get; init; }
     public required int MaxUploadBytes { get; init; }
     public required int SignInsPerMinute { get; init; }
+    /// <summary>Hosts that webhooks may reach at a private address and without https.</summary>
+    public required string[] PrivateHosts { get; init; }
 
     public static AppSettings Read(IConfiguration configuration)
     {
@@ -72,6 +74,7 @@ public sealed class AppSettings
             TrustedProxies = (Value("TRUSTED_PROXIES") ?? "").Split([',', ' '], StringSplitOptions.RemoveEmptyEntries),
             MaxUploadBytes = Number("MAX_UPLOAD_MB", 25, 1, 200) * 1024 * 1024,
             SignInsPerMinute = Number("SIGN_INS_PER_MINUTE", 10, 1, 100000),
+            PrivateHosts = (Value("OUTBOUND_PRIVATE_HOSTS") ?? "").Split([',', ' '], StringSplitOptions.RemoveEmptyEntries),
         };
     }
 }
