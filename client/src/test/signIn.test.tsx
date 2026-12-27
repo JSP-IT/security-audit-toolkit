@@ -102,6 +102,20 @@ describe('the sign-in page', () => {
 });
 
 describe('a person from the provider', () => {
+  it('does not show the import form to a viewer who opens its address', async () => {
+    const open = (role: string) => {
+      me = { id: '1', name: 'Leena Lukija', email: 'leena@example.com', language: 'en', isPlatformAdmin: false, totpEnabled: false, hasPassword: true, singleSignOn: false, organizations: [{ id: '1', name: 'Example', role }] };
+      window.history.replaceState(null, '', '/o/1/imports/new');
+      render(<App />);
+    };
+    open('viewer');
+    expect(await screen.findByText('Your role does not allow this.')).toBeTruthy();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Import a report' })).toBeNull();
+    cleanup();
+    open('contributor');
+    await heading('Import a report');
+  });
+
   it('has no password here, cannot change the name, and signs out at the provider too', async () => {
     info = { ...info, singleSignOn: { name: null } };
     me = { id: '1', name: 'Aino Admin', email: 'aino@example.com', language: 'en', isPlatformAdmin: false, totpEnabled: false, hasPassword: false, singleSignOn: true, organizations: [] };
