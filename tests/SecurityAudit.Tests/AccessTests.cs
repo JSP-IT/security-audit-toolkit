@@ -44,10 +44,29 @@ public sealed class AccessTests
             : endpoint.Path is "~/templates/file" ? new { format = "x", version = 1, name = "x", controls = Array.Empty<object>() }
             : new Dictionary<string, object?>
             {
-                ["name"] = "Changed", ["title"] = "Changed", ["email"] = "new@example.com", ["body"] = "Changed", ["note"] = "Changed text", ["decision"] = "accept", ["role"] = "viewer", ["days"] = 5,
-                ["templateId"] = Guid.NewGuid(), ["evidenceId"] = Guid.NewGuid(), ["collectedOn"] = "2026-11-01", ["nextDueOn"] = "2027-01-01", ["intervalMonths"] = 12, ["leadDays"] = 1, ["enabled"] = true, ["likelihood"] = 1, ["impact"] = 1,
-                ["archived"] = false, ["rowVersion"] = 0, ["controls"] = Array.Empty<object>(), ["settings"] = new OrgSettings(),
-                ["result"] = "met", ["status"] = endpoint.Path.Contains("findings", StringComparison.Ordinal) ? "dismissed" : "inProgress",
+                ["name"] = "Changed",
+                ["title"] = "Changed",
+                ["email"] = "new@example.com",
+                ["body"] = "Changed",
+                ["note"] = "Changed text",
+                ["decision"] = "accept",
+                ["role"] = "viewer",
+                ["days"] = 5,
+                ["templateId"] = Guid.NewGuid(),
+                ["evidenceId"] = Guid.NewGuid(),
+                ["collectedOn"] = "2026-11-01",
+                ["nextDueOn"] = "2027-01-01",
+                ["intervalMonths"] = 12,
+                ["leadDays"] = 1,
+                ["enabled"] = true,
+                ["likelihood"] = 1,
+                ["impact"] = 1,
+                ["archived"] = false,
+                ["rowVersion"] = 0,
+                ["controls"] = Array.Empty<object>(),
+                ["settings"] = new OrgSettings(),
+                ["result"] = "met",
+                ["status"] = endpoint.Path.Contains("findings", StringComparison.Ordinal) ? "dismissed" : "inProgress",
             };
     }
 

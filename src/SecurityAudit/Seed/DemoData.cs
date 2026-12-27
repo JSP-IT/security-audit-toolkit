@@ -166,8 +166,13 @@ public sealed class DemoData(IServiceScopeFactory scopes, TimeProvider clock, IL
                 risk.Status = RiskStatus.InTreatment;
                 risk.Actions.Add(new RemediationAction
                 {
-                    Title = action.Title, AssigneeId = action.Assignee.Id, DueOn = today.AddDays(action.Due), Status = action.Status, CreatedAt = risk.CreatedAt,
-                    DoneAt = action.Status is ActionStatus.Done or ActionStatus.Verified ? Now.AddDays(-5) : null, DoneById = action.Status is ActionStatus.Done or ActionStatus.Verified ? action.Assignee.Id : null,
+                    Title = action.Title,
+                    AssigneeId = action.Assignee.Id,
+                    DueOn = today.AddDays(action.Due),
+                    Status = action.Status,
+                    CreatedAt = risk.CreatedAt,
+                    DoneAt = action.Status is ActionStatus.Done or ActionStatus.Verified ? Now.AddDays(-5) : null,
+                    DoneById = action.Status is ActionStatus.Done or ActionStatus.Verified ? action.Assignee.Id : null,
                 });
             }
             await db.SaveChangesAsync(cancel);

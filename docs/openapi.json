@@ -1393,7 +1393,12 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/AssessmentStatus"
+              "enum": [
+                "inProgress",
+                "inReview",
+                "completed"
+              ],
+              "type": "string"
             }
           },
           {
@@ -2507,7 +2512,14 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/RiskStatus"
+              "enum": [
+                "open",
+                "inTreatment",
+                "pendingVerification",
+                "closed",
+                "accepted"
+              ],
+              "type": "string"
             }
           },
           {
@@ -2521,7 +2533,13 @@
             "name": "severity",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/Severity"
+              "enum": [
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ],
+              "type": "string"
             }
           },
           {
@@ -2976,7 +2994,13 @@
             "name": "status",
             "in": "query",
             "schema": {
-              "$ref": "#/components/schemas/ActionStatus"
+              "enum": [
+                "open",
+                "inProgress",
+                "done",
+                "verified"
+              ],
+              "type": "string"
             }
           },
           {

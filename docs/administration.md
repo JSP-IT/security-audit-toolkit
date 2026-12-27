@@ -39,7 +39,7 @@ uploaded before the key was set are not encrypted.
 Into a new installation with the same `.env`, or over the old one, whose data is **replaced**:
 
 ```bash
-docker compose up -d --wait db
+docker compose up -d --build --wait
 docker compose stop app
 docker compose exec -T db pg_restore -U securityaudit -d securityaudit --clean --if-exists < database.dump
 docker run --rm -v security-audit-toolkit_files:/data -v "$PWD:/backup:ro" postgres:18-alpine \
