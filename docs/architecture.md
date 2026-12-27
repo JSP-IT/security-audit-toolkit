@@ -9,13 +9,17 @@ flowchart LR
     subgraph server["ASP.NET Core"]
         api["API /api/v1"] --> rules["Rules and permissions"]
         hourly["Hourly job"] --> rules
+        sender["Webhook sender"]
         rules --> tenant["AuditDb<br/>one organisation at a time"]
     end
     tenant --> db[("PostgreSQL")]
     rules --> files[("Files<br/>optionally encrypted")]
+    tenant -- "waiting events" --> sender
+    sender -- "signed, only if turned on" --> receiver["Receiver of webhooks"]
 ```
 
-The server makes no connections to anything except its database.
+The server makes no connections to anything except its database and the webhooks that an organisation administrator has
+turned on. All of those go through one gate, `Webhooks/OutboundGate.cs`.
 
 ## Parts
 
@@ -28,6 +32,7 @@ The server makes no connections to anything except its database.
 | `src/SecurityAudit/Reports` | The content of a report, its PDF and CSV forms, and redaction |
 | `src/SecurityAudit/Files` | Checking, naming, encrypting and storing uploads |
 | `src/SecurityAudit/Jobs` | The hourly job: schedules, ended acceptances and retention |
+| `src/SecurityAudit/Webhooks` | The events, their queue and signature, and the gate that all outgoing connections go through |
 | `src/SecurityAudit/Seed` | The ready-made categories and templates, and the demonstration data |
 | `client/src` | The pages, in Finnish and English. `src/api/types.ts` is generated from the API description |
 | `tests/SecurityAudit.Tests` | Tests against a real PostgreSQL |
@@ -90,6 +95,9 @@ not applicable or not assessed are left out.
   which announces itself in its transaction, removes old rows.
 - **Editing at the same time**: a change sends the version of the row that the person saw. If someone else has changed
   it, the answer is 409 and nothing is overwritten.
+- **Webhooks wait in the database**: an event is saved in the transaction of the change, so neither is there without the
+  other. A sender takes an event for two minutes at a time, so several servers do not send it at once, and one that stopped in
+  the middle is tried again. The receiver may get an event twice and recognises it from its key.
 - **Imports are data, never instructions**: a file is read in memory with limits of size and depth, credentials are
   removed from the texts that are stored, and no risk is made without a person's decision.
 - **Charts are plain SVG**, each with a table of the same numbers.

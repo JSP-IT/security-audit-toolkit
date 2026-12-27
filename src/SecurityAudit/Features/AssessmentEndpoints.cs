@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SecurityAudit.Auth;
 using SecurityAudit.Data;
+using SecurityAudit.Webhooks;
 
 namespace SecurityAudit.Features;
 
@@ -183,7 +184,7 @@ public static class AssessmentEndpoints
     }
 
     /// <summary>In progress → in review by anyone who works on it. Completing and sending back need an auditor, and reopening an administrator.</summary>
-    private static async Task ChangeStatusAsync(Guid id, StatusRequest request, AuditDb db, Tenant tenant, CurrentUser current, AuditLog audit, TimeProvider clock, CancellationToken cancel)
+    private static async Task ChangeStatusAsync(Guid id, StatusRequest request, AuditDb db, Tenant tenant, CurrentUser current, AuditLog audit, WebhookOutbox webhooks, TimeProvider clock, CancellationToken cancel)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancel);
         await db.Database.ExecuteSqlAsync($"SELECT 1 FROM \"Assessments\" WHERE \"Id\" = {id} FOR UPDATE", cancel);
@@ -211,6 +212,11 @@ public static class AssessmentEndpoints
         a.Score = completed ? Scoring.Score(a.Items.Select(i => (i.Result, i.Weight))) : null;
         audit.Add($"assessment.{request.Status switch { AssessmentStatus.Completed => "completed", AssessmentStatus.InReview => "submitted", _ => "reopened" }}", "assessment", a.Id, a.Title);
         await db.SaveChangesAsync(cancel);
+        if (completed)
+        {
+            await webhooks.AssessmentCompletedAsync(a, cancel);
+            await db.SaveChangesAsync(cancel);
+        }
         await transaction.CommitAsync(cancel);
     }
 }

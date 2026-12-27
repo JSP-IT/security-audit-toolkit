@@ -17,6 +17,7 @@ using SecurityAudit.Imports;
 using SecurityAudit.Jobs;
 using SecurityAudit.Reports;
 using SecurityAudit.Seed;
+using SecurityAudit.Webhooks;
 
 if (args is ["--health-check"])
 {
@@ -63,6 +64,11 @@ foreach (var adapter in new IImportAdapter[] { new ConfigurationBaselineAdapter(
 builder.Services.AddSingleton<ImportReader>();
 builder.Services.AddSingleton<HousekeepingService>();
 builder.Services.AddHostedService(services => services.GetRequiredService<HousekeepingService>());
+builder.Services.AddScoped<WebhookOutbox>();
+builder.Services.AddScoped<WebhookSender>();
+builder.Services.AddSingleton<OutboundGate>();
+builder.Services.AddSingleton<WebhookService>();
+builder.Services.AddHostedService(services => services.GetRequiredService<WebhookService>());
 
 builder.Services.AddAuthentication(SessionHandler.SchemeName).AddScheme<AuthenticationSchemeOptions, SessionHandler>(SessionHandler.SchemeName, null);
 // Closed by default: an endpoint without its own rule needs a session.
@@ -182,6 +188,7 @@ ImportEndpoints.Map(org, api);
 RiskEndpoints.Map(org);
 DashboardEndpoints.Map(org);
 ReportEndpoints.Map(org);
+WebhookEndpoints.Map(org);
 api.MapFallback("{*path}", () => { throw AppException.NotFound(); }).AllowAnonymous().ExcludeFromDescription();
 app.MapFallbackToFile("index.html").AllowAnonymous();
 

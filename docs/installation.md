@@ -47,6 +47,9 @@ Use the same two `-f` options in every later command, or set `COMPOSE_FILE=compo
 A name that exists only inside the organisation gets a certificate from Caddy's own authority; the computers of the users
 then have to trust that authority.
 
+With these files the application itself cannot connect to anything outside. If an organisation will use
+[webhooks](webhooks.md), add `-f compose.webhooks.yaml` as the third file.
+
 **With a proxy of your own.** Send the traffic to port 8510 with the headers `X-Forwarded-For` and `X-Forwarded-Proto`,
 and set in `.env`:
 
@@ -87,6 +90,7 @@ file: give its path in the same name with `_FILE` at the end, such as `DB_PASSWO
 | `FILE_ENCRYPTION_KEY`* | | 32 bytes in base64. Encrypts new uploads |
 | `REQUIRE_HTTPS` | `false` | Refuses unencrypted requests |
 | `TRUSTED_PROXIES` | | Addresses or networks, separated with commas |
+| `OUTBOUND_PRIVATE_HOSTS` | | Hosts that [webhooks](webhooks.md) can reach in a private network and without https, separated with commas. `*.example.com` means all names under it |
 | `MAX_UPLOAD_MB` | `25` | The largest file, 1–200 |
 | `SIGN_INS_PER_MINUTE` | `10` | Sign-in attempts from one address |
 | `DEMO_DATA` | `false` | `en` or `fi` adds demonstration data to an empty database |

@@ -15,6 +15,7 @@ using SecurityAudit.Auth;
 using SecurityAudit.Data;
 using SecurityAudit.Features;
 using SecurityAudit.Jobs;
+using SecurityAudit.Webhooks;
 
 [assembly: AssemblyFixture(typeof(SecurityAudit.Tests.TemplateDatabase))]
 
@@ -116,7 +117,10 @@ public sealed class TestApp : WebApplicationFactory<Program>, IAsyncLifetime
         {
             services.AddSingleton<TimeProvider>(Time);
             // The tests start the jobs themselves.
-            services.Remove(services.Single(s => s.ServiceType == typeof(IHostedService) && s.ImplementationFactory is not null));
+            foreach (var job in services.Where(s => s.ServiceType == typeof(IHostedService) && s.ImplementationFactory is not null).ToList())
+            {
+                services.Remove(job);
+            }
         });
     }
 
@@ -132,6 +136,7 @@ public sealed class TestApp : WebApplicationFactory<Program>, IAsyncLifetime
     }
 
     public Task HousekeepAsync() => Services.GetRequiredService<HousekeepingService>().RunAsync(CancellationToken.None);
+    public Task SendWebhooksAsync() => Services.GetRequiredService<WebhookService>().RunAsync(CancellationToken.None);
 
     /// <summary>Works on the database directly, inside an organisation or outside all of them.</summary>
     public async Task<T> InDbAsync<T>(Guid? organization, Func<AuditDb, Task<T>> work)

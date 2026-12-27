@@ -8,8 +8,9 @@ Fixes go to the latest release.
 
 ## What the application does not do
 
-It does not scan networks, try passwords or exploit anything. It reads only what a person or an import token gives it,
-and it makes no connections to other services. There is no telemetry.
+It does not scan networks, try passwords or exploit anything. It reads only what a person or an import token gives it.
+There is no telemetry. The only connections that it makes to others are the webhooks that an organisation administrator has
+turned on; at first there are none.
 
 ## How it protects the data
 
@@ -29,6 +30,9 @@ and it makes no connections to other services. There is no telemetry.
 - **Files:** the type is checked from the content, names are cleaned, and files are only downloaded, never shown inside
   the application. Their SHA-256 is checked at every download, and they can be encrypted with AES-256-GCM.
 - **Imports:** size, depth and format are limited, an unknown version is refused, and the content is shown as text only.
+- **Webhooks:** private, local and reserved addresses are refused at every connection, except the hosts that the setting
+  `OUTBOUND_PRIVATE_HOSTS` names. Redirects are not followed and certificates are always checked. The events are signed,
+  the secret is stored encrypted, and a report in an event is always redacted. See [webhooks](docs/webhooks.md).
 - **Audit log:** the database itself refuses to change or delete entries. Only the retention rule of the organisation
   removes old ones.
 - **Reports and logs:** known patterns of sensitive information are replaced in reports by default. The log of the server
@@ -40,6 +44,7 @@ and it makes no connections to other services. There is no telemetry.
 - Serve it over https ([installation guide](docs/installation.md)). Without https, sign in only on the server itself.
 - Set `FILE_ENCRYPTION_KEY` before the first upload, and keep the key apart from the backups.
 - Keep `.env`, the volumes and the backups private: they contain the weak points of the organisation.
+- Name only the hosts that you need in `OUTBOUND_PRIVATE_HOSTS`: the administrators of every organisation can send to them.
 - For a database on another server set `DB_SSL_MODE=VerifyFull`.
 - Redaction finds known patterns, not everything. Read a report before giving it to others.
 - Never use the demonstration data for real work: its passwords are public.

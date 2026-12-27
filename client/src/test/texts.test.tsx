@@ -82,7 +82,7 @@ describe('texts', () => {
   it('has a text for every event of the audit log and every name in its details', () => {
     const events = all(/audit\.Add\("([^"]+)"/g);
     expect(events.length).toBeGreaterThan(40);
-    expect(missing([...events, 'assessment.completed', 'assessment.submitted', 'assessment.reopened'].map((event) => `audit.${event}`))).toEqual([]);
+    expect(missing([...events, 'assessment.completed', 'assessment.submitted', 'assessment.reopened', 'webhook.created', 'webhook.changed'].map((event) => `audit.${event}`))).toEqual([]);
     // Only one event has a name that is put together from parts: the three states above.
     expect(server.match(/audit\.Add\(\$"/g)?.length).toBe(1);
     const names = ['actor.system', 'actor.server', 'user.active', 'user.disabled', 'user.platformAdmin', 'report.notRedacted', 'redacted.value', 'redacted.key', 'redacted.token'];
@@ -92,7 +92,7 @@ describe('texts', () => {
   });
 
   it('has a text for every value of the server that the pages show', () => {
-    const shown = { Role: 'role', Severity: 'severity', ControlResult: 'result', AssessmentStatus: 'assessmentStatus', RiskStatus: 'riskStatus', ActionStatus: 'actionStatus', FindingStatus: 'findingStatus' };
+    const shown = { Role: 'role', Severity: 'severity', ControlResult: 'result', AssessmentStatus: 'assessmentStatus', RiskStatus: 'riskStatus', ActionStatus: 'actionStatus', FindingStatus: 'findingStatus', DeliveryStatus: 'deliveryStatus' };
     for (const [type, prefix] of Object.entries(shown)) {
       const body = new RegExp(`public enum ${type}\\s*\\{([^}]+)\\}`).exec(server)?.[1] ?? '';
       const values = all(/(\w+) = \d/g, body);
@@ -107,6 +107,15 @@ describe('texts', () => {
     expect(facts.length).toBeGreaterThan(20);
     expect(missing(facts.map((fact) => `fact.${fact}`))).toEqual([]);
     expect(missing(['pass', 'attention', 'fail'].map((outcome) => `outcome.${outcome}`))).toEqual([]);
+  });
+
+  it('has a text for every event of a webhook and every reason why it did not go', () => {
+    const webhooks = files.filter((file) => file.name.includes('Webhook')).map((file) => file.text).join('\n');
+    const events = all(/public const string \w+ = "([\w.]+)"/g, webhooks);
+    expect(events.length).toBe(3);
+    const reasons = all(/\("(\w+)", (?:true|false), /g, webhooks);
+    expect(reasons.length).toBeGreaterThan(8);
+    expect(missing([...events.map((event) => `webhookEvent.${event}`), ...reasons.map((reason) => `webhookError.${reason}`), 'webhookState.on', 'webhookState.off'])).toEqual([]);
   });
 
   it('has every text of the reports and the marks of hidden information in Finnish too', () => {

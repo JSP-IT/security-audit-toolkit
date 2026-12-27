@@ -3258,6 +3258,183 @@
         }
       }
     },
+    "/api/v1/organizations/{org}/webhook": {
+      "get": {
+        "tags": [
+          "Webhook"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Webhook"
+        ],
+        "summary": "Make or change the webhook",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebhookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewSecret"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Webhook"
+        ],
+        "summary": "Delete the webhook, its waiting events and its history",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{org}/webhook/secret": {
+      "post": {
+        "tags": [
+          "Webhook"
+        ],
+        "summary": "Change the secret",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewSecret"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{org}/webhook/test": {
+      "post": {
+        "tags": [
+          "Webhook"
+        ],
+        "summary": "Send a test event now, also when the webhook is off",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{org}/webhook/deliveries": {
+      "get": {
+        "tags": [
+          "Webhook"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedOfDeliveryRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{org}/webhook/deliveries/{id}/retry": {
+      "post": {
+        "tags": [
+          "Webhook"
+        ],
+        "summary": "Send a failed event again",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/ingest": {
       "post": {
         "tags": [
@@ -4391,6 +4568,88 @@
           }
         }
       },
+      "DeliveryRow": {
+        "required": [
+          "id",
+          "event",
+          "subject",
+          "status",
+          "attempts",
+          "httpStatus",
+          "error",
+          "reportLeftOut",
+          "createdAt",
+          "lastAttemptAt",
+          "nextAttemptAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "event": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DeliveryStatus"
+          },
+          "attempts": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "httpStatus": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "error": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reportLeftOut": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastAttemptAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "nextAttemptAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "DeliveryStatus": {
+        "enum": [
+          "pending",
+          "delivered",
+          "failed"
+        ]
+      },
       "DueItem": {
         "required": [
           "kind",
@@ -5455,6 +5714,21 @@
           }
         }
       },
+      "NewSecret": {
+        "required": [
+          "secret"
+        ],
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The secret that the server made, shown this once. Null when it was given or did not change."
+          }
+        }
+      },
       "NewToken": {
         "required": [
           "id",
@@ -5892,6 +6166,47 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AuditRow"
+            }
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "PagedOfDeliveryRow": {
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryRow"
             }
           },
           "total": {
@@ -6899,6 +7214,20 @@
           }
         }
       },
+      "SecretRequest": {
+        "required": [
+          "secret"
+        ],
+        "type": "object",
+        "properties": {
+          "secret": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "SessionInfo": {
         "required": [
           "id",
@@ -7462,6 +7791,77 @@
             "type": "boolean"
           }
         }
+      },
+      "WebhookRequest": {
+        "required": [
+          "url",
+          "enabled",
+          "assessmentCompleted",
+          "riskCritical",
+          "includeReport",
+          "secret"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "assessmentCompleted": {
+            "type": "boolean"
+          },
+          "riskCritical": {
+            "type": "boolean"
+          },
+          "includeReport": {
+            "type": "boolean"
+          },
+          "secret": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only for a new webhook: the secret that the receiver gave. Without it the server makes one."
+          }
+        }
+      },
+      "WebhookView": {
+        "required": [
+          "url",
+          "enabled",
+          "assessmentCompleted",
+          "riskCritical",
+          "includeReport",
+          "secretCreatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "assessmentCompleted": {
+            "type": "boolean"
+          },
+          "riskCritical": {
+            "type": "boolean"
+          },
+          "includeReport": {
+            "type": "boolean"
+          },
+          "secretCreatedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Null when there is no webhook yet. The secret itself is never told again.",
+            "format": "date-time"
+          }
+        }
       }
     }
   },
@@ -7504,6 +7904,9 @@
     },
     {
       "name": "Reports"
+    },
+    {
+      "name": "Webhook"
     }
   ]
 }

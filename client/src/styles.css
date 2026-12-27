@@ -252,6 +252,10 @@ pre {
   font-size: 0.86rem;
 }
 
+.spaced > .hint {
+  margin-block: 0.7rem;
+}
+
 .nowrap {
   white-space: nowrap;
 }
@@ -999,6 +1003,7 @@ dd .overdue .small {
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   overflow-x: auto;
   gap: 0.2rem;
   margin-bottom: 1.2rem;
@@ -1783,6 +1788,10 @@ input[type='radio'] {
 }
 
 @media (max-width: 44rem) {
+  .tabs {
+    flex-wrap: nowrap;
+  }
+
   .form {
     grid-template-columns: minmax(0, 1fr);
   }

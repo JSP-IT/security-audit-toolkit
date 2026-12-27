@@ -213,6 +213,22 @@ export interface DecisionRequest {
   rowVersion: number;
 }
 
+export interface DeliveryRow {
+  id: string;
+  event: string;
+  subject: string;
+  status: DeliveryStatus;
+  attempts: number;
+  httpStatus: number | null;
+  error: string | null;
+  reportLeftOut: boolean;
+  createdAt: string;
+  lastAttemptAt: string | null;
+  nextAttemptAt: string | null;
+}
+
+export type DeliveryStatus = 'pending' | 'delivered' | 'failed';
+
 export interface DueItem {
   kind: string;
   id: string;
@@ -449,6 +465,10 @@ export interface MemberView {
   lastSignInAt: string | null;
 }
 
+export interface NewSecret {
+  secret: string | null;
+}
+
 export interface NewToken {
   id: string;
   token: string;
@@ -537,6 +557,13 @@ export interface PagedOfAssessmentRow {
 
 export interface PagedOfAuditRow {
   items: AuditRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface PagedOfDeliveryRow {
+  items: DeliveryRow[];
   total: number;
   page: number;
   pageSize: number;
@@ -724,6 +751,10 @@ export interface ScorePoint {
   score: number;
 }
 
+export interface SecretRequest {
+  secret: string | null;
+}
+
 export interface SessionInfo {
   id: string;
   createdAt: string;
@@ -862,4 +893,22 @@ export interface VersionView {
   uploadedBy: string | null;
   uploadedAt: string;
   redactable: boolean;
+}
+
+export interface WebhookRequest {
+  url: string;
+  enabled: boolean;
+  assessmentCompleted: boolean;
+  riskCritical: boolean;
+  includeReport: boolean;
+  secret: string | null;
+}
+
+export interface WebhookView {
+  url: string;
+  enabled: boolean;
+  assessmentCompleted: boolean;
+  riskCritical: boolean;
+  includeReport: boolean;
+  secretCreatedAt: string | null;
 }

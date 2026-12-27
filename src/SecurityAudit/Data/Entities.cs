@@ -62,6 +62,13 @@ public enum FindingStatus
     Dismissed = 2,
 }
 
+public enum DeliveryStatus
+{
+    Pending = 0,
+    Delivered = 1,
+    Failed = 2,
+}
+
 public sealed class User
 {
     public Guid Id { get; set; } = Guid.CreateVersion7();
@@ -453,6 +460,48 @@ public sealed class ImportToken : IOrgOwned
     public DateTime CreatedAt { get; set; }
     public DateTime ExpiresAt { get; set; }
     public DateTime? LastUsedAt { get; set; }
+}
+
+/// <summary>Where the organisation's events are sent. One for each organisation, and none at first.</summary>
+public sealed class Webhook : IOrgOwned
+{
+    public Guid Id { get; set; } = Guid.CreateVersion7();
+    public Guid OrganizationId { get; set; }
+    public required string Url { get; set; }
+    /// <summary>Encrypted with the keys of the data folder, and never sent back.</summary>
+    public required string Secret { get; set; }
+    public DateTime SecretCreatedAt { get; set; }
+    public bool Enabled { get; set; }
+    public bool AssessmentCompleted { get; set; }
+    public bool RiskCritical { get; set; }
+    /// <summary>The redacted report goes with a completed assessment.</summary>
+    public bool IncludeReport { get; set; }
+    public uint RowVersion { get; set; }
+}
+
+/// <summary>An event that waits for sending, and later a line of the history.</summary>
+public sealed class WebhookDelivery : IOrgOwned
+{
+    /// <summary>Also the id of the event and its Idempotency-Key, the same in every attempt.</summary>
+    public Guid Id { get; set; } = Guid.CreateVersion7();
+    public Guid OrganizationId { get; set; }
+    public Guid WebhookId { get; set; }
+    public Webhook? Webhook { get; set; }
+    public required string Event { get; set; }
+    /// <summary>The assessment or risk, for the history.</summary>
+    public string Subject { get; set; } = "";
+    /// <summary>Exactly what is sent. Emptied after the receiver has it.</summary>
+    public required string Body { get; set; }
+    public bool ReportLeftOut { get; set; }
+    public DeliveryStatus Status { get; set; }
+    public int Attempts { get; set; }
+    public int? HttpStatus { get; set; }
+    /// <summary>A stable code, which the user interface translates.</summary>
+    public string? Error { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? LastAttemptAt { get; set; }
+    public DateTime? NextAttemptAt { get; set; }
+    public uint RowVersion { get; set; }
 }
 
 /// <summary>One line of the audit log. The database refuses to change these.</summary>

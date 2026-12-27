@@ -21,7 +21,8 @@ The browser test needs a running, empty installation: see [CONTRIBUTING.md](../C
 
 - **Reads what it is given.** No scanning, credential testing, exploitation or collecting from other systems. An import
   is a file that a person or an import token brings.
-- **No outbound connections**: no telemetry, external services, CDNs or web fonts.
+- **No outbound connections** except the webhooks that an administrator turns on: no telemetry, external services, CDNs or
+  web fonts. Anything that goes out uses `Webhooks/OutboundGate.cs`, which checks the address and never follows redirects.
 - **Organisations are isolated in one place** (`Data/AuditDb.cs`): query filters and a check at every save. Only
   signing in, the memberships and the platform's own lists use `IgnoreQueryFilters`; the data of an organisation never
   does. The isolation test covers every endpoint and must stay complete.

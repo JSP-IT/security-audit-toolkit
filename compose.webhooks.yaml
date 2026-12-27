@@ -1,0 +1,8 @@
+# With compose.https.yaml the application has no way out of its networks. This gives it one, for sending webhooks:
+#   docker compose -f compose.yaml -f compose.https.yaml -f compose.webhooks.yaml up -d --build --wait
+services:
+  app:
+    networks: [out]
+
+networks:
+  out:

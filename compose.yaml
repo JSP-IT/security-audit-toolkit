@@ -18,6 +18,7 @@ services:
       DEMO_DATA: ${DEMO_DATA:-false}
       REQUIRE_HTTPS: ${REQUIRE_HTTPS:-false}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      OUTBOUND_PRIVATE_HOSTS: ${OUTBOUND_PRIVATE_HOSTS:-}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
       TZ: ${TZ:-Europe/Helsinki}
     ports:

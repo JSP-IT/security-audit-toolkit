@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SecurityAudit.Auth;
 using SecurityAudit.Data;
+using SecurityAudit.Webhooks;
 
 namespace SecurityAudit.Features;
 
@@ -30,11 +31,11 @@ public static class RiskEndpoints
     {
         var risks = org.MapGroup("/risks").WithTags("Risks");
         risks.MapGet("", ListAsync).Needs(Permission.View);
-        risks.MapPost("", async (RiskRequest request, AuditDb db, Tenant tenant, CurrentUser current, AuditLog audit, TimeProvider clock, CancellationToken cancel) =>
+        risks.MapPost("", async (RiskRequest request, AuditDb db, Tenant tenant, CurrentUser current, AuditLog audit, WebhookOutbox webhooks, TimeProvider clock, CancellationToken cancel) =>
         {
             await using var transaction = await db.Database.BeginTransactionAsync(cancel);
             await db.LockOrganizationAsync(tenant, cancel);
-            var risk = await NewRiskAsync(request, db, tenant, current, audit, clock, cancel);
+            var risk = await NewRiskAsync(request, db, tenant, current, audit, webhooks, clock, cancel);
             await db.SaveChangesAsync(cancel);
             await transaction.CommitAsync(cancel);
             return new Created(risk.Id);
@@ -158,7 +159,7 @@ public static class RiskEndpoints
     }
 
     /// <summary>The caller holds the lock of the organisation, so numbers are not given twice.</summary>
-    public static async Task<Risk> NewRiskAsync(RiskRequest request, AuditDb db, Tenant tenant, CurrentUser current, AuditLog audit, TimeProvider clock, CancellationToken cancel)
+    public static async Task<Risk> NewRiskAsync(RiskRequest request, AuditDb db, Tenant tenant, CurrentUser current, AuditLog audit, WebhookOutbox webhooks, TimeProvider clock, CancellationToken cancel)
     {
         var organization = await db.CurrentOrganizationAsync(tenant, cancel);
         await db.Entry(organization).ReloadAsync(cancel);
@@ -170,6 +171,7 @@ public static class RiskEndpoints
         await FillAsync(risk, new RiskChange(request.Title, request.Description, request.CategoryId, request.Likelihood, request.Impact, request.OwnerId, request.DueOn, request.Remediation, 0), organization.Settings, db, cancel);
         db.Risks.Add(risk);
         audit.Add("risk.created", "risk", risk.Id, Label(risk));
+        await webhooks.RiskChangedAsync(risk, null, cancel);
         return risk;
     }
 
@@ -241,7 +243,7 @@ public static class RiskEndpoints
             [.. r.Attachments.Select(l => new AttachmentView(l.EvidenceId, l.Evidence!.Title, l.Evidence.ExpiresOn)).OrderBy(a => a.Title)], history);
     }
 
-    private static async Task ChangeAsync(Guid id, RiskChange request, AuditDb db, Tenant tenant, CurrentUser current, AuditLog audit, CancellationToken cancel)
+    private static async Task ChangeAsync(Guid id, RiskChange request, AuditDb db, Tenant tenant, CurrentUser current, AuditLog audit, WebhookOutbox webhooks, CancellationToken cancel)
     {
         var risk = await FindAsync(db, id, cancel);
         EnsureEditor(risk, tenant, current);
@@ -250,6 +252,7 @@ public static class RiskEndpoints
         var before = risk.Severity;
         await FillAsync(risk, request, (await db.CurrentOrganizationAsync(tenant, cancel)).Settings, db, cancel);
         audit.Add("risk.changed", "risk", id, Label(risk) + (before == risk.Severity ? "" : $" ({AuditLog.Name(before)} → {AuditLog.Name(risk.Severity)})"));
+        await webhooks.RiskChangedAsync(risk, before, cancel);
         await db.SaveChangesAsync(cancel);
     }
 
