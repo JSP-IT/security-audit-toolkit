@@ -1,0 +1,91 @@
+import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ApiError } from '../api/client';
+import { en } from './en';
+import { fi } from './fi';
+import { serverMessage } from './server';
+
+export type Key = keyof typeof en;
+export type Language = 'en' | 'fi';
+const Texts: Record<Language, Record<Key, string>> = { en, fi };
+const Locales: Record<Language, string> = { en: 'en-GB', fi: 'fi-FI' };
+
+function stored(): Language {
+  const chosen = localStorage.getItem('language') ?? navigator.language;
+  return chosen.startsWith('fi') ? 'fi' : 'en';
+}
+
+export function has(key: string): key is Key {
+  return Object.hasOwn(en, key);
+}
+
+function make(language: Language) {
+  const texts = Texts[language];
+  const locale = Locales[language];
+  const day = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
+  const moment = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
+  const month = new Intl.DateTimeFormat(locale, { month: 'short', year: '2-digit', timeZone: 'UTC' });
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+
+  /** The text of the key. With n = 1 the text of key_one is used, when there is one. */
+  const t = (key: Key, values: Record<string, string | number> = {}): string => {
+    const single = `${key}_one`;
+    const text = values.n === 1 && has(single) ? texts[single] : texts[key];
+    return text.replace(/\{(\w+)\}/g, (_, name: string) => {
+      const value = values[name];
+      return typeof value === 'number' ? number.format(value) : (value ?? '');
+    });
+  };
+  return {
+    language,
+    t,
+    /** For keys that are put together from a value of the server. An unknown value is shown as it is. */
+    tk: (prefix: string, value: string): string => {
+      const key = `${prefix}.${value}`;
+      return has(key) ? texts[key] : value;
+    },
+    date: (value: string | null | undefined): string => (value ? day.format(new Date(`${value.slice(0, 10)}T00:00:00Z`)) : '–'),
+    time: (value: string | null | undefined): string => (value ? moment.format(new Date(value)) : '–'),
+    month: (value: string): string => month.format(new Date(`${value.slice(0, 7)}-01T00:00:00Z`)),
+    number: (value: number): string => number.format(value),
+    percent: (value: number | null | undefined): string => (value === null || value === undefined ? '–' : `${number.format(value)} %`),
+    size: (bytes: number): string => (bytes < 1024 * 1024 ? `${number.format(Math.max(bytes / 1024, 0.1))} kB` : `${number.format(bytes / 1024 / 1024)} MB`),
+    error: (error: unknown): string => {
+      if (!(error instanceof ApiError)) return texts['error.error'];
+      const key = `error.${error.code}`;
+      // What is wrong in an imported file is told by the server, after the translated heading.
+      if (error.status === 422 && has(key)) return `${texts[key]} ${error.message}`;
+      if (error.code !== 'invalid' && has(key)) return texts[key];
+      return serverMessage(error.message, language);
+    },
+    field: (message: string): string => serverMessage(message, language),
+  };
+}
+
+export type I18n = ReturnType<typeof make>;
+
+const Context = createContext<{ i18n: I18n; setLanguage: (language: Language) => void } | null>(null);
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const [language, setState] = useState<Language>(stored);
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+  const setLanguage = useCallback((next: Language) => {
+    localStorage.setItem('language', next);
+    setState(next);
+  }, []);
+  const value = useMemo(() => ({ i18n: make(language), setLanguage }), [language, setLanguage]);
+  return <Context value={value}>{children}</Context>;
+}
+
+export function useText(): I18n {
+  const context = use(Context);
+  if (!context) throw new Error('No language');
+  return context.i18n;
+}
+
+export function useSetLanguage(): (language: Language) => void {
+  const context = use(Context);
+  if (!context) throw new Error('No language');
+  return context.setLanguage;
+}
