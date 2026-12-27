@@ -1,0 +1,8 @@
+{
+  "findings": [
+    { "path": "/debug", "status": "UNEXPECTED" },
+    { "path": "/service/experimental_flag", "status": "UNEXPECTED" },
+    { "path": "/service/port", "status": "MODIFIED" }
+  ],
+  "summary": { "missing": 0, "unexpected": 2, "modified": 1, "total": 3 }
+}

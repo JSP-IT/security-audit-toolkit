@@ -1,0 +1,1267 @@
+{
+ "categories": [
+  {
+   "key": "iam",
+   "name": {
+    "en": "Identity and access management",
+    "fi": "Käyttäjä- ja käyttöoikeushallinta"
+   }
+  },
+  {
+   "key": "mfa",
+   "name": {
+    "en": "Multi-factor authentication",
+    "fi": "Monivaiheinen tunnistautuminen"
+   }
+  },
+  {
+   "key": "backup-recovery",
+   "name": {
+    "en": "Backup and recovery",
+    "fi": "Varmuuskopiointi ja palautus"
+   }
+  },
+  {
+   "key": "update-management",
+   "name": {
+    "en": "Software update management",
+    "fi": "Ohjelmistopäivitykset"
+   }
+  },
+  {
+   "key": "endpoint-security",
+   "name": {
+    "en": "Endpoint security",
+    "fi": "Päätelaitteiden suojaus"
+   }
+  },
+  {
+   "key": "data-retention",
+   "name": {
+    "en": "Data retention",
+    "fi": "Tietojen säilytys"
+   }
+  },
+  {
+   "key": "encryption",
+   "name": {
+    "en": "Encryption",
+    "fi": "Salaus"
+   }
+  },
+  {
+   "key": "admin-privileges",
+   "name": {
+    "en": "Administrative privileges",
+    "fi": "Ylläpito-oikeudet"
+   }
+  },
+  {
+   "key": "logging-monitoring",
+   "name": {
+    "en": "Logging and monitoring",
+    "fi": "Lokitus ja valvonta"
+   }
+  },
+  {
+   "key": "incident-response",
+   "name": {
+    "en": "Incident response",
+    "fi": "Poikkeamiin varautuminen"
+   }
+  },
+  {
+   "key": "supply-chain",
+   "name": {
+    "en": "Software supply chain",
+    "fi": "Ohjelmistojen toimitusketju"
+   }
+  },
+  {
+   "key": "business-continuity",
+   "name": {
+    "en": "Business continuity",
+    "fi": "Liiketoiminnan jatkuvuus"
+   }
+  },
+  {
+   "key": "awareness",
+   "name": {
+    "en": "Security awareness",
+    "fi": "Henkilöstön tietoturvaosaaminen"
+   }
+  }
+ ],
+ "controls": [
+  {
+   "code": "IAM-1",
+   "category": "iam",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Every person has an account of their own",
+    "fi": "Jokaisella on oma käyttäjätunnus"
+   },
+   "guidance": {
+    "en": "List the accounts of each system. Look for shared accounts and accounts without a named owner.",
+    "fi": "Listaa järjestelmien käyttäjätunnukset. Etsi yhteiskäyttötunnukset ja tunnukset, joilla ei ole nimettyä omistajaa."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.16"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "5.1"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.AA-01"
+    }
+   ]
+  },
+  {
+   "code": "IAM-2",
+   "category": "iam",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Access ends on the day a person leaves",
+    "fi": "Käyttöoikeudet päättyvät henkilön lähtiessä"
+   },
+   "guidance": {
+    "en": "Compare the last leavers with the accounts that are still active.",
+    "fi": "Vertaa viimeksi lähteneitä henkilöitä tunnuksiin, jotka ovat yhä käytössä."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.18"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "6.2"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.AA-05"
+    }
+   ]
+  },
+  {
+   "code": "IAM-3",
+   "category": "iam",
+   "weight": 2,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Access rights are reviewed at least once a year",
+    "fi": "Käyttöoikeudet tarkistetaan vähintään kerran vuodessa"
+   },
+   "guidance": {
+    "en": "Ask for the latest review: who did it, when, and what was removed.",
+    "fi": "Pyydä viimeisin tarkistus: kuka teki, milloin ja mitä poistettiin."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.18"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "6.8"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.AA-05"
+    }
+   ]
+  },
+  {
+   "code": "MFA-1",
+   "category": "mfa",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Email and cloud services require multi-factor authentication",
+    "fi": "Sähköposti ja pilvipalvelut vaativat monivaiheisen tunnistautumisen"
+   },
+   "guidance": {
+    "en": "Check the sign-in policy of each service, and its exceptions.",
+    "fi": "Tarkista palvelujen kirjautumiskäytännöt ja niiden poikkeukset."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.5"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "6.3"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.AA-03"
+    }
+   ]
+  },
+  {
+   "code": "MFA-2",
+   "category": "mfa",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Remote access requires multi-factor authentication",
+    "fi": "Etäyhteydet vaativat monivaiheisen tunnistautumisen"
+   },
+   "guidance": {
+    "en": "VPN, remote desktop and the management tools of service providers.",
+    "fi": "VPN, etätyöpöytä ja palveluntarjoajien hallintatyökalut."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.5"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "6.4"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.AA-03"
+    }
+   ]
+  },
+  {
+   "code": "MFA-3",
+   "category": "mfa",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Administrator accounts require multi-factor authentication",
+    "fi": "Ylläpitotunnukset vaativat monivaiheisen tunnistautumisen"
+   },
+   "guidance": {
+    "en": "Every administrator account, also the emergency account and those of suppliers.",
+    "fi": "Kaikki ylläpitotunnukset, myös hätätunnus ja toimittajien tunnukset."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.5"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "6.5"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.AA-03"
+    }
+   ]
+  },
+  {
+   "code": "BAC-1",
+   "category": "backup-recovery",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Important data is backed up automatically",
+    "fi": "Tärkeät tiedot varmuuskopioidaan automaattisesti"
+   },
+   "guidance": {
+    "en": "Compare the list of important systems with what the backup jobs cover, cloud services included.",
+    "fi": "Vertaa tärkeiden järjestelmien luetteloa varmuuskopioinnin kattavuuteen. Muista pilvipalvelut."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.13"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "11.2"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.DS-11"
+    }
+   ]
+  },
+  {
+   "code": "BAC-2",
+   "category": "backup-recovery",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "One copy is out of reach of an attacker",
+    "fi": "Yksi kopio on hyökkääjän ulottumattomissa"
+   },
+   "guidance": {
+    "en": "An offline or unchangeable copy that the everyday administrator accounts cannot delete.",
+    "fi": "Irrotettu tai muuttumaton kopio, jota tavalliset ylläpitotunnukset eivät voi poistaa."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.13"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "11.4"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.DS-11"
+    }
+   ]
+  },
+  {
+   "code": "BAC-3",
+   "category": "backup-recovery",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Restoring has been tested within a year",
+    "fi": "Palautusta on testattu vuoden sisällä"
+   },
+   "guidance": {
+    "en": "Import a restore-evidence report, or attach the record of the test.",
+    "fi": "Tuo restore-evidence-raportti tai liitä testin pöytäkirja."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.13"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "11.5"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.DS-11"
+    }
+   ]
+  },
+  {
+   "code": "UPD-1",
+   "category": "update-management",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Operating systems are updated automatically",
+    "fi": "Käyttöjärjestelmät päivittyvät automaattisesti"
+   },
+   "guidance": {
+    "en": "Check the update state of workstations, servers and phones, and how long critical updates take.",
+    "fi": "Tarkista työasemien, palvelinten ja puhelinten päivitystila ja kriittisten päivitysten viive."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.8"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "7.3"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.PS-02"
+    }
+   ]
+  },
+  {
+   "code": "UPD-2",
+   "category": "update-management",
+   "weight": 2,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Applications and network devices are kept up to date",
+    "fi": "Sovellukset ja verkkolaitteet pidetään ajan tasalla"
+   },
+   "guidance": {
+    "en": "Browsers, office software, firewalls, routers and access points.",
+    "fi": "Selaimet, toimisto-ohjelmat, palomuurit, reitittimet ja tukiasemat."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.8"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "7.4"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.PS-02"
+    }
+   ]
+  },
+  {
+   "code": "UPD-3",
+   "category": "update-management",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "No unsupported software is in use",
+    "fi": "Käytössä ei ole ohjelmistoja, joiden tuki on päättynyt"
+   },
+   "guidance": {
+    "en": "Import the asset inventory with the end dates of support.",
+    "fi": "Tuo laiteluettelo, jossa on tuen päättymispäivät."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.8"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "2.2"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.PS-02"
+    }
+   ]
+  },
+  {
+   "code": "END-1",
+   "category": "endpoint-security",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Malware protection runs on every device",
+    "fi": "Haittaohjelmasuojaus on käytössä kaikilla laitteilla"
+   },
+   "guidance": {
+    "en": "Compare the devices in the protection's console with the asset inventory.",
+    "fi": "Vertaa suojauksen hallinnassa näkyviä laitteita laiteluetteloon."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.7"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "10.1"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "DE.CM-09"
+    }
+   ]
+  },
+  {
+   "code": "END-2",
+   "category": "endpoint-security",
+   "weight": 2,
+   "evidenceRequired": true,
+   "title": {
+    "en": "There is an up-to-date inventory of devices",
+    "fi": "Laitteista on ajantasainen luettelo"
+   },
+   "guidance": {
+    "en": "Pick a few devices at random and find them in the inventory, and the other way round.",
+    "fi": "Poimi satunnaisia laitteita ja etsi ne luettelosta, ja päinvastoin."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.9"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "1.1"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "ID.AM-01"
+    }
+   ]
+  },
+  {
+   "code": "END-3",
+   "category": "endpoint-security",
+   "weight": 2,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Devices follow an approved configuration",
+    "fi": "Laitteet noudattavat hyväksyttyä perusasetusta"
+   },
+   "guidance": {
+    "en": "Import a configuration-baseline report, or describe how the settings are managed.",
+    "fi": "Tuo configuration-baseline-raportti tai kuvaa, miten asetuksia hallitaan."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.9"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "4.1"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.PS-01"
+    }
+   ]
+  },
+  {
+   "code": "RET-1",
+   "category": "data-retention",
+   "weight": 2,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Retention periods are defined for the data",
+    "fi": "Tiedoille on määritelty säilytysajat"
+   },
+   "guidance": {
+    "en": "Look for a written policy that names the kinds of data and their periods.",
+    "fi": "Etsi kirjallinen ohje, jossa on tietolajit ja niiden säilytysajat."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.33"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "3.4"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "ID.AM-08"
+    }
+   ]
+  },
+  {
+   "code": "RET-2",
+   "category": "data-retention",
+   "weight": 2,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Expired data is deleted",
+    "fi": "Vanhentuneet tiedot poistetaan"
+   },
+   "guidance": {
+    "en": "Import a data-retention-auditor report of the most important storage places.",
+    "fi": "Tuo data-retention-auditor-raportti tärkeimmistä tallennuspaikoista."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.10"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "3.5"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "ID.AM-08"
+    }
+   ]
+  },
+  {
+   "code": "RET-3",
+   "category": "data-retention",
+   "weight": 1,
+   "evidenceRequired": false,
+   "title": {
+    "en": "It is known where personal data is stored",
+    "fi": "Henkilötietojen säilytyspaikat tiedetään"
+   },
+   "guidance": {
+    "en": "Ask for the records of processing and compare them with the systems in use.",
+    "fi": "Pyydä seloste käsittelytoimista ja vertaa sitä käytössä oleviin järjestelmiin."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.9"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "3.2"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "ID.AM-07"
+    }
+   ]
+  },
+  {
+   "code": "ENC-1",
+   "category": "encryption",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Laptops and phones are encrypted",
+    "fi": "Kannettavat ja puhelimet on salattu"
+   },
+   "guidance": {
+    "en": "Check the encryption state from the device management or on the devices.",
+    "fi": "Tarkista salauksen tila laitehallinnasta tai laitteilta."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.24"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "3.6"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.DS-01"
+    }
+   ]
+  },
+  {
+   "code": "ENC-2",
+   "category": "encryption",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Connections are encrypted",
+    "fi": "Tietoliikenne on salattu"
+   },
+   "guidance": {
+    "en": "Web pages, email transport, file transfers and connections between sites.",
+    "fi": "Verkkosivut, sähköpostin välitys, tiedonsiirrot ja toimipaikkojen väliset yhteydet."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.24"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "3.10"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.DS-02"
+    }
+   ]
+  },
+  {
+   "code": "ENC-3",
+   "category": "encryption",
+   "weight": 2,
+   "evidenceRequired": false,
+   "title": {
+    "en": "Keys and certificates have an owner and an expiry follow-up",
+    "fi": "Avaimilla ja varmenteilla on omistaja ja voimassaolon seuranta"
+   },
+   "guidance": {
+    "en": "Where recovery keys are kept, who can use them, and what happens before a certificate expires.",
+    "fi": "Missä palautusavaimet ovat, kuka voi käyttää niitä ja mitä tapahtuu ennen varmenteen vanhenemista."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.24"
+    }
+   ]
+  },
+  {
+   "code": "ADM-1",
+   "category": "admin-privileges",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Everyday work is done without administrator rights",
+    "fi": "Päivittäinen työ tehdään ilman ylläpito-oikeuksia"
+   },
+   "guidance": {
+    "en": "People who administer have a separate account for it.",
+    "fi": "Ylläpitäjillä on erillinen tunnus ylläpitotöihin."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.2"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "5.4"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.AA-05"
+    }
+   ]
+  },
+  {
+   "code": "ADM-2",
+   "category": "admin-privileges",
+   "weight": 2,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Administrator rights are limited to those who need them",
+    "fi": "Ylläpito-oikeudet on rajattu niitä tarvitseville"
+   },
+   "guidance": {
+    "en": "List the administrators of each system and the reason for each.",
+    "fi": "Listaa järjestelmien ylläpitäjät ja jokaisen peruste."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.2"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "6.8"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.AA-05"
+    }
+   ]
+  },
+  {
+   "code": "ADM-3",
+   "category": "admin-privileges",
+   "weight": 3,
+   "evidenceRequired": false,
+   "title": {
+    "en": "Default passwords have been changed",
+    "fi": "Oletussalasanat on vaihdettu"
+   },
+   "guidance": {
+    "en": "Network devices, printers, cameras and applications. Ask and look at the records: do not try passwords.",
+    "fi": "Verkkolaitteet, tulostimet, kamerat ja sovellukset. Kysy ja katso dokumenteista: älä kokeile salasanoja."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.17"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "4.7"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.AA-01"
+    }
+   ]
+  },
+  {
+   "code": "LOG-1",
+   "category": "logging-monitoring",
+   "weight": 2,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Sign-ins and administration are logged",
+    "fi": "Kirjautumisista ja ylläpitotoimista jää loki"
+   },
+   "guidance": {
+    "en": "Check that the logs are on in the email service, the servers and the firewall.",
+    "fi": "Tarkista, että lokitus on päällä sähköpostipalvelussa, palvelimilla ja palomuurissa."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.15"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "8.2"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.PS-04"
+    }
+   ]
+  },
+  {
+   "code": "LOG-2",
+   "category": "logging-monitoring",
+   "weight": 2,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Someone reacts to alerts",
+    "fi": "Hälytyksiin reagoidaan"
+   },
+   "guidance": {
+    "en": "Who gets the alerts, also during holidays. Look at the latest one.",
+    "fi": "Kuka saa hälytykset, myös lomien aikana. Katso viimeisin hälytys."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.16"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "8.11"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "DE.AE-02"
+    }
+   ]
+  },
+  {
+   "code": "LOG-3",
+   "category": "logging-monitoring",
+   "weight": 1,
+   "evidenceRequired": false,
+   "title": {
+    "en": "Logs are kept long enough and cannot be changed",
+    "fi": "Lokit säilyvät riittävän kauan eikä niitä voi muuttaa"
+   },
+   "guidance": {
+    "en": "At least 90 days is a common starting point.",
+    "fi": "Vähintään 90 päivää on tavallinen lähtökohta."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.15"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "8.10"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.PS-04"
+    }
+   ]
+  },
+  {
+   "code": "INC-1",
+   "category": "incident-response",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "There is a written plan for security incidents",
+    "fi": "Tietoturvapoikkeamia varten on kirjallinen ohje"
+   },
+   "guidance": {
+    "en": "Who decides, who is called, and how systems are isolated. The plan can be read without the network.",
+    "fi": "Kuka päättää, kenelle soitetaan ja miten järjestelmät eristetään. Ohje on luettavissa ilman verkkoa."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.24"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "17.4"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "RS.MA-01"
+    }
+   ]
+  },
+  {
+   "code": "INC-2",
+   "category": "incident-response",
+   "weight": 2,
+   "evidenceRequired": false,
+   "title": {
+    "en": "Contacts and reporting duties are known",
+    "fi": "Yhteystiedot ja ilmoitusvelvollisuudet tunnetaan"
+   },
+   "guidance": {
+    "en": "Service providers, authorities, insurance and customers, with the time limits of notifications.",
+    "fi": "Palveluntarjoajat, viranomaiset, vakuutus ja asiakkaat sekä ilmoitusten määräajat."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.5"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "17.2"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "RS.CO-02"
+    }
+   ]
+  },
+  {
+   "code": "INC-3",
+   "category": "incident-response",
+   "weight": 2,
+   "evidenceRequired": true,
+   "title": {
+    "en": "The plan has been practised within a year",
+    "fi": "Ohjetta on harjoiteltu vuoden sisällä"
+   },
+   "guidance": {
+    "en": "A short tabletop exercise is enough. Look for the lessons that were written down.",
+    "fi": "Lyhyt pöytäharjoitus riittää. Etsi kirjatut opit."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.24"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "17.7"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "ID.IM-02"
+    }
+   ]
+  },
+  {
+   "code": "SUP-1",
+   "category": "supply-chain",
+   "weight": 2,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Suppliers with access to data or systems are listed",
+    "fi": "Tietoihin tai järjestelmiin pääsevät toimittajat on luetteloitu"
+   },
+   "guidance": {
+    "en": "For each: what they can reach, who the contact is, and what the contract says about security.",
+    "fi": "Jokaisesta: mihin on pääsy, kuka on yhteyshenkilö ja mitä sopimus sanoo tietoturvasta."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.19"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "15.1"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "GV.SC-04"
+    }
+   ]
+  },
+  {
+   "code": "SUP-2",
+   "category": "supply-chain",
+   "weight": 2,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Changes in software components are reviewed before a release",
+    "fi": "Ohjelmistokomponenttien muutokset tarkistetaan ennen julkaisua"
+   },
+   "guidance": {
+    "en": "For own software: import an sbom-release-diff report. Otherwise mark as not applicable.",
+    "fi": "Omille ohjelmistoille: tuo sbom-release-diff-raportti. Muuten merkitse ei sovellettavaksi."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.21"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "16.4"
+    }
+   ]
+  },
+  {
+   "code": "SUP-3",
+   "category": "supply-chain",
+   "weight": 2,
+   "evidenceRequired": false,
+   "title": {
+    "en": "Software comes only from approved sources",
+    "fi": "Ohjelmistot hankitaan vain hyväksytyistä lähteistä"
+   },
+   "guidance": {
+    "en": "How new software and cloud services are approved, and who may install.",
+    "fi": "Miten uudet ohjelmistot ja pilvipalvelut hyväksytään ja kuka saa asentaa."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.8.19"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "2.1"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.PS-05"
+    }
+   ]
+  },
+  {
+   "code": "BCP-1",
+   "category": "business-continuity",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "The most important operations have a continuity plan",
+    "fi": "Tärkeimmillä toiminnoilla on jatkuvuussuunnitelma"
+   },
+   "guidance": {
+    "en": "How work goes on when the network, a system or the premises are not available.",
+    "fi": "Miten työ jatkuu, kun verkko, järjestelmä tai toimitilat eivät ole käytettävissä."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.29"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "RC.RP-01"
+    }
+   ]
+  },
+  {
+   "code": "BCP-2",
+   "category": "business-continuity",
+   "weight": 2,
+   "evidenceRequired": false,
+   "title": {
+    "en": "The order and target times of recovery are agreed",
+    "fi": "Palautusjärjestys ja tavoiteajat on sovittu"
+   },
+   "guidance": {
+    "en": "How long each system may be away and how much data may be lost.",
+    "fi": "Kuinka kauan järjestelmät voivat olla poissa ja kuinka paljon tietoa saa kadota."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.30"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "11.1"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "GV.OC-04"
+    }
+   ]
+  },
+  {
+   "code": "BCP-3",
+   "category": "business-continuity",
+   "weight": 1,
+   "evidenceRequired": false,
+   "title": {
+    "en": "Key people have deputies",
+    "fi": "Avainhenkilöillä on varahenkilöt"
+   },
+   "guidance": {
+    "en": "Administration rights, supplier contacts and payments also work when one person is away.",
+    "fi": "Ylläpito, toimittajasuhteet ja maksut toimivat myös yhden henkilön poissa ollessa."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.5.30"
+    }
+   ]
+  },
+  {
+   "code": "AWA-1",
+   "category": "awareness",
+   "weight": 3,
+   "evidenceRequired": true,
+   "title": {
+    "en": "Everyone gets security training when they start and once a year",
+    "fi": "Kaikki saavat tietoturvakoulutuksen aloittaessaan ja vuosittain"
+   },
+   "guidance": {
+    "en": "Look at the attendance records and the content.",
+    "fi": "Katso osallistujaluettelot ja sisältö."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.6.3"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "14.1"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.AT-01"
+    }
+   ]
+  },
+  {
+   "code": "AWA-2",
+   "category": "awareness",
+   "weight": 2,
+   "evidenceRequired": false,
+   "title": {
+    "en": "People recognise phishing and payment fraud",
+    "fi": "Henkilöstö tunnistaa tietojenkalastelun ja laskuhuijaukset"
+   },
+   "guidance": {
+    "en": "Ask how a changed bank account number is confirmed.",
+    "fi": "Kysy, miten muuttunut tilinumero varmistetaan."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.6.3"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "14.2"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.AT-01"
+    }
+   ]
+  },
+  {
+   "code": "AWA-3",
+   "category": "awareness",
+   "weight": 2,
+   "evidenceRequired": false,
+   "title": {
+    "en": "Reporting a suspicion is easy",
+    "fi": "Epäilystä on helppo ilmoittaa"
+   },
+   "guidance": {
+    "en": "Everyone knows where to report, and nobody is blamed for reporting.",
+    "fi": "Kaikki tietävät, minne ilmoitetaan, eikä ilmoittajaa syyllistetä."
+   },
+   "frameworks": [
+    {
+     "framework": "ISO/IEC 27001:2022",
+     "reference": "A.6.8"
+    },
+    {
+     "framework": "CIS Controls v8.1",
+     "reference": "14.6"
+    },
+    {
+     "framework": "NIST CSF 2.0",
+     "reference": "PR.AT-01"
+    }
+   ]
+  }
+ ],
+ "templates": [
+  {
+   "name": {
+    "en": "Security baseline for a small business",
+    "fi": "Pienyrityksen tietoturvan perustaso"
+   },
+   "description": {
+    "en": "Every category with three controls each. A good yearly assessment.",
+    "fi": "Kaikki osa-alueet, kolme kontrollia kussakin. Sopii vuosittaiseksi katselmukseksi."
+   },
+   "controls": [
+    "IAM-1",
+    "IAM-2",
+    "IAM-3",
+    "MFA-1",
+    "MFA-2",
+    "MFA-3",
+    "BAC-1",
+    "BAC-2",
+    "BAC-3",
+    "UPD-1",
+    "UPD-2",
+    "UPD-3",
+    "END-1",
+    "END-2",
+    "END-3",
+    "RET-1",
+    "RET-2",
+    "RET-3",
+    "ENC-1",
+    "ENC-2",
+    "ENC-3",
+    "ADM-1",
+    "ADM-2",
+    "ADM-3",
+    "LOG-1",
+    "LOG-2",
+    "LOG-3",
+    "INC-1",
+    "INC-2",
+    "INC-3",
+    "SUP-1",
+    "SUP-2",
+    "SUP-3",
+    "BCP-1",
+    "BCP-2",
+    "BCP-3",
+    "AWA-1",
+    "AWA-2",
+    "AWA-3"
+   ]
+  },
+  {
+   "name": {
+    "en": "Quick check",
+    "fi": "Pikakatselmus"
+   },
+   "description": {
+    "en": "One question for each category. Shows in an hour where to look closer.",
+    "fi": "Yksi kysymys joka osa-alueesta. Näyttää tunnissa, mihin kannattaa paneutua."
+   },
+   "controls": [
+    "IAM-1",
+    "MFA-1",
+    "BAC-1",
+    "UPD-1",
+    "END-1",
+    "RET-1",
+    "ENC-1",
+    "ADM-1",
+    "LOG-1",
+    "INC-1",
+    "SUP-1",
+    "BCP-1",
+    "AWA-1"
+   ]
+  },
+  {
+   "name": {
+    "en": "Recovery readiness",
+    "fi": "Toipumisvalmius"
+   },
+   "description": {
+    "en": "Backups, incidents and continuity: could the organisation recover from a serious incident?",
+    "fi": "Varmuuskopiot, poikkeamat ja jatkuvuus: toipuisiko organisaatio vakavasta häiriöstä?"
+   },
+   "controls": [
+    "BAC-1",
+    "BAC-2",
+    "BAC-3",
+    "INC-1",
+    "INC-2",
+    "INC-3",
+    "BCP-1",
+    "BCP-2",
+    "BCP-3",
+    "RET-1",
+    "ENC-3",
+    "LOG-3"
+   ]
+  }
+ ]
+}

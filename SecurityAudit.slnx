@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/SecurityAudit/SecurityAudit.csproj" />
+  <Project Path="tests/SecurityAudit.Tests/SecurityAudit.Tests.csproj" />
+</Solution>

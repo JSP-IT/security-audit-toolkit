@@ -1,0 +1,5 @@
+asset_v1,type,owner,system,supported_until,last_updated,encrypted,backup,mfa,admin_users
+LAPTOP-01,laptop,Office,Windows 11,2031-10-14,2026-12-15,yes,yes,yes,1
+LAPTOP-02,laptop,Sales,Windows 10,2025-10-14,2026-06-02,no,yes,yes,2
+SRV-FILES,server,IT,Debian 13,2030-06-30,2026-12-20,yes,yes,yes,5
+NAS-OLD,storage,IT,Vendor OS 6,2024-03-31,2024-02-10,no,no,no,2

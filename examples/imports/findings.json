@@ -1,0 +1,11 @@
+{
+  "format": "security-audit-findings",
+  "version": 1,
+  "title": "Monthly review of cloud settings",
+  "source": "Example script",
+  "date": "2026-12-01",
+  "findings": [
+    { "severity": "high", "code": "LEGACY_AUTH", "title": "Legacy sign-in protocols are allowed", "detail": "The tenant setting allows sign-in without the second step.", "category": "mfa" },
+    { "severity": "medium", "code": "SHARED_LINKS", "title": "Shared links never expire", "detail": "The default is no expiry date.", "category": "data-retention" }
+  ]
+}

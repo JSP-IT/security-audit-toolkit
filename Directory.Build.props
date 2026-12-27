@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Needed for the unused-using check (IDE0005) in builds; public API comments are not required. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CA1848/CA1873: the few log lines here are not on hot paths. CA1062/CA1515: an application, not a library.
+         CA1711/CA1716/CA1720/CA1724: names that matter only for libraries used from other languages. -->
+    <NoWarn>$(NoWarn);CS1591;CS1573;CA1848;CA1873;CA1062;CA1515;CA2007;CA1711;CA1716;CA1720;CA1724</NoWarn>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)VERSION').Trim())</Version>
+    <Company>JSP-IT Solutions</Company>
+    <Product>Security Audit Toolkit</Product>
+    <Copyright>Copyright (c) 2026 JSP-IT</Copyright>
+  </PropertyGroup>
+</Project>
