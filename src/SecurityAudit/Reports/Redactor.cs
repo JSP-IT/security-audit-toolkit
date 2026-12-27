@@ -18,7 +18,7 @@ public static partial class Redactor
             return "";
         }
         text = PrivateKey().Replace(text, "[redacted key]");
-        text = Bearer().Replace(text, "$1 [redacted]");
+        text = Authorization().Replace(text, m => IsCredential(m) ? $"{m.Groups[1].Value} [redacted]" : m.Value);
         text = UrlPassword().Replace(text, "$1[redacted]@");
         text = Assignment().Replace(text, "$1$2[redacted]");
         return KnownToken().Replace(text, "[redacted token]");
@@ -44,8 +44,23 @@ public static partial class Redactor
     [GeneratedRegex(@"-----BEGIN [A-Z ]*PRIVATE KEY-----[^-]*(-----END [A-Z ]*PRIVATE KEY-----)?", Options)]
     private static partial Regex PrivateKey();
 
-    [GeneratedRegex(@"\b(bearer|basic)\s+[a-z0-9._~+/=-]{8,}", Options)]
-    private static partial Regex Bearer();
+    /// <summary>
+    /// "Basic" and "bearer" are ordinary words too, as in "basic protection". Basic is followed by a name and a password in
+    /// base64, and a token has numbers or is longer than words are.
+    /// </summary>
+    private static bool IsCredential(Match match)
+    {
+        var value = match.Groups[2].Value;
+        if (!match.Groups[1].ValueSpan.Equals("basic", StringComparison.OrdinalIgnoreCase))
+        {
+            return value.Length >= 24 || value.Any(char.IsAsciiDigit);
+        }
+        var bytes = new byte[value.Length];
+        return Convert.TryFromBase64String(value, bytes, out var length) && bytes.AsSpan(0, length).Contains((byte)':');
+    }
+
+    [GeneratedRegex(@"\b(bearer|basic)\s+([a-z0-9._~+/=-]{8,})", Options)]
+    private static partial Regex Authorization();
 
     [GeneratedRegex(@"(\b[a-z][a-z0-9+.-]*://[^\s:/@]*:)[^\s@/]+@", Options)]
     private static partial Regex UrlPassword();

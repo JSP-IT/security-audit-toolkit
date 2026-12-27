@@ -9,7 +9,8 @@ services:
       # Only Caddy reaches the application in this network.
       TRUSTED_PROXIES: 172.31.85.0/24
     ports: !reset []
-    networks: [proxy, back]
+    # Leaves the network with a way out, which this file gives to Caddy only.
+    networks: !override [proxy, back]
 
   caddy:
     image: caddy:2.11-alpine

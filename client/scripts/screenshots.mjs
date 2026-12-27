@@ -19,7 +19,11 @@ try {
   const me = await (await api('me')).json();
   if (me.language !== language) throw new Error(`The demonstration data is not in ${language}`);
   const org = me.organizations[0].id;
-  await context.request.post(`${base}/api/v1/organizations/${org}/onboarding/dismiss`, { headers: header });
+  // Only an administrator can hide the first steps.
+  const admin = await browser.newContext();
+  await admin.request.post(`${base}/api/v1/sign-in`, { headers: header, data: { email: 'admin@example.com', password: 'demo-password-1234' } });
+  const hidden = await admin.request.post(`${base}/api/v1/organizations/${org}/onboarding/dismiss`, { headers: header });
+  if (!hidden.ok()) throw new Error(`First steps: ${hidden.status()}`);
   const first = async (path) => (await (await api(`organizations/${org}/${path}`)).json()).items[0].id;
   const assessment = await first('assessments?status=inProgress');
   const risk = await first('risks?status=inTreatment');

@@ -127,6 +127,13 @@ jobs:
         env:
           E2E_URL: http://127.0.0.1:8510
           E2E_SETUP_CODE: ci-setup-code
+      - name: The encrypted connection works and the plain one is refused
+        env:
+          SITE_ADDRESS: localhost
+        run: |
+          docker compose -f compose.yaml -f compose.https.yaml up -d --wait
+          curl -fsSk --retry 5 --retry-all-errors https://localhost/api/v1/info
+          curl -sSI http://localhost/ | grep -qi '^location: https://'
       - name: Keep the report of failed tests
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1722,6 +1722,10 @@ input[type='radio'] {
   overflow: hidden;
 }
 
+.tile .meter {
+  flex: none;
+}
+
 /* Narrow screens */
 
 @media (max-width: 70rem) {

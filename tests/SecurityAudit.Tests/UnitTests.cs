@@ -54,6 +54,8 @@ public sealed class UnitTests
     [InlineData("password=hunter22 rest", "password=[redacted] rest")]
     [InlineData("{\"api_key\": \"abc123\", \"port\": 1}", "{\"api_key\": [redacted], \"port\": 1}")]
     [InlineData("Authorization: Bearer abcdefgh12345", "Authorization: Bearer [redacted]")]
+    [InlineData("Authorization: Basic YWxleDpodW50ZXI=", "Authorization: Basic [redacted]")]
+    [InlineData("The basic protection and bearer certificates are in order.", "The basic protection and bearer certificates are in order.")]
     [InlineData("postgres://app:s3cret@db/x", "postgres://app:[redacted]@db/x")]
     [InlineData("salasana: kissa123", "salasana: [redacted]")]
     [InlineData("nothing to hide here", "nothing to hide here")]
