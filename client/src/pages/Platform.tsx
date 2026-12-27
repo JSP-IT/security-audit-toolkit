@@ -132,7 +132,7 @@ function Users() {
         )
       }
     >
-      {local === false && <p>{t('user.fromProvider')}</p>}
+      {local === false && <p className="about">{t('user.fromProvider')}</p>}
       {error && <Alert>{text(error)}</Alert>}
       <div className="filters">
         <SearchBox filters={filters} label={t('user.search')} />

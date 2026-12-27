@@ -213,7 +213,7 @@ function Members() {
         )
       }
     >
-      {info.data?.localLogin === false && <p>{t('member.fromProvider')}</p>}
+      {info.data?.localLogin === false && <p className="about">{t('member.fromProvider')}</p>}
       {error && <Alert>{text(error)}</Alert>}
       <Loaded query={query}>
         {(rows) => (

@@ -256,6 +256,10 @@ pre {
   margin-block: 0.7rem;
 }
 
+.about {
+  margin-bottom: 1rem;
+}
+
 .nowrap {
   white-space: nowrap;
 }
@@ -1357,6 +1361,10 @@ input[type='radio'] {
 .entrance h1 {
   margin-top: 1.2rem;
   font-size: 1.35rem;
+}
+
+.entrance h1 + .alert {
+  margin-top: 1rem;
 }
 
 .qr {
