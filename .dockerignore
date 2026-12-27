@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/node_modules/
+src/SecurityAudit/wwwroot/
+client/dist/
+client/test-results/
+client/playwright-report/
+.git/
+.github/
+docs/
+tests/
+scripts/
+data/
+.env
+*.md

@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  TESTINGPLATFORM_TELEMETRY_OPTOUT: "1"
+
+# Verification only. This workflow never publishes or deploys anything.
+jobs:
+  server:
+    name: Server checks and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["8515:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - name: Restore the locked package versions
+        run: dotnet restore SecurityAudit.slnx --locked-mode
+      - name: Build (warnings are errors)
+        run: dotnet build SecurityAudit.slnx -c Release --no-restore
+      - name: Code style
+        run: dotnet format SecurityAudit.slnx --verify-no-changes --no-restore
+      - name: Migrations match the model
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --project src/SecurityAudit --no-build --configuration Release
+      - name: Known vulnerabilities (NuGet)
+        run: |
+          dotnet list SecurityAudit.slnx package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then exit 1; fi
+      - name: Dependency licences
+        run: dotnet run scripts/check-licenses.cs
+      - name: Test on PostgreSQL
+        env:
+          TZ: UTC
+          SAT_TEST_POSTGRES: Host=127.0.0.1;Port=8515;Username=postgres;Password=test
+        run: dotnet test --solution SecurityAudit.slnx -c Release --no-build
+      - name: Version, changelog and release notes agree
+        run: |
+          version=$(cat VERSION)
+          grep -q "\"version\": \"$version\"" client/package.json || { echo "::error::client/package.json version differs from VERSION"; exit 1; }
+          test -f ".github/release-notes-v$version.md" || { echo "::error::.github/release-notes-v$version.md is missing"; exit 1; }
+          grep -q "## \[$version\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no entry for $version"; exit 1; }
+
+  client:
+    name: Client checks and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci --no-fund
+      - name: The types match the API description
+        run: npm run api-types -- --check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Known vulnerabilities (npm)
+        run: npm audit --audit-level=low
+      - name: Dependency licences
+        run: npm run licenses
+
+  e2e:
+    name: Browser tests with Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Start with Compose and an empty database
+        run: |
+          cp .env.example .env
+          sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=$(openssl rand -hex 24)/; s/^SETUP_CODE=.*/SETUP_CODE=ci-setup-code/" .env
+          docker compose up -d --build --wait
+          curl -fsS http://127.0.0.1:8510/api/v1/info | grep -q '"needsSetup":true'
+          curl -fsSI http://127.0.0.1:8510/ | grep -qi "content-security-policy: default-src 'none'"
+          test "$(docker inspect -f '{{.Config.User}}' "$(docker compose ps -q app)")" = "1654"
+      - run: npm ci --no-fund
+        working-directory: client
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: client
+      - name: The whole path from an empty installation to the management report
+        run: npm run e2e
+        working-directory: client
+        env:
+          E2E_URL: http://127.0.0.1:8510
+          E2E_SETUP_CODE: ci-setup-code
+      - name: Keep the report of failed tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            client/playwright-report
+            client/test-results
+          retention-days: 7
+      - name: Log of the application
+        if: failure()
+        run: docker compose logs app
+      - name: Build the arm64 image as the release does
+        run: |
+          docker buildx create --name ci --use
+          docker buildx build --platform linux/arm64 .

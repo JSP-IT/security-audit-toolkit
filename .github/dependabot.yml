@@ -1,0 +1,59 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      entity-framework:
+        patterns: ["Microsoft.EntityFrameworkCore*", "Npgsql*", "dotnet-ef"]
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Moving to a new .NET major is a deliberate upgrade together with the SDK.
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Npgsql*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "dotnet-ef"
+        update-types: ["version-update:semver-major"]
+      # 6.2.4 is the last MIT-licensed release; 6.5.0 and later are AGPL-3.0-only (see Directory.Packages.props).
+      - dependency-name: "PDFsharp*"
+        versions: [">= 6.5.0"]
+  - package-ecosystem: npm
+    directory: /client
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # typescript-eslint has to support a new TypeScript major first.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      # The images follow the target framework (.NET 10) and the Node.js line of the workflows.
+      - dependency-name: "dotnet/*"
+        update-types: ["version-update:semver-major"]
+      # The SDK image moves by hand together with global.json and the lock files (see CONTRIBUTING.md).
+      - dependency-name: "dotnet/sdk"
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      # A new PostgreSQL major cannot read the old data files: it needs a dump and a restore.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]

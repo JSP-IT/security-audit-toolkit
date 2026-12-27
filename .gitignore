@@ -1,0 +1,17 @@
+bin/
+obj/
+node_modules/
+/src/SecurityAudit/wwwroot/
+/client/dist/
+/client/test-results/
+/client/playwright-report/
+TestResults/
+/data/
+/src/SecurityAudit/data/
+.env
+*.user
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
