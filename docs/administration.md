@@ -21,6 +21,15 @@ two-step sign-in of that account, and leaves a line in the platform log.
 docker compose run --rm app --recover admin@example.com
 ```
 
+With single sign-on this works too, also when the provider is lost: see
+[single-sign-on.md](single-sign-on.md#if-the-provider-is-lost).
+
+## Single sign-on
+
+People can sign in through Keycloak or another OpenID Connect provider, which then decides their roles and, if you want it,
+the second step of signing in. A person who signs in that way for the first time loses the local password. How to turn it on, the names of the roles, and what happens to the accounts that are already
+here is in [single-sign-on.md](single-sign-on.md).
+
 ## Backup
 
 Back up three things together: the database, the files and the `FILE_ENCRYPTION_KEY`. Keep the key apart from the rest.

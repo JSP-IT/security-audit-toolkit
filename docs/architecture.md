@@ -16,10 +16,14 @@ flowchart LR
     rules --> files[("Files<br/>optionally encrypted")]
     tenant -- "waiting events" --> sender
     sender -- "signed, only if turned on" --> receiver["Receiver of webhooks"]
+    browser -. "only if turned on" .-> provider["Single sign-on provider"]
+    api -. "keys and tokens" .-> provider
 ```
 
-The server makes no connections to anything except its database and the webhooks that an organisation administrator has
-turned on. All of those go through one gate, `Webhooks/OutboundGate.cs`.
+The server makes no connections to anything except its database, the webhooks that an organisation administrator has turned
+on, and the single sign-on provider that the keeper of the server has set. Webhooks go through one gate,
+`Webhooks/OutboundGate.cs`, because people type their addresses in. The provider's address comes from the settings of the
+server and can be in a private network.
 
 ## Parts
 
@@ -27,12 +31,12 @@ turned on. All of those go through one gate, `Webhooks/OutboundGate.cs`.
 |---|---|
 | `src/SecurityAudit/Features` | The endpoints and their rules, one file for each subject |
 | `src/SecurityAudit/Data` | The model, `AuditDb` with the isolation of organisations, and the migrations |
-| `src/SecurityAudit/Auth` | Sessions, permissions, passwords and two-step sign-in |
+| `src/SecurityAudit/Auth` | Sessions, permissions, passwords, two-step sign-in and [single sign-on](single-sign-on.md) |
 | `src/SecurityAudit/Imports` | The reader and one versioned adapter for each report format |
 | `src/SecurityAudit/Reports` | The content of a report, its PDF and CSV forms, and redaction |
 | `src/SecurityAudit/Files` | Checking, naming, encrypting and storing uploads |
 | `src/SecurityAudit/Jobs` | The hourly job: schedules, ended acceptances and retention |
-| `src/SecurityAudit/Webhooks` | The events, their queue and signature, and the gate that all outgoing connections go through |
+| `src/SecurityAudit/Webhooks` | The events, their queue and signature, and the gate that they go out through |
 | `src/SecurityAudit/Seed` | The ready-made categories and templates, and the demonstration data |
 | `client/src` | The pages, in Finnish and English. `src/api/types.ts` is generated from the API description |
 | `tests/SecurityAudit.Tests` | Tests against a real PostgreSQL |
@@ -91,6 +95,9 @@ not applicable or not assessed are left out.
 ## Choices worth knowing
 
 - **Sessions in the database** instead of tokens in the browser: closing an account ends its sessions at once.
+- **Single sign-on opens the same session as a password**: the provider's tokens are checked by the framework's own OpenID
+  Connect handler and are never a session themselves. Only the ID token is kept, encrypted, for signing out. The session
+  cookie stays `SameSite=Strict`: the page that opens after the provider asks for the session from this site itself.
 - **The audit log is append-only in the database**: a trigger refuses updates and deletions. Only the retention rule,
   which announces itself in its transaction, removes old rows.
 - **Editing at the same time**: a change sends the version of the row that the person saw. If someone else has changed

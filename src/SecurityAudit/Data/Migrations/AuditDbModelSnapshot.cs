@@ -911,8 +911,19 @@ namespace SecurityAudit.Data.Migrations
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("IdToken")
+                        .HasColumnType("text");
+
                     b.Property<DateTime>("LastSeenAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("SsoSessionId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("SsoSubject")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
 
                     b.Property<string>("TokenHash")
                         .IsRequired()
@@ -926,6 +937,10 @@ namespace SecurityAudit.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("SsoSessionId");
+
+                    b.HasIndex("SsoSubject");
 
                     b.HasIndex("TokenHash")
                         .IsUnique();
@@ -1089,6 +1104,10 @@ namespace SecurityAudit.Data.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)");
 
+                    b.Property<string>("OidcSubject")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("text");
 
@@ -1108,6 +1127,9 @@ namespace SecurityAudit.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("OidcSubject")
                         .IsUnique();
 
                     b.ToTable("Users");

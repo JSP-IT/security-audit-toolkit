@@ -42,6 +42,11 @@ public sealed class SessionHandler(IOptionsMonitor<AuthenticationSchemeOptions> 
         {
             return AuthenticateResult.Fail("The session has ended.");
         }
+        // A way of signing in that is no longer used does not keep its old sessions either.
+        if (session.SsoSubject is null ? !settings.LocalLogin : settings.Sso is null)
+        {
+            return AuthenticateResult.Fail("This way of signing in is off.");
+        }
         if (now - session.LastSeenAt > TimeSpan.FromMinutes(5))
         {
             await db.Sessions.Where(s => s.Id == session.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.LastSeenAt, now), Context.RequestAborted);
@@ -56,7 +61,8 @@ public sealed class SessionHandler(IOptionsMonitor<AuthenticationSchemeOptions> 
         throw new AppException(401, "signed_out", "Sign in first.");
 
     /// <summary>Adds the session to the context and the cookie to the response. The caller saves.</summary>
-    public static void Start(HttpContext context, AuditDb db, User user, AppSettings settings, DateTime now)
+    /// <param name="sso">The person, the session and the encrypted ID token of the single sign-on provider, when the session comes from there.</param>
+    public static void Start(HttpContext context, AuditDb db, User user, AppSettings settings, DateTime now, (string Subject, string? SessionId, string? IdToken)? sso = null)
     {
         var token = Secrets.Token();
         var agent = context.Request.Headers.UserAgent.ToString();
@@ -68,6 +74,9 @@ public sealed class SessionHandler(IOptionsMonitor<AuthenticationSchemeOptions> 
             LastSeenAt = now,
             ExpiresAt = now + Absolute,
             UserAgent = agent.Length > 200 ? agent[..200] : agent,
+            SsoSubject = sso?.Subject,
+            SsoSessionId = sso?.SessionId,
+            IdToken = sso?.IdToken,
         });
         context.Response.Cookies.Append(CookieName(settings), token, Cookie(context, settings, Absolute));
     }
@@ -78,6 +87,7 @@ public sealed class SessionHandler(IOptionsMonitor<AuthenticationSchemeOptions> 
     private static CookieOptions Cookie(HttpContext context, AppSettings settings, TimeSpan? lifetime) => new()
     {
         HttpOnly = true,
+        // Strict also with single sign-on: the page that opens after the provider asks for the session itself, from this site.
         SameSite = SameSiteMode.Strict,
         Secure = settings.RequireHttps || context.Request.IsHttps,
         Path = "/",
@@ -142,6 +152,12 @@ public static class Access
         }
         return await next(invocation);
     }
+
+    /// <summary>For endpoints about passwords. With AUTH_LOCAL_LOGIN=false they do not exist.</summary>
+    public static TBuilder NeedsLocalLogin<TBuilder>(this TBuilder builder)
+        where TBuilder : IEndpointConventionBuilder =>
+        builder.AddEndpointFilter(async (invocation, next) =>
+            invocation.HttpContext.RequestServices.GetRequiredService<AppSettings>().LocalLogin ? await next(invocation) : throw AppException.NotFound());
 
     public static ValueTask<object?> PlatformGate(EndpointFilterInvocationContext invocation, EndpointFilterDelegate next)
     {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { call, useApi, useChange, withQuery } from '../api/client';
-import type { CategoryView, LinkToken, MemberView, NewToken, OrganizationView, OrgSettings, PagedOfAuditRow, TokenView } from '../api/types';
+import type { CategoryView, Info, LinkToken, MemberView, NewToken, OrganizationView, OrgSettings, PagedOfAuditRow, TokenView } from '../api/types';
 import { useText } from '../i18n';
 import { useMe, useOrg } from '../session';
 import { Alert, Badge, Card, Checkbox, ConfirmDialog, CopyBox, Dialog, Empty, Form, FormDialog, Icon, Input, List, Loaded, NothingFound, Page, Pager, SearchBox, Select, SeverityBadge, Tabs, TextArea, useFilters, useOptions, useToast, type Values } from '../ui';
@@ -196,6 +196,7 @@ function Members() {
   const me = useMe();
   const options = useOptions();
   const query = useApi<MemberView[]>(org.api('members'));
+  const info = useApi<Info>('info');
   const { run, busy, error } = useChange();
   const [add, setAdd] = useState(false);
   const [role, setRole] = useState<MemberView | null>(null);
@@ -205,11 +206,14 @@ function Members() {
     <Card
       title={t('settings.members')}
       actions={
-        <button type="button" className="button small" onClick={() => { setAdd(true); }}>
-          <Icon name="plus" /> {t('member.add')}
-        </button>
+        info.data?.localLogin && (
+          <button type="button" className="button small" onClick={() => { setAdd(true); }}>
+            <Icon name="plus" /> {t('member.add')}
+          </button>
+        )
       }
     >
+      {info.data?.localLogin === false && <p className="about">{t('member.fromProvider')}</p>}
       {error && <Alert>{text(error)}</Alert>}
       <Loaded query={query}>
         {(rows) => (
@@ -227,8 +231,16 @@ function Members() {
                   </>
                 ),
               },
-              { label: t('member.role'), render: (m) => tk('role', m.role) },
-              { label: t('member.twoStep'), render: (m) => t(m.totpEnabled ? 'common.yes' : 'common.no') },
+              {
+                label: t('member.role'),
+                render: (m) => (
+                  <>
+                    {tk('role', m.role)}
+                    {m.roleFromProvider && <span className="small">{t('member.singleSignOn')}</span>}
+                  </>
+                ),
+              },
+              { label: t('member.twoStep'), render: (m) => t(m.totpEnabled ? 'common.yes' : m.singleSignOn ? 'member.twoStepProvider' : 'common.no') },
               { label: t('member.lastSignIn'), render: (m) => time(m.lastSignInAt) },
               {
                 label: t('common.actions'),
@@ -237,7 +249,7 @@ function Members() {
                     <button type="button" className="button small" aria-label={`${t('member.changeRole')}: ${m.name}`} onClick={() => { setRole(m); }}>
                       {t('member.changeRole')}
                     </button>
-                    {m.userId !== me.id && (
+                    {m.userId !== me.id && !m.singleSignOn && info.data?.localLogin && (
                       <button
                         type="button"
                         className="button small"
@@ -284,6 +296,7 @@ function Members() {
       {role && (
         <FormDialog title={t('member.changeRole')} submit={t('common.save')} done={t('common.saved')} onClose={() => { setRole(null); }} onSave={(v) => call('PUT', org.api(`members/${role.userId}`), { role: v.text('role') })}>
           <p className="wide">{role.name}</p>
+          {role.roleFromProvider && <div className="wide"><Alert kind="info">{t('member.roleFromProvider')}</Alert></div>}
           <Select name="role" label={t('member.role')} options={options('role', Roles)} defaultValue={role.role} required wide />
         </FormDialog>
       )}

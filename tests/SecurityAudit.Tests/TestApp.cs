@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -79,6 +80,8 @@ public sealed class TestApp : WebApplicationFactory<Program>, IAsyncLifetime
     public ManualTime Time { get; } = new(new DateTimeOffset(2026, 12, 1, 9, 0, 0, TimeSpan.Zero));
     public string DataPath { get; } = Path.Combine(Path.GetTempPath(), $"sat-{Guid.NewGuid():N}");
     public string Database => database;
+    /// <summary>Answers instead of the single sign-on provider.</summary>
+    public HttpMessageHandler? Provider { get; init; }
 
     public async ValueTask InitializeAsync() => database = await TemplateDatabase.CopyAsync();
 
@@ -116,6 +119,10 @@ public sealed class TestApp : WebApplicationFactory<Program>, IAsyncLifetime
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Time);
+            if (Provider is { } provider)
+            {
+                services.Configure<OpenIdConnectOptions>(SingleSignOn.SchemeName, oidc => oidc.BackchannelHttpHandler = provider);
+            }
             // The tests start the jobs themselves.
             foreach (var job in services.Where(s => s.ServiceType == typeof(IHostedService) && s.ImplementationFactory is not null).ToList())
             {

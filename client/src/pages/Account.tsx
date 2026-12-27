@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { encode } from 'uqr';
 import { call, useApi, useChange } from '../api/client';
-import type { RecoveryCodes, SessionInfo, TotpStart } from '../api/types';
+import type { Info, RecoveryCodes, SessionInfo, TotpStart } from '../api/types';
 import { useSetLanguage, useText, type Language } from '../i18n';
 import { useMe } from '../session';
 import { setTheme, useTheme, type Theme } from '../theme';
@@ -22,7 +22,7 @@ function Profile() {
         onSubmit={(v) => {
           const language = v.text('language') as Language;
           void run(async () => {
-            await call('PUT', 'me', { name: v.text('name'), language });
+            await call('PUT', 'me', { name: me.singleSignOn ? undefined : v.text('name'), language });
             setLanguage(language);
             setTheme(v.text('theme') as Theme);
           }).then((done) => {
@@ -30,7 +30,7 @@ function Profile() {
           });
         }}
       >
-        <Input name="name" label={t('common.name')} defaultValue={me.name} autoComplete="name" maxLength={120} required />
+        <Input key={`name ${me.singleSignOn ? me.name : ''}`} name="name" label={t('common.name')} hint={me.singleSignOn ? t('account.fromProvider') : undefined} defaultValue={me.name} autoComplete="name" maxLength={120} readOnly={me.singleSignOn} required />
         <Input name="email" label={t('common.email')} defaultValue={me.email} readOnly required />
         {/* The keys take in a choice that was made in another application, and leave the name as it is being written. */}
         <Select key={`language ${me.language}`} name="language" label={t('common.language')} defaultValue={me.language} options={options('language', ['fi', 'en'])} required />
@@ -206,12 +206,15 @@ function Sessions() {
 
 export default function Account() {
   const { t } = useText();
+  const me = useMe();
+  const info = useApi<Info>('info');
+  const password = me.hasPassword && info.data?.localLogin;
   return (
     <Page title={t('account.title')}>
       <div className="grid">
         <Profile />
-        <Password />
-        <TwoStep />
+        {password && <Password />}
+        {password && <TwoStep />}
         <Sessions />
       </div>
     </Page>

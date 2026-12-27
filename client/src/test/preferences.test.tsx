@@ -18,7 +18,7 @@ const cookie = (value: string, domain = Domain) => {
 const given = (language: string, theme: string, domain = Domain) => { cookie(`language=${language}&theme=${theme}&domain=${domain}`); };
 const values = () => Object.fromEntries(new URLSearchParams(document.cookie.replace('workbench_preferences=', '')));
 
-let me = { id: '1', name: 'Aino Admin', email: 'aino@example.com', language: 'en', isPlatformAdmin: false, totpEnabled: false, organizations: [] as object[] };
+let me = { id: '1', name: 'Aino Admin', email: 'aino@example.com', language: 'en', isPlatformAdmin: false, totpEnabled: false, hasPassword: true, singleSignOn: false, organizations: [] as object[] };
 let puts: Record<string, unknown>[] = [];
 let stop: (() => void)[] = [];
 
@@ -49,7 +49,7 @@ beforeEach(() => {
       me = { ...me, ...change };
       return Promise.resolve(new Response(null, { status: 200 }));
     }
-    const answers: Record<string, unknown> = { me, info: { version: '1', needsSetup: false, demo: false, maxUploadBytes: 1 }, 'me/sessions': [] };
+    const answers: Record<string, unknown> = { me, info: { version: '1', needsSetup: false, demo: false, maxUploadBytes: 1, localLogin: true, singleSignOn: null }, 'me/sessions': [] };
     return Promise.resolve(path in answers ? Response.json(answers[path]) : Response.json({ code: 'not_found' }, { status: 404 }));
   });
 });

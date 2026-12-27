@@ -76,6 +76,25 @@
         }
       }
     },
+    "/api/v1/sign-in/automatic": {
+      "post": {
+        "tags": [
+          "Sign-in"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomaticSignIn"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/setup-links/check": {
       "post": {
         "tags": [
@@ -173,7 +192,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignOutAnswer"
+                }
+              }
+            }
           }
         }
       }
@@ -4054,6 +4080,23 @@
           }
         }
       },
+      "AutomaticSignIn": {
+        "required": [
+          "redirect",
+          "signedOut"
+        ],
+        "type": "object",
+        "properties": {
+          "redirect": {
+            "type": "boolean",
+            "description": "Go to the provider without asking."
+          },
+          "signedOut": {
+            "type": "boolean",
+            "description": "The person has just signed out: say so."
+          }
+        }
+      },
       "CategoryRequest": {
         "required": [
           "name"
@@ -5272,7 +5315,9 @@
           "version",
           "needsSetup",
           "demo",
-          "maxUploadBytes"
+          "maxUploadBytes",
+          "localLogin",
+          "singleSignOn"
         ],
         "type": "object",
         "properties": {
@@ -5292,6 +5337,21 @@
               "string"
             ],
             "format": "int32"
+          },
+          "localLogin": {
+            "type": "boolean",
+            "description": "Whether people sign in with a password. False only with single sign-on."
+          },
+          "singleSignOn": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Null when it is off.",
+                "$ref": "#/components/schemas/SingleSignOnInfo"
+              }
+            ]
           }
         }
       },
@@ -5620,6 +5680,8 @@
           "language",
           "isPlatformAdmin",
           "totpEnabled",
+          "hasPassword",
+          "singleSignOn",
           "organizations"
         ],
         "type": "object",
@@ -5641,6 +5703,12 @@
             "type": "boolean"
           },
           "totpEnabled": {
+            "type": "boolean"
+          },
+          "hasPassword": {
+            "type": "boolean"
+          },
+          "singleSignOn": {
             "type": "boolean"
           },
           "organizations": {
@@ -5679,6 +5747,8 @@
           "pending",
           "disabled",
           "totpEnabled",
+          "singleSignOn",
+          "roleFromProvider",
           "lastSignInAt"
         ],
         "type": "object",
@@ -5704,6 +5774,13 @@
           },
           "totpEnabled": {
             "type": "boolean"
+          },
+          "singleSignOn": {
+            "type": "boolean"
+          },
+          "roleFromProvider": {
+            "type": "boolean",
+            "description": "The next single sign-on decides the role again."
           },
           "lastSignInAt": {
             "type": [
@@ -7353,6 +7430,36 @@
           }
         }
       },
+      "SignOutAnswer": {
+        "required": [
+          "redirect"
+        ],
+        "type": "object",
+        "properties": {
+          "redirect": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Where to go to sign out at the single sign-on provider too. Null: stay here."
+          }
+        }
+      },
+      "SingleSignOnInfo": {
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The name of the provider for the button. Null: say \"single sign-on\"."
+          }
+        }
+      },
       "SourceItem": {
         "required": [
           "assessmentId",
@@ -7692,6 +7799,7 @@
           "disabled",
           "pending",
           "totpEnabled",
+          "singleSignOn",
           "lastSignInAt",
           "organizations"
         ],
@@ -7717,6 +7825,9 @@
             "type": "boolean"
           },
           "totpEnabled": {
+            "type": "boolean"
+          },
+          "singleSignOn": {
             "type": "boolean"
           },
           "lastSignInAt": {

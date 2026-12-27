@@ -91,11 +91,17 @@ public sealed class AuditDb(DbContextOptions<AuditDb> options, Tenant tenant) : 
             e.Property(u => u.Name).HasMaxLength(120);
             e.Property(u => u.Language).HasMaxLength(2);
             e.HasIndex(u => u.Email).IsUnique();
+            e.Property(u => u.OidcSubject).HasMaxLength(255);
+            e.HasIndex(u => u.OidcSubject).IsUnique();
         });
         modelBuilder.Entity<Session>(e =>
         {
             e.HasIndex(s => s.TokenHash).IsUnique();
             e.Property(s => s.UserAgent).HasMaxLength(200);
+            e.Property(s => s.SsoSubject).HasMaxLength(255);
+            e.Property(s => s.SsoSessionId).HasMaxLength(255);
+            e.HasIndex(s => s.SsoSessionId);
+            e.HasIndex(s => s.SsoSubject);
         });
         modelBuilder.Entity<SetupLink>().HasIndex(l => l.TokenHash).IsUnique();
         modelBuilder.Entity<Organization>(e =>
