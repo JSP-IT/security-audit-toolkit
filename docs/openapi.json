@@ -6494,7 +6494,11 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Null keeps the present name."
           },
           "language": {
             "type": "string"

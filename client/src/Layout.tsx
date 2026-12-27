@@ -5,7 +5,7 @@ import { call, useApi } from './api/client';
 import type { Info } from './api/types';
 import { useText, type Key } from './i18n';
 import { can, useMe } from './session';
-import { setTheme, theme, type Theme } from './theme';
+import { setTheme, useTheme } from './theme';
 import { Icon, type IconName } from './ui';
 
 const Pages: { path: string; icon: IconName; label: Key }[] = [
@@ -22,7 +22,7 @@ const Pages: { path: string; icon: IconName; label: Key }[] = [
 
 function ThemeButton() {
   const { t } = useText();
-  const [current, setCurrent] = useState<Theme>(theme);
+  const current = useTheme();
   const dark = current === 'dark' || (current === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
   return (
     <button
@@ -30,9 +30,7 @@ function ThemeButton() {
       className="icon-button"
       aria-label={t(dark ? 'theme.toLight' : 'theme.toDark')}
       onClick={() => {
-        const next = dark ? 'light' : 'dark';
-        setTheme(next);
-        setCurrent(next);
+        setTheme(dark ? 'light' : 'dark');
       }}
     >
       <Icon name={dark ? 'sun' : 'moon'} />

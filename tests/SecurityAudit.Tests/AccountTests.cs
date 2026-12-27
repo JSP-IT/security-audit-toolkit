@@ -223,4 +223,17 @@ public sealed class AccountTests
         Assert.Equal(1, await app.InDbAsync(null, db => db.AuditEvents.CountAsync(a => a.Action == "platform.organization_deleted")));
         Assert.Empty(Directory.GetDirectories(Path.Combine(app.DataPath, "files")));
     }
+
+    [Fact]
+    public async Task A_language_that_comes_from_another_application_does_not_touch_the_name()
+    {
+        await using var app = await TestApp.StartAsync();
+        await app.UserAsync("Anna");
+        var browser = await app.SignInAsync("Anna");
+        await browser.PutAsync("me", new { language = "fi" });
+        var me = await browser.GetAsync<AuthEndpoints.Me>("me");
+        Assert.Equal(("Anna", "fi"), (me.Name, me.Language));
+        await browser.FailsAsync(400, "invalid", HttpMethod.Put, "me", new { name = "", language = "fi" });
+        await browser.FailsAsync(400, "invalid", HttpMethod.Put, "me", new { language = "sv" });
+    }
 }

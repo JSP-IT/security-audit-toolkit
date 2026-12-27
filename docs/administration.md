@@ -99,6 +99,17 @@ An organisation administrator can send signed events to another application in *
 - The secrets are encrypted with the keys in the `keys` folder of the files volume. If you restore the database without the
   files, set the secrets again. The same is true for two-step sign-in.
 
+## Together with other applications
+
+This application works alone. If it runs beside others under the same parent domain, such as `audit.example.com` and
+`workflows.example.com`, they can share the language and the theme: what a person chooses in one holds in all of them.
+
+The start page of AI Security Workbench makes a cookie for it, `workbench_preferences`, for example
+`language=fi&theme=dark&domain=example.com`. This application never makes the cookie. When it is there, its values win over
+the person's earlier choices, and the application's own switches write the new choice to it. A page that is already open
+takes a change into use when the person comes back to it, without losing what is being written. The language is also saved
+for the person's account. The cookie has nothing secret, and there is nothing to set.
+
 ## Watching
 
 - `GET /health` answers 200 when the application and its database work.

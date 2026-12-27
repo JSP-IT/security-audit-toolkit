@@ -341,6 +341,23 @@ test('a rejected import is explained in Finnish', async () => {
   await accessible(page);
 });
 
+test('the language and the theme follow the cookie of the start page', async () => {
+  const host = new URL(page.url()).hostname;
+  const given = (language: string, theme: string) => admin.addCookies([{ name: 'workbench_preferences', value: `language=${language}&theme=${theme}&domain=${host}`, domain: host, path: '/' }]);
+  await page.setViewportSize({ width: 1200, height: 800 });
+  expect((await admin.cookies()).map((cookie) => cookie.name)).not.toContain('workbench_preferences');
+  await given('en', 'dark');
+  await page.goto(organization);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  await button(page, 'Use the light theme').click();
+  expect((await admin.cookies()).find((cookie) => cookie.name === 'workbench_preferences')?.value).toBe(`language=en&theme=light&domain=${host}`);
+  await given('fi', 'dark');
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(page.getByRole('heading', { level: 1, name: 'Yleiskuva' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
 test('signing out ends the session, and the browser reported no errors', async () => {
   await button(auditorPage, 'Sign out').click();
   await expect(auditorPage.getByRole('heading', { name: 'Sign in' })).toBeVisible();

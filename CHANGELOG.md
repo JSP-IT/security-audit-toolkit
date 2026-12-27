@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   a history and a test. Off until an organisation administrator turns it on. See [webhooks](docs/webhooks.md).
 - The setting `OUTBOUND_PRIVATE_HOSTS` for receivers in your own network, and `compose.webhooks.yaml`, which gives the
   application a way out when it is used with `compose.https.yaml`.
+- **Language and theme shared with other applications** under the same parent domain, when the start page of AI Security
+  Workbench is in use. Alone nothing changes. See [administration](docs/administration.md#together-with-other-applications).
 
 ### Changed
 
