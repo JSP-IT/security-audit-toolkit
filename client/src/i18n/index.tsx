@@ -25,6 +25,7 @@ function make(language: Language) {
   const moment = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
   const month = new Intl.DateTimeFormat(locale, { month: 'short', year: '2-digit', timeZone: 'UTC' });
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const share = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
 
   /** The text of the key. With n = 1 the text of key_one is used, when there is one. */
   const t = (key: Key, values: Record<string, string | number> = {}): string => {
@@ -47,7 +48,7 @@ function make(language: Language) {
     time: (value: string | null | undefined): string => (value ? moment.format(new Date(value)) : '–'),
     month: (value: string): string => month.format(new Date(`${value.slice(0, 7)}-01T00:00:00Z`)),
     number: (value: number): string => number.format(value),
-    percent: (value: number | null | undefined): string => (value === null || value === undefined ? '–' : `${number.format(value)} %`),
+    percent: (value: number | null | undefined): string => (value === null || value === undefined ? '–' : share.format(value / 100)),
     size: (bytes: number): string => (bytes < 1024 * 1024 ? `${number.format(Math.max(bytes / 1024, 0.1))} kB` : `${number.format(bytes / 1024 / 1024)} MB`),
     error: (error: unknown): string => {
       if (!(error instanceof ApiError)) return texts['error.error'];

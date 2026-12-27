@@ -154,7 +154,7 @@ export const en = {
   'chart.table': 'Table',
   'chart.empty': 'Nothing to show yet.',
   'chart.scores': 'Results over time',
-  'chart.scoresHint': 'Completed assessments, 0–100 %',
+  'chart.scoresHint': 'Completed assessments, 0–100%',
   'chart.severity': 'Open risks by severity',
   'chart.severityHint': 'Choose a row to see the risks.',
   'chart.categories': 'Results by category',

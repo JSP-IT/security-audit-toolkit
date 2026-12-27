@@ -49,7 +49,7 @@
     --ink-2: #ababab;
     --line: #34363a;
     --line-strong: #7d828a;
-    --accent: #2b78d0;
+    --accent: #2871c6;
     --accent-ink: #7db7f7;
     --accent-soft: #1b2b3f;
     --danger: #ff8a8a;
@@ -84,7 +84,7 @@
   --ink-2: #ababab;
   --line: #34363a;
   --line-strong: #7d828a;
-  --accent: #2b78d0;
+  --accent: #2871c6;
   --accent-ink: #7db7f7;
   --accent-soft: #1b2b3f;
   --danger: #ff8a8a;
@@ -576,7 +576,7 @@ main {
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
   gap: 1rem;
   margin-bottom: 1.2rem;
 }
@@ -630,7 +630,7 @@ main {
 
 .onboarding ol {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: 0.8rem;
   margin-top: 0.8rem;
 }
@@ -1420,12 +1420,12 @@ input[type='radio'] {
 
 .matrix {
   table-layout: fixed;
-  min-width: 36rem;
+  min-width: 42rem;
+  margin-top: 0.4rem;
 }
 
-.matrix caption {
-  text-align: left;
-  padding: 0.3rem 0.8rem 0.6rem;
+.matrix th:first-child {
+  width: 9.5rem;
 }
 
 .matrix th {
@@ -1670,6 +1670,14 @@ input[type='radio'] {
   background: var(--neutral-soft);
 }
 
+.bar-label .icon {
+  margin-right: 0.35rem;
+}
+
+.counts .badge {
+  margin-right: 0.4rem;
+}
+
 .bar-label {
   line-height: 1.25;
 }
@@ -1772,7 +1780,11 @@ input[type='radio'] {
   }
 
   .account span {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   /* Each row of a list becomes a card, and each cell tells the name of its column. */
@@ -1799,7 +1811,7 @@ input[type='radio'] {
   .list td {
     display: grid;
     grid-template-columns: 7.5rem minmax(0, 1fr);
-    gap: 0.5rem;
+    gap: 0 0.5rem;
     padding: 0.2rem 0;
     border: 0;
     text-align: left;

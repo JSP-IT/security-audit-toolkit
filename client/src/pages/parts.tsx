@@ -114,7 +114,7 @@ export function UploadFields({ maxBytes, version = false }: { maxBytes: number; 
     <>
       <Input name="file" type="file" label={t('evidence.file')} hint={t('evidence.fileHint', { size: size(maxBytes) })} required wide />
       {version ? (
-        <Input name="note" label={t('evidence.versionNote')} maxLength={1000} wide />
+        <Input name="note" label={t('evidence.versionNote')} maxLength={500} wide />
       ) : (
         <>
           <Input name="title" label={t('common.title')} hint={t('evidence.titleHint')} maxLength={200} wide />

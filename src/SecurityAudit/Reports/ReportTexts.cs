@@ -105,5 +105,5 @@ public sealed class ReportTexts(string language)
     public string Of<T>(T value)
         where T : struct, Enum => this[$"{typeof(T).Name}.{value}"];
     public string Date(DateOnly? date) => date?.ToString(Language == "fi" ? "d.M.yyyy" : "d MMM yyyy", Culture) ?? "–";
-    public string Percent(decimal? value) => value is { } v ? v.ToString("0.#", Culture) + " %" : "–";
+    public string Percent(decimal? value) => value is { } v ? v.ToString("0.#", Culture) + (Language == "fi" ? "\u00a0%" : "%") : "–";
 }

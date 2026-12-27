@@ -23,9 +23,10 @@ function Matrix({ cells }: { cells: MatrixCell[] }) {
   const steps = useSteps();
   return (
     <Card title={t('risk.matrix')}>
+      <p className="hint">{t('risk.matrixHint')}</p>
       <div className="table-frame plain">
         <table className="matrix">
-          <caption className="hint">{t('risk.matrixHint')}</caption>
+          <caption className="sr-only">{t('risk.matrix')}</caption>
           <thead>
             <tr>
               <th scope="col">

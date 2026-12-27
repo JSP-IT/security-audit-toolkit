@@ -41,7 +41,7 @@ function NewAssessment({ onClose }: { onClose: () => void }) {
       <Select name="templateId" label={t('assessment.template')} empty={t('common.choose')} required wide options={(templates.data ?? []).map((x) => ({ value: x.id, label: `${x.name} (${t('template.controls', { n: x.controls })})` }))} />
       <Select name="leadId" label={t('assessment.lead')} empty={t('common.nobody')} options={(people.data ?? []).map((p) => ({ value: p.id, label: p.name }))} />
       <Input name="dueOn" type="date" label={t('common.dueOn')} />
-      <TextArea name="scope" label={t('assessment.scope')} hint={t('assessment.scopeHint')} maxLength={4000} />
+      <TextArea name="scope" label={t('assessment.scope')} hint={t('assessment.scopeHint')} maxLength={2000} />
       {(earlier.data?.items.length ?? 0) > 0 && (
         <Select name="copyFromId" label={t('assessment.copyFrom')} hint={t('assessment.copyFromHint')} empty={t('assessment.copyNothing')} wide options={(earlier.data?.items ?? []).map((a) => ({ value: a.id, label: a.title }))} />
       )}

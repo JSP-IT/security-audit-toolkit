@@ -333,7 +333,7 @@ function Content({ data }: { data: AssessmentView }) {
           <Input name="title" label={t('common.title')} defaultValue={data.title} maxLength={200} required wide />
           <PersonSelect name="leadId" label={t('assessment.lead')} value={data.lead?.id} />
           <Input name="dueOn" type="date" label={t('common.dueOn')} defaultValue={data.dueOn ?? ''} />
-          <TextArea name="scope" label={t('assessment.scope')} hint={t('assessment.scopeHint')} defaultValue={data.scope} maxLength={4000} />
+          <TextArea name="scope" label={t('assessment.scope')} hint={t('assessment.scopeHint')} defaultValue={data.scope} maxLength={2000} />
           <TextArea name="summary" label={t('assessment.summary')} hint={t('assessment.summaryHint')} defaultValue={data.summary} rows={6} maxLength={8000} />
         </FormDialog>
       )}
