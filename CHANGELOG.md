@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Webhooks**: an organisation can send signed events to another application, such as AI Workflow Toolkit, when an assessment
+  is completed or a risk becomes critical, with the redacted report if the administrator so chooses. With repeated attempts,
+  a history and a test. Off until an organisation administrator turns it on. See [webhooks](docs/webhooks.md).
+- The setting `OUTBOUND_PRIVATE_HOSTS` for receivers in your own network, and `compose.webhooks.yaml`, which gives the
+  application a way out when it is used with `compose.https.yaml`.
+
 ## [0.1.0] - 2026-12-27
 
 First version.

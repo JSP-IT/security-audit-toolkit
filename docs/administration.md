@@ -87,6 +87,18 @@ curl --fail -H "Authorization: Bearer $SAT_TOKEN" -F file=@report.json https://a
 The report becomes evidence, and its findings wait for a person's decision. Sending the same file again answers 409.
 The formats are in [import-formats.md](import-formats.md).
 
+## Webhooks
+
+An organisation administrator can send signed events to another application in *Settings → Webhook*: how to connect one is in
+[webhooks.md](webhooks.md). For the administrator of the server:
+
+- Receivers in your own network must be named in `OUTBOUND_PRIVATE_HOSTS`. The setting is the same for all organisations, so
+  the administrators of each can send to those hosts. When a host is removed from it, sending there stops.
+- With `compose.https.yaml` add `compose.webhooks.yaml`. Without it nothing gets out, and the history says that there is no
+  connection.
+- The secrets are encrypted with the keys in the `keys` folder of the files volume. If you restore the database without the
+  files, set the secrets again. The same is true for two-step sign-in.
+
 ## Watching
 
 - `GET /health` answers 200 when the application and its database work.

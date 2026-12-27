@@ -20,6 +20,11 @@ curl --fail -H "Authorization: Bearer $SAT_TOKEN" -F file=@report.json https://a
 
 The answer is `{"id": "…"}`. Tokens are made in *Settings → Import tokens* and belong to one organisation.
 
+## Being told about events
+
+An organisation can have a webhook, so nothing has to ask for news in turns. The format, the signature and the attempts are
+in [webhooks.md](webhooks.md).
+
 ## Everything else: a session
 
 Sign in for a cookie, and send the header `X-Requested-With: security-audit-toolkit` with every request that changes

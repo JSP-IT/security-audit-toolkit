@@ -13,7 +13,7 @@ the controls of a template, collect the evidence, register the risks, follow the
 the management a report that shows how things have improved.
 
 For small and medium-sized companies, their IT, and service providers who do this for several customers. Finnish and
-English, light and dark, on a computer and a phone. No external services and no telemetry.
+English, light and dark, on a computer and a phone. Needs no external services and has no telemetry.
 
 ![The dashboard: latest result, open risks and actions, results over time and by category](docs/screenshots/dashboard.png)
 
@@ -30,6 +30,7 @@ English, light and dark, on a computer and a phone. No external services and no 
 | **Actions** | Who does what and when. The dashboard shows what is late |
 | **Imports** | Reports of other tools become evidence, and their findings wait for your decision |
 | **Reports** | Executive summary, technical report, action plan and comparison as PDF, CSV and JSON |
+| **Webhooks** | Signed messages to another application when an assessment is completed or a risk becomes critical. Off at first |
 | **Organisations** | Several in one installation, isolated from each other, with five roles and an audit log that cannot be changed |
 
 ## Try it
@@ -80,13 +81,14 @@ format is refused. See [import formats](docs/import-formats.md).
 - [Installation](docs/installation.md): Docker Compose, https, every setting, without Docker
 - [Administration](docs/administration.md): roles, backup and restore, updates, retention, redaction
 - [Reports](docs/reports.md): what they contain and how the result is counted
-- [Import formats](docs/import-formats.md) and [API](docs/api.md)
+- [Import formats](docs/import-formats.md), [webhooks](docs/webhooks.md) and [API](docs/api.md)
 - [Architecture](docs/architecture.md): the parts, and how organisations are isolated
 - [Security policy](SECURITY.md), [contributing](CONTRIBUTING.md) and [changelog](CHANGELOG.md)
 
 ## Limits of this version
 
 - It sends no email. Password links are given to people by hand, and due dates are seen on the dashboard.
+- An organisation has one webhook, with two events.
 - There is no single sign-on.
 - Uploaded files are not checked for malware. They are only downloaded, never opened by the server or shown in a page.
 - Redaction finds known patterns, not everything. Read a report before giving it to others.
