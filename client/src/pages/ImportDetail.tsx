@@ -5,7 +5,7 @@ import type { FindingView, ImportView } from '../api/types';
 import { useText } from '../i18n';
 import { useMe, useOrg } from '../session';
 import { Alert, Badge, Card, ConfirmDialog, Empty, FilterSelect, FormDialog, List, Loaded, Page, SeverityBadge, useFilters, useOptions } from '../ui';
-import { Facts } from './ImportNew';
+import { Facts, Limits } from './ImportNew';
 import { Outcome } from './Imports';
 import { RiskFields, riskValues } from './parts';
 
@@ -44,6 +44,7 @@ function Content({ data }: { data: ImportView }) {
     >
       {error && <Alert>{text(error)}</Alert>}
       <Card title={t('import.report')}>
+        <Limits adapter={data.adapter} />
         <Facts facts={data.facts} />
         <p className="small">
           {data.formatVersion === 'unversioned' ? t('import.unversioned') : t('import.version', { version: data.formatVersion })}
@@ -58,7 +59,7 @@ function Content({ data }: { data: ImportView }) {
       <Card title={t('import.findingsCount', { n: data.findings.length })}>
         {data.findings.length === 0 ? (
           <Empty icon="check" title={t('import.noFindings')}>
-            {t('import.noFindingsText')}
+            {t(data.outcome === 'pass' ? 'import.noFindingsText' : 'import.noFindingsPartly')}
           </Empty>
         ) : (
           <>

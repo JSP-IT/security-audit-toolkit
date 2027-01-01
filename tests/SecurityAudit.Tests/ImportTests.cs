@@ -13,7 +13,7 @@ namespace SecurityAudit.Tests;
 public sealed class ImportTests
 {
     private static readonly DateOnly Today = new(2026, 12, 1);
-    private static readonly ImportReader Reader = new([new ConfigurationBaselineAdapter(), new DataRetentionAdapter(), new RestoreEvidenceAdapter(), new SbomReleaseDiffAdapter(), new AssetInventoryAdapter(), new FindingsAdapter()]);
+    private static readonly ImportReader Reader = new([new ConfigurationBaselineAdapter(), new DataRetentionAdapter(), new RestoreEvidenceAdapter(), new SbomReleaseDiffAdapter(), new DocumentPrivacyAdapter(), new RedactionAdapter(), new AssetInventoryAdapter(), new FindingsAdapter()]);
 
     private static ParsedReport Read(byte[] content, string? adapter = null, string language = "en") => Reader.Read(content, adapter, Today, language);
     private static ParsedReport Read(string text, string? adapter = null, string language = "en") => Read(Encoding.UTF8.GetBytes(text), adapter, language);
@@ -31,6 +31,8 @@ public sealed class ImportTests
     [InlineData("restore-evidence.json", "restore-evidence", "1", "fail", 9)]
     [InlineData("data-retention-auditor.json", "data-retention-auditor", "1.0", "fail", 9)]
     [InlineData("sbom-release-diff.json", "sbom-release-diff", "1", "attention", 10)]
+    [InlineData("document-privacy-summary.json", "document-privacy-summary", "1", "attention", 5)]
+    [InlineData("redaction-summary.json", "redaction-summary", "1", "pass", 0)]
     [InlineData("asset-inventory.csv", "asset-inventory-csv", "1", "fail", 9)]
     [InlineData("findings.json", "findings-json", "1", "fail", 2)]
     public void Every_example_is_recognised_and_read(string file, string adapter, string version, string outcome, int findings)
@@ -52,6 +54,8 @@ public sealed class ImportTests
     [InlineData("restore-evidence.json", "report_schema_version", "2")]
     [InlineData("data-retention-auditor.json", "reportVersion", "\"2.0\"")]
     [InlineData("sbom-release-diff.json", "report_version", "2")]
+    [InlineData("document-privacy-summary.json", "version", "2")]
+    [InlineData("redaction-summary.json", "version", "\"1.1\"")]
     [InlineData("findings.json", "version", "7")]
     public void Unknown_versions_are_named_in_the_refusal(string file, string field, string value)
     {
@@ -89,9 +93,115 @@ public sealed class ImportTests
         Assert.Equal("import_summary", Refused(Changed("configuration-baseline.json", j => j["summary"]!["total"] = 9)));
         Assert.Equal("import_fields", Refused(Changed("sbom-release-diff.json", j => j["policy"] = null)));
         Assert.Equal("import_fields", Refused(Changed("findings.json", j => j["findings"]![0]!["severity"] = "awful")));
+        Assert.Equal("import_fields", Refused(Changed("document-privacy-summary.json", j => j["checks"]![0]!["status"] = "perhaps")));
+        Assert.Equal("import_fields", Refused(Changed("document-privacy-summary.json", j => j["findings"]![0]!["count"] = "many")));
+        Assert.Equal("import_fields", Refused(Changed("redaction-summary.json", j => j["output"]!["verified"] = "yes")));
+        Assert.Equal("import_fields", Refused(Changed("redaction-summary.json", j => j["processedOn"] = "yesterday")));
         Assert.Equal("import_not_text", Assert.Throws<AppException>(() => Read([0x7B, 0xFF, 0xFE])).Code);
         Assert.Equal("import_too_large", Assert.Throws<AppException>(() => Read(new byte[SuppliedData.MaxBytes + 1])).Code);
         Assert.Equal("import_too_many", Refused("{\"format\":\"security-audit-findings\",\"version\":1,\"title\":\"t\",\"findings\":[" + string.Join(',', Enumerable.Repeat("{\"severity\":\"low\",\"title\":\"x\"}", ImportReader.MaxFindings + 1)) + "]}"));
+    }
+
+    [Fact]
+    public void A_privacy_summary_gives_one_finding_for_each_check()
+    {
+        var report = Read(Samples.Import("document-privacy-summary.json"));
+        Assert.Equal("PEOPLE Low, PROPERTIES Low, COMMENTS Medium, TRACKED_CHANGES Medium, EXTERNAL_REFERENCES Medium", string.Join(", ", report.Findings.Select(f => $"{f.Code} {f.Severity}")));
+        Assert.Equal("Found: tracked changes (12), change tracking is on (1).", report.Findings[3].Detail);
+        Assert.EndsWith("there can be more.", report.Findings[4].Detail, StringComparison.Ordinal);
+        Assert.Equal("Löytyi: tekijä (1), viimeksi muokannut (1).", Read(Samples.Import("document-privacy-summary.json"), language: "fi").Findings[0].Detail);
+    }
+
+    [Theory]
+    [InlineData("people", Severity.Low)]
+    [InlineData("properties", Severity.Low)]
+    [InlineData("archive", Severity.Low)]
+    [InlineData("comments", Severity.Medium)]
+    [InlineData("tracked_changes", Severity.Medium)]
+    [InlineData("external_references", Severity.Medium)]
+    [InlineData("embedded_objects", Severity.Medium)]
+    [InlineData("macros", Severity.Medium)]
+    [InlineData("hidden_content", Severity.Medium)]
+    [InlineData("something_new", Severity.Medium)]
+    public void The_severity_of_a_privacy_finding_comes_from_its_check(string check, Severity severity)
+    {
+        var finding = Assert.Single(Read(Changed("document-privacy-summary.json", j => j["findings"] = new JsonArray(new JsonObject { ["rule"] = "a.new.rule", ["check"] = check, ["count"] = 2 }))).Findings);
+        Assert.Equal((severity, check.ToUpperInvariant()), (finding.Severity, finding.Code));
+        Assert.Contains("a.new.rule (2)", finding.Detail, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_check_that_was_not_made_does_not_look_clean()
+    {
+        static void Empty(JsonNode j) => j["findings"] = new JsonArray();
+        var partial = Read(Changed("document-privacy-summary.json", Empty));
+        Assert.Equal(("attention", "external references", "macros"), (partial.Outcome, partial.Facts["inspectedPartly"], partial.Facts["notInspected"]));
+        Assert.Contains("visible text", partial.Facts["neverInspected"], StringComparison.Ordinal);
+
+        // A check that the file leaves out was not made either.
+        var silent = Read(Changed("document-privacy-summary.json", j =>
+        {
+            Empty(j);
+            j["status"] = "complete";
+            j["checks"] = new JsonArray(new JsonObject { ["check"] = "people", ["status"] = "inspected" });
+        }));
+        Assert.Equal(("attention", "people"), (silent.Outcome, silent.Facts["inspected"]));
+        Assert.Contains("hidden content", silent.Facts["notInspected"], StringComparison.Ordinal);
+
+        var clean = Read(Changed("document-privacy-summary.json", j =>
+        {
+            Empty(j);
+            j["status"] = "complete";
+            foreach (var check in j["checks"]!.AsArray())
+            {
+                check!["status"] = "inspected";
+            }
+        }));
+        Assert.Equal(("pass", "none"), (clean.Outcome, clean.Facts["notInspected"]));
+    }
+
+    [Fact]
+    public async Task The_full_inspection_report_is_refused_and_not_kept()
+    {
+        const string Full = """{"schema_version":"1.0","tool":{"name":"document-privacy-studio","version":"0.3.0"},"document":{"file_name":"offer.docx"},"status":"complete","checks":[],"findings":[{"id":"ooxml.core.creator","value":"Example Person"}],"not_inspected":[]}""";
+        await using var app = await TestApp.StartAsync();
+        var team = await app.TeamAsync();
+        foreach (var path in new[] { "~/imports/preview", "~/imports" })
+        {
+            await team.Contributor.FailsAsync(422, "import_full_report", HttpMethod.Post, path, Browser.File("report.json", Full));
+        }
+        Assert.Empty((await team.Contributor.GetAsync<Paged<EvidenceEndpoints.EvidenceRow>>("~/evidence")).Items);
+    }
+
+    [Theory]
+    [InlineData("output", "remainingValues", "2", "VALUES_REMAIN", Severity.Medium)]
+    [InlineData("output", "timedOutSearches", "1", "SEARCH_TIMED_OUT", Severity.Low)]
+    [InlineData("output", "verified", "false", "NOT_VERIFIED", Severity.Medium)]
+    [InlineData("review", "confirmed", "false", "NOT_CONFIRMED", Severity.Medium)]
+    public void A_redaction_that_did_not_go_well_gives_a_finding(string part, string field, string value, string code, Severity severity)
+    {
+        var report = Read(Changed("redaction-summary.json", j => j[part]![field] = JsonNode.Parse(value)));
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal(("attention", code, severity), (report.Outcome, finding.Code, finding.Severity));
+    }
+
+    [Fact]
+    public void A_redaction_summary_can_leave_out_what_was_not_looked_for()
+    {
+        var report = Read(Changed("redaction-summary.json", j =>
+        {
+            var output = j["output"]!.AsObject();
+            output.Remove("metadataRemoved");
+            output.Remove("remainingValues");
+            output.Remove("timedOutSearches");
+        }));
+        Assert.Equal(("pass", "not told", "not told"), (report.Outcome, report.Facts["remainingValues"], report.Facts["metadataRemoved"]));
+        Assert.Equal(("email addresses (4)", "email addresses (1), IPv4 addresses (2)"), (report.Facts["redactedByRule"], report.Facts["proposalsRejected"]));
+        Assert.Equal(new DateOnly(2026, 11, 28), report.DataFrom);
+
+        // A text has no metadata to remove, and a picture has.
+        Assert.Empty(Read(Changed("redaction-summary.json", j => j["output"]!["metadataRemoved"] = false)).Findings);
+        Assert.Equal("METADATA_KEPT", Assert.Single(Read(Changed("redaction-summary.json", j => (j["output"]!["metadataRemoved"], j["file"]!["type"]) = (false, "jpeg"))).Findings).Code);
     }
 
     [Theory]

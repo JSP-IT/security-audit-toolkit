@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { call, useApi, useChange } from '../api/client';
 import type { AdapterView, AssessmentView, Created, Info, PagedOfAssessmentRow, Preview } from '../api/types';
-import { useText } from '../i18n';
+import { has, useText } from '../i18n';
 import { useOrg } from '../session';
 import { Alert, Card, Checkbox, Form, Input, List, Page, Select, SeverityBadge, useOptions, useToast } from '../ui';
 import { Outcome } from './Imports';
@@ -37,6 +37,13 @@ function ControlChoice({ category }: { category: string }) {
       )}
     </>
   );
+}
+
+/** What a report does not tell, for those that could be taken for more than they are. */
+export function Limits({ adapter }: { adapter: string }) {
+  const { t } = useText();
+  const key = `adapterNote.${adapter}`;
+  return has(key) ? <Alert kind="info">{t(key)}</Alert> : null;
 }
 
 export function Facts({ facts }: { facts: Record<string, string> }) {
@@ -117,6 +124,7 @@ function NewImport() {
             </span>
           </p>
           {preview.importedBefore && <Alert kind="info">{t('import.before', { time: time(preview.importedBefore) })}</Alert>}
+          <Limits adapter={preview.adapter} />
           <Facts facts={preview.facts} />
           <h3>{t('import.findingsCount', { n: preview.findings.length })}</h3>
           {preview.findings.length > 0 && (

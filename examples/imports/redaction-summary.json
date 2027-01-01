@@ -1,0 +1,19 @@
+{
+  "format": "redaction-summary",
+  "version": 1,
+  "tool": { "name": "Local Redact Studio", "version": "0.3.0" },
+  "processedOn": "2026-11-28",
+  "file": { "type": "text" },
+  "review": { "confirmed": true },
+  "redactions": {
+    "total": 7,
+    "manual": 2,
+    "custom": 1,
+    "byRule": [
+      { "rule": "email", "accepted": 4, "rejected": 1 },
+      { "rule": "ipv4", "accepted": 0, "rejected": 2 }
+    ]
+  },
+  "output": { "verified": true, "metadataRemoved": true, "remainingValues": 0, "timedOutSearches": 0 },
+  "notice": "The program finds known patterns. It does not prove that everything sensitive was found."
+}

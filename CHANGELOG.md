@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Imports from two desktop programs**: the privacy summary of Document Privacy Studio and the redaction summary of Local
+  Redact Studio. They have counts but no names or values. The full report of Document Privacy Studio is refused, because
+  an import keeps the original file. See [import formats](docs/import-formats.md).
+
 ## [0.2.1] - 2026-12-27
 
 ### Changed
