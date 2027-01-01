@@ -10,6 +10,9 @@ namespace SecurityAudit.Imports;
 /// </summary>
 public sealed class DocumentPrivacyAdapter : IImportAdapter
 {
+    /// <summary>A PDF has no tracked changes, but the same check finds that it keeps its earlier versions.</summary>
+    private const string EarlierVersions = "pdf.earlier_versions";
+
     /// <summary>The checks of the tool. One that the file does not mention has not been made.</summary>
     private static readonly string[] Checks = ["people", "properties", "comments", "tracked_changes", "external_references", "embedded_objects", "macros", "hidden_content", "archive"];
 
@@ -73,6 +76,32 @@ public sealed class DocumentPrivacyAdapter : IImportAdapter
         ["odf.macros.event_listeners"] = ("macros that start from an event", "tapahtumasta käynnistyvät makrot"),
         ["odf.hidden.text"] = ("hidden text, paragraphs and sections", "piilotetut tekstit, kappaleet ja osat"),
         ["odf.thumbnail"] = ("preview image", "esikatselukuva"),
+        ["pdf.info.author"] = ("author", "tekijä"),
+        ["pdf.xmp.creator"] = ("author in the XMP metadata", "tekijä XMP-metatiedoissa"),
+        ["pdf.signatures"] = ("digital signatures", "sähköiset allekirjoitukset"),
+        ["pdf.info.dates"] = ("dates of making and changing", "luonti- ja muokkausajat"),
+        ["pdf.info.descriptive"] = ("title, subject and keywords", "otsikko, aihe ja avainsanat"),
+        ["pdf.info.application"] = ("application and its version", "sovellus ja sen versio"),
+        ["pdf.info.custom"] = ("custom properties", "mukautetut ominaisuudet"),
+        ["pdf.xmp.properties"] = ("XMP metadata", "XMP-metatiedot"),
+        ["pdf.xmp.history"] = ("editing history in the XMP metadata", "muokkaushistoria XMP-metatiedoissa"),
+        ["pdf.xmp.other"] = ("metadata of pages, pictures or other parts", "sivujen, kuvien tai muiden osien metatiedot"),
+        ["pdf.annotations"] = ("comments and markings", "kommentit ja merkinnät"),
+        [EarlierVersions] = ("earlier versions in the file", "aiemmat versiot tiedostossa"),
+        ["pdf.links.hyperlinks"] = ("links", "linkit"),
+        ["pdf.links.external_resources"] = ("other files and addresses", "muut tiedostot ja osoitteet"),
+        ["pdf.links.file_paths"] = ("local or network file paths", "paikalliset tai verkon tiedostopolut"),
+        ["pdf.attachments"] = ("attached files", "liitetiedostot"),
+        ["pdf.embedded_media"] = ("embedded media", "upotettu media"),
+        ["pdf.javascript"] = ("JavaScript", "JavaScript"),
+        ["pdf.automatic_actions"] = ("automatic actions", "itsestään käynnistyvät toiminnot"),
+        ["pdf.form_fields"] = ("filled form fields", "täytetyt lomakekentät"),
+        ["pdf.hidden_annotations"] = ("hidden markings and fields", "piilotetut merkinnät ja kentät"),
+        ["pdf.hidden_layers"] = ("hidden layers", "piilotetut tasot"),
+        ["pdf.invisible_text"] = ("pages with invisible text", "sivut, joilla on näkymätöntä tekstiä"),
+        ["pdf.pages_without_text"] = ("pages without text, such as scanned papers", "sivut ilman tekstiä, esimerkiksi skannatut paperit"),
+        ["pdf.application_data"] = ("data of applications", "sovellusten tiedot"),
+        ["pdf.thumbnails"] = ("preview images of pages", "sivujen esikatselukuvat"),
         ["archive.unsafe_entry_names"] = ("unsafe names inside the file", "vaaralliset nimet tiedoston sisällä"),
         ["archive.duplicate_entry_names"] = ("the same name twice inside the file", "sama nimi kahdesti tiedoston sisällä"),
         ["archive.encrypted_entries"] = ("encrypted parts", "salatut osat"),
@@ -120,7 +149,7 @@ public sealed class DocumentPrivacyAdapter : IImportAdapter
             {
                 detail += data.In(" This check could not read everything, so there can be more.", " Tämä tarkistus ei voinut lukea kaikkea, joten löydettävää voi olla enemmän.");
             }
-            findings.Add(new ParsedFinding(SeverityOf(group.Key), group.Key.ToUpperInvariant(), Title(group.Key, data), detail, CategoryKey));
+            findings.Add(new ParsedFinding(SeverityOf(group.Key), group.Key.ToUpperInvariant(), Title(group.Any(f => f.Text("rule") == EarlierVersions) ? EarlierVersions : group.Key, data), detail, CategoryKey));
         }
         var complete = root.Text("status") == "complete" && states.Values.All(s => s == "inspected");
         string In(string state) => string.Join(", ", states.Where(s => s.Value == state).Select(s => Name(s.Key, data))) is { Length: > 0 } names ? names : data.In("none", "ei mitään");
@@ -172,6 +201,7 @@ public sealed class DocumentPrivacyAdapter : IImportAdapter
         "properties" => data.In("The document has metadata of its making", "Asiakirjassa on taustatietoja sen tekemisestä"),
         "comments" => data.In("The document has comments", "Asiakirjassa on kommentteja"),
         "tracked_changes" => data.In("The document has tracked changes or records them", "Asiakirjassa on jäljitettyjä muutoksia tai niiden jäljitys on päällä"),
+        EarlierVersions => data.In("The file can still have earlier versions of the document", "Tiedostossa voi olla yhä asiakirjan aiempia versioita"),
         "external_references" => data.In("The document refers to places outside it", "Asiakirja viittaa itsensä ulkopuolelle"),
         "embedded_objects" => data.In("The document has embedded files", "Asiakirjassa on upotettuja tiedostoja"),
         "macros" => data.In("The document has macros or scripts", "Asiakirjassa on makroja tai komentosarjoja"),
@@ -190,6 +220,9 @@ public sealed class DocumentPrivacyAdapter : IImportAdapter
         "binary_parts" => data.In("binary parts", "binääriosat"),
         "encrypted_documents" => data.In("documents with a password", "salasanalla suojatut asiakirjat"),
         "cached_values" => data.In("stored values of other files", "muista tiedostoista tallentuneet arvot"),
+        "pdf_pictures" => data.In("text in the pictures of a PDF, such as scanned papers", "teksti PDF:n kuvissa, esimerkiksi skannatuissa papereissa"),
+        "pdf_covered_text" => data.In("covered text in a PDF", "peitetty teksti PDF:ssä"),
+        "pdf_other_contents" => data.In("content of the earlier versions, layers and forms of a PDF", "PDF:n aiempien versioiden, tasojen ja lomakkeiden sisältö"),
         _ => SuppliedData.Short(what),
     };
 }
