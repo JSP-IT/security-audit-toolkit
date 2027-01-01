@@ -93,7 +93,7 @@ public sealed class DocumentPrivacyAdapter : IImportAdapter
         ["pdf.links.file_paths"] = ("local or network file paths", "paikalliset tai verkon tiedostopolut"),
         ["pdf.attachments"] = ("attached files", "liitetiedostot"),
         ["pdf.embedded_media"] = ("embedded media", "upotettu media"),
-        ["pdf.javascript"] = ("JavaScript", "JavaScript"),
+        ["pdf.javascript"] = ("JavaScript", "JavaScript-koodi"),
         ["pdf.automatic_actions"] = ("automatic actions", "itsestään käynnistyvät toiminnot"),
         ["pdf.form_fields"] = ("filled form fields", "täytetyt lomakekentät"),
         ["pdf.hidden_annotations"] = ("hidden markings and fields", "piilotetut merkinnät ja kentät"),
