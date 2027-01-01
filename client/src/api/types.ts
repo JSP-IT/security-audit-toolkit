@@ -833,6 +833,27 @@ export interface StatusRequest {
   status: AssessmentStatus;
 }
 
+export interface Summary {
+  version: number;
+  items: SummaryItem[];
+  keys?: SummaryKey[] | null;
+}
+
+export interface SummaryItem {
+  key: string;
+  value: number;
+  unit: string;
+  attention: boolean;
+  path: string;
+}
+
+export interface SummaryKey {
+  key: string;
+  name: string;
+  expiresOn: string;
+  path: string;
+}
+
 export interface TemplateFile {
   format: string;
   version: number;
