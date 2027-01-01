@@ -47,6 +47,12 @@ try {
   });
   await picture('risks', '/risks', { height: 900 });
   await picture('risk', `/risks/${risk}`);
+  await picture('corrective-actions', '/actions', {
+    before: async () => {
+      await page.getByRole('button', { name: language === 'fi' ? 'Vie toiseen sovellukseen' : 'Take to another application' }).click();
+      await page.getByRole('dialog').getByRole('checkbox').first().check();
+    },
+  });
   await picture('import', `/imports/${await first('imports')}`);
   await picture('reports', '/reports', { height: 760 });
   await picture('dashboard-dark', '', { scheme: 'dark' });
