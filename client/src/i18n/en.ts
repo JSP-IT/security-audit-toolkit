@@ -484,7 +484,7 @@ export const en = {
 
   'actionExport.open': 'Take to another application',
   'actionExport.title': 'Actions as a file',
-  'actionExport.text': 'Choose the open actions that are done in another application, such as Business Checklists. They are saved in a file, and you take the file there yourself. Nothing is sent, and what happens there does not change the state here.',
+  'actionExport.text': 'Choose the open actions that are done in another application. Small corrections suit Business Checklists, and larger work suits a project in Project Management. The actions are saved in a file, and you take the file there yourself. Nothing is sent, and what happens there does not change the state here.',
   'actionExport.content': 'The file has what you see below: the title, the instructions, the due date and the severity of each chosen action, the number and the title of its risk, and a link to the risk if the server knows its own address. Assignees and owners are not in it. Email and IP addresses, keys, passwords and the organisation\'s own hidden words are replaced in the texts. A name that someone has written in a text stays there: read the texts first.',
   'actionExport.none': 'There are no open actions here that you can edit.',
   'actionExport.chooseAll': 'Choose all',

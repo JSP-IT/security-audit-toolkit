@@ -3330,7 +3330,7 @@
         "tags": [
           "Remediation actions"
         ],
-        "summary": "The chosen actions as a file for another application, such as Business Checklists",
+        "summary": "The chosen actions as a file for another application, such as Business Checklists or Project Management",
         "requestBody": {
           "content": {
             "application/json": {

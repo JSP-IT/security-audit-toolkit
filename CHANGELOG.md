@@ -5,6 +5,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The page and the docs of [corrective actions as a file](docs/corrective-actions.md) also name Project Management, which makes a
+  project from the same file. Small corrections suit Business Checklists, and larger work suits a project. The file is as
+  before.
+
 ## [0.3.0] - 2027-01-01
 
 ### Added

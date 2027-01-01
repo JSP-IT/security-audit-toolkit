@@ -124,7 +124,7 @@ The start page can also show a few numbers from here, such as the open critical 
 their own organisations, and only while they are signed in here. What is told, and why it is safe, is in
 [api.md](api.md#numbers-for-a-start-page).
 
-Open actions can be taken to a checklist application as a file, by hand: see [corrective-actions.md](corrective-actions.md).
+Open actions can be taken to a checklist or a project of another application as a file, by hand: see [corrective-actions.md](corrective-actions.md).
 
 ## Watching
 
