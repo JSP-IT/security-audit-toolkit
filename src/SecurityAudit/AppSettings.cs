@@ -19,6 +19,8 @@ public sealed class AppSettings
     public required int SignInsPerMinute { get; init; }
     /// <summary>Hosts that webhooks may reach at a private address and without https.</summary>
     public required string[] PrivateHosts { get; init; }
+    /// <summary>The one other site whose page may read the summary with the person's session. Null: none.</summary>
+    public required string? SummaryOrigin { get; init; }
     /// <summary>The single sign-on provider. Null when everybody signs in here.</summary>
     public required SsoSettings? Sso { get; init; }
     /// <summary>Whether people can have a password here. Always true without single sign-on.</summary>
@@ -89,10 +91,15 @@ public sealed class AppSettings
             MaxUploadBytes = Number("MAX_UPLOAD_MB", 25, 1, 200) * 1024 * 1024,
             SignInsPerMinute = Number("SIGN_INS_PER_MINUTE", 10, 1, 100000),
             PrivateHosts = (Value("OUTBOUND_PRIVATE_HOSTS") ?? "").Split([',', ' '], StringSplitOptions.RemoveEmptyEntries),
+            SummaryOrigin = Value("SUMMARY_ORIGIN") is not { } origin || IsOrigin(origin) ? Value("SUMMARY_ORIGIN")
+                : throw new InvalidOperationException("SUMMARY_ORIGIN must be one origin as a browser sends it, such as https://workbench.example.com: in small letters, without a path and without a slash at the end."),
             Sso = sso,
             LocalLogin = localLogin,
         };
     }
+
+    private static bool IsOrigin(string text) =>
+        Uri.TryCreate(text, UriKind.Absolute, out var url) && url.Scheme is "https" or "http" && url.GetLeftPart(UriPartial.Authority) == text && url.UserInfo.Length == 0 && !text.Contains('*', StringComparison.Ordinal);
 
     /// <summary>Half of the settings stops the start, so that nobody believes that single sign-on is on when it is not.</summary>
     private static SsoSettings? ReadSso(Func<string, string?> value, Func<string, string?> secret, bool allowHttp)

@@ -143,6 +143,16 @@ public sealed class UnitTests
     [InlineData("DB_PORT", "0")]
     [InlineData("DB_SSL_MODE", "sometimes")]
     [InlineData("DEMO_DATA", "sv")]
+    [InlineData("SUMMARY_ORIGIN", "*")]
+    [InlineData("SUMMARY_ORIGIN", "null")]
+    [InlineData("SUMMARY_ORIGIN", "workbench.example.com")]
+    [InlineData("SUMMARY_ORIGIN", "https://*.example.com")]
+    [InlineData("SUMMARY_ORIGIN", "https://workbench.example.com/")]
+    [InlineData("SUMMARY_ORIGIN", "https://Workbench.example.com")]
+    [InlineData("SUMMARY_ORIGIN", "https://workbench.example.com:443")]
+    [InlineData("SUMMARY_ORIGIN", "https://a.example.com https://b.example.com")]
+    [InlineData("SUMMARY_ORIGIN", "https://me@workbench.example.com")]
+    [InlineData("SUMMARY_ORIGIN", "ftp://workbench.example.com")]
     public void Wrong_settings_stop_the_start(string key, string value) =>
         Assert.Contains(key, Assert.Throws<InvalidOperationException>(() => AppSettings.Read(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { [key] = value }).Build())).Message, StringComparison.Ordinal);
 

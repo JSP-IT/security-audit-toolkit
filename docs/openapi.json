@@ -651,6 +651,77 @@
         }
       }
     },
+    "/api/v1/summary": {
+      "get": {
+        "tags": [
+          "Summary"
+        ],
+        "summary": "Numbers for a start page: counts over the person's organisations, without names or titles",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ingest": {
+      "post": {
+        "tags": [
+          "Imports"
+        ],
+        "summary": "Send a report with an import token (Authorization: Bearer)",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file"
+                ],
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "$ref": "#/components/schemas/IFormFile"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "adapter": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Created"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organizations/{org}": {
       "get": {
         "tags": [
@@ -3746,57 +3817,6 @@
         "responses": {
           "200": {
             "description": "OK"
-          }
-        }
-      }
-    },
-    "/api/v1/ingest": {
-      "post": {
-        "tags": [
-          "Imports"
-        ],
-        "summary": "Send a report with an import token (Authorization: Bearer)",
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "required": [
-                  "file"
-                ],
-                "type": "object",
-                "allOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "file": {
-                        "$ref": "#/components/schemas/IFormFile"
-                      }
-                    }
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "adapter": {
-                        "type": "string"
-                      }
-                    }
-                  }
-                ]
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Created"
-                }
-              }
-            }
           }
         }
       }
@@ -7843,6 +7863,99 @@
           }
         }
       },
+      "Summary": {
+        "required": [
+          "version",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SummaryItem"
+            }
+          },
+          "keys": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/SummaryKey"
+            },
+            "description": "Credentials that end some day, for those who can renew them. Others do not get the field at all."
+          }
+        }
+      },
+      "SummaryItem": {
+        "required": [
+          "key",
+          "value",
+          "unit",
+          "attention",
+          "path"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "value": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unit": {
+            "type": "string",
+            "description": "count or percent."
+          },
+          "attention": {
+            "type": "boolean",
+            "description": "Whether somebody should look at it."
+          },
+          "path": {
+            "type": "string",
+            "description": "The page of this application that shows the same things."
+          }
+        }
+      },
+      "SummaryKey": {
+        "required": [
+          "key",
+          "name",
+          "expiresOn",
+          "path"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "The name that an administrator gave. Never the credential itself."
+          },
+          "expiresOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "path": {
+            "type": "string"
+          }
+        }
+      },
       "TemplateFile": {
         "required": [
           "format",
@@ -8390,6 +8503,12 @@
       "name": "Platform"
     },
     {
+      "name": "Summary"
+    },
+    {
+      "name": "Imports"
+    },
+    {
       "name": "Organisation"
     },
     {
@@ -8403,9 +8522,6 @@
     },
     {
       "name": "Evidence"
-    },
-    {
-      "name": "Imports"
     },
     {
       "name": "Risks"

@@ -150,6 +150,10 @@ app.Use(async (http, next) =>
     {
         headers.CacheControl = "no-store";
     }
+    if (settings.SummaryOrigin is { } origin)
+    {
+        SummaryEndpoints.AllowOrigin(http, origin);
+    }
     await next(http);
 });
 app.UseExceptionHandler();
@@ -186,6 +190,7 @@ app.MapOpenApi("/openapi/{documentName}.json").AllowAnonymous();
 var api = app.MapGroup("/api/v1");
 AuthEndpoints.Map(api);
 PlatformEndpoints.Map(api);
+SummaryEndpoints.Map(api);
 var org = api.MapGroup("/organizations/{org}").AddEndpointFilter(Access.OrganizationGate);
 OrgEndpoints.Map(org);
 TemplateEndpoints.Map(org);

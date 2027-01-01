@@ -25,6 +25,53 @@ The answer is `{"id": "…"}`. Tokens are made in *Settings → Import tokens* a
 An organisation can have webhooks, so nothing has to ask for news in turns. The format, the signature and the attempts are
 in [webhooks.md](webhooks.md).
 
+## Numbers for a start page
+
+`GET /api/v1/summary` tells a signed-in person in a few numbers whether something needs attention. AI Security Workbench
+reads it for its start page, and any page of your own can do the same.
+
+```json
+{
+  "version": 1,
+  "items": [
+    { "key": "risks.critical", "value": 1, "unit": "count", "attention": true, "path": "/o/019ad8f0-…/risks?severity=critical&open=true" }
+  ],
+  "keys": [
+    { "key": "importToken", "name": "AI Workflow Toolkit", "expiresOn": "2027-12-27", "path": "/o/019ad8f0-…/settings/tokens" }
+  ]
+}
+```
+
+| `key` | What is counted | `attention` |
+|---|---|---|
+| `risks.critical` | Critical risks that are not closed or accepted | When there is one |
+| `risks.open` | All risks that are not closed or accepted | |
+| `actions.overdue` | Actions that are past their due date and not done. Those of accepted risks do not count | When there is one |
+| `findings.new` | Findings of imports that wait for a decision | |
+| `webhooks.failed` | Events that could not be delivered in the last 7 days. Only for organisation administrators | When there is one |
+
+The values are sums over the organisations where the person is a member. No page shows several organisations at once, so
+`path` opens the one where there is most to see. `keys` are the import tokens that still work, and only an organisation
+administrator gets the field.
+
+Without a session the answer is 401. Asking does not count as using the application, so a start page that asks every minute
+does not keep a forgotten session open.
+
+**Reading it from another site.** A browser does not let the page of another site read the answer. The setting
+`SUMMARY_ORIGIN` makes one exception: when a request comes from exactly that origin, this one address answers with
+`Access-Control-Allow-Origin` and `Access-Control-Allow-Credentials`. This is why it is safe:
+
+- It is for reading this one address. Nothing is allowed for other addresses, methods or headers, and the questions that a
+  browser asks before a change get no permission.
+- The answer has only numbers, the names that administrators gave to tokens, and the days when those end. It has no titles,
+  names of people, email addresses or secrets, and no more than the person sees in the pages.
+- The origin is compared as a whole. There are no patterns, and a wrong value stops the start.
+- The session cookie is as before, `SameSite=Strict`. A browser sends it only when both applications are under the same
+  domain, such as `workbench.example.com` and `audit.example.com`, and both are opened with https (or both without).
+
+Whoever can change the pages of that origin can read these numbers of the people who visit it. Name only a site that you
+trust.
+
 ## Everything else: a session
 
 Sign in for a cookie, and send the header `X-Requested-With: security-audit-toolkit` with every request that changes

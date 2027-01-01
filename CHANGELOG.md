@@ -15,6 +15,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   in the last 7 days, and the history has a filter. The address `/webhook` of the API works as before and means the oldest
   one. A webhook that you already have is kept and named *Webhook*.
 
+- **Numbers for a start page**: `GET /api/v1/summary` tells how many critical and open risks, overdue actions, new findings
+  and failed webhooks there are in the person's own organisations, and to administrators when the import tokens end. No
+  names of people, no titles. The setting `SUMMARY_ORIGIN` lets the start page of AI Security Workbench read it; without it
+  nothing changes. See [API](docs/api.md#numbers-for-a-start-page).
+
 ### Changed
 
 - The event `risk.critical` is also sent when a closed or accepted critical risk is opened again, and when the acceptance
