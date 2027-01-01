@@ -180,6 +180,19 @@ test('an action is assigned, done, and the risk is verified by another person', 
   await expect(dialog).toHaveCount(0);
   await accessible(auditorPage);
 
+  // The dialog shows what goes to the file before it is saved.
+  await button(auditorPage, 'Take to another application').click();
+  await expect(button(dialog, 'Save a file (0)')).toBeDisabled();
+  await dialog.getByRole('checkbox', { name: 'Repair the backup job' }).check();
+  await accessible(auditorPage);
+  const saving = auditorPage.waitForEvent('download');
+  await button(dialog, 'Save a file (1)').click();
+  const file = JSON.parse(await readFile(await (await saving).path(), 'utf8')) as { format: string; actions: { title: string; dueOn: string; risk: { number: number } }[] };
+  expect(file.format).toBe('business-suite/corrective-actions');
+  expect(file.actions).toMatchObject([{ title: 'Repair the backup job', dueOn: inDays(7), risk: { number: 1 } }]);
+  expect(JSON.stringify(file)).not.toContain('Alex');
+  await expect(dialog).toHaveCount(0);
+
   // The report shows the action that is still open.
   const report = await makeReport(auditorPage, 'Executive summary', 'json');
   expect(JSON.stringify(report)).toContain('Repair the backup job');

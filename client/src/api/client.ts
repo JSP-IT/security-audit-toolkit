@@ -44,9 +44,9 @@ export async function call<T>(method: Method, path: string, body?: unknown): Pro
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
-/** Fetches a file first, so that an error is shown on the page and not saved as a file. */
-export async function download(path: string): Promise<void> {
-  const response = await send('GET', path);
+/** Fetches a file first, so that an error is shown on the page and not saved as a file. With a body the file is made of what it says. */
+export async function download(path: string, body?: unknown): Promise<void> {
+  const response = await send(body === undefined ? 'GET' : 'POST', path, body);
   const name = /filename\*=UTF-8''([^;]+)/.exec(response.headers.get('Content-Disposition') ?? '')?.[1];
   const plain = /filename="?([^";]+)"?/.exec(response.headers.get('Content-Disposition') ?? '')?.[1];
   const url = URL.createObjectURL(await response.blob());

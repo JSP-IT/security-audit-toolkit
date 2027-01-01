@@ -5,6 +5,7 @@ import type { ActionStatus, ActionView, Info, RiskView } from '../api/types';
 import { useText, type Key } from '../i18n';
 import { useMe, useOrg } from '../session';
 import { Alert, Badge, Card, ConfirmDialog, Due, Form, FormDialog, Icon, Input, Loaded, Page, PersonName, SeverityBadge, TextArea, type Values } from '../ui';
+import { ExportButton } from './ActionExport';
 import { RiskStatusBadge } from './Risks';
 import { EvidencePicker, PersonSelect, RiskFields, riskValues, UploadFields, uploadForm, useSteps } from './parts';
 
@@ -89,13 +90,16 @@ function Actions({ risk, open }: { risk: RiskView; open: boolean }) {
   const [edit, setEdit] = useState<ActionView | 'new' | null>(null);
   const [remove, setRemove] = useState<ActionView | null>(null);
   const mayEdit = risk.canEdit && open;
-  const add = mayEdit && (
-    <button type="button" className="button small" onClick={() => { setEdit('new'); }}>
-      <Icon name="plus" /> {t('action.new')}
-    </button>
+  const buttons = mayEdit && (
+    <>
+      {risk.actions.some((a) => a.status === 'open' || a.status === 'inProgress') && <ExportButton query={{ riskId: risk.id }} small />}
+      <button type="button" className="button small" onClick={() => { setEdit('new'); }}>
+        <Icon name="plus" /> {t('action.new')}
+      </button>
+    </>
   );
   return (
-    <Card title={t('risk.actions')} actions={add}>
+    <Card title={t('risk.actions')} actions={buttons}>
       {risk.actions.length === 0 ? (
         <p className="nothing">{t('risk.noActions')}</p>
       ) : (

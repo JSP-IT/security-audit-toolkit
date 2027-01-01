@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   and failed webhooks there are in the person's own organisations, and to administrators when the import tokens end. No
   names of people, no titles. The setting `SUMMARY_ORIGIN` lets the start page of AI Security Workbench read it; without it
   nothing changes. See [API](docs/api.md#numbers-for-a-start-page).
+- **Corrective actions as a file**: whoever can edit an action can choose open actions in *Actions* or on the page of a risk
+  and save them for another application, such as Business Checklists. The page shows first what goes to the file. Assignees
+  and owners are not in it, and nothing is sent. See [the format](docs/corrective-actions.md). `PUBLIC_URL` now gives the
+  links in the file too, also without single sign-on.
 
 ### Changed
 

@@ -3262,6 +3262,99 @@
         }
       }
     },
+    "/api/v1/organizations/{org}/actions/export": {
+      "get": {
+        "tags": [
+          "Remediation actions"
+        ],
+        "summary": "The actions that this person can take to another application, as they would be in the file",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "open",
+                "inProgress",
+                "done",
+                "verified"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "assigneeId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "overdue",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "riskId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportChoices"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Remediation actions"
+        ],
+        "summary": "The chosen actions as a file for another application, such as Business Checklists",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionsFile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/organizations/{org}/dashboard": {
       "get": {
         "tags": [
@@ -3864,6 +3957,42 @@
               "string"
             ],
             "format": "uint32"
+          }
+        }
+      },
+      "ActionsFile": {
+        "required": [
+          "format",
+          "version",
+          "source",
+          "exportedAt",
+          "actions"
+        ],
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "source": {
+            "type": "string"
+          },
+          "exportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExportedAction"
+            }
           }
         }
       },
@@ -5280,6 +5409,109 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/RiskLink"
+            }
+          }
+        }
+      },
+      "ExportChoices": {
+        "required": [
+          "actions",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExportedAction"
+            }
+          },
+          "total": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "How many there are. The list has the first 200 of them.",
+            "format": "int32"
+          }
+        }
+      },
+      "ExportedAction": {
+        "required": [
+          "id",
+          "title",
+          "instructions",
+          "dueOn",
+          "severity",
+          "risk",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "dueOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          },
+          "risk": {
+            "$ref": "#/components/schemas/ExportedRisk"
+          },
+          "url": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The page of the risk. Null when the server does not know its own address (PUBLIC_URL)."
+          }
+        }
+      },
+      "ExportedRisk": {
+        "required": [
+          "number",
+          "title"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "ExportRequest": {
+        "required": [
+          "ids"
+        ],
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         }

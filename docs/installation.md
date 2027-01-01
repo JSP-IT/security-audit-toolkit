@@ -94,7 +94,7 @@ file: give its path in the same name with `_FILE` at the end, such as `DB_PASSWO
 | `OUTBOUND_PRIVATE_HOSTS` | | Hosts that [webhooks](webhooks.md) can reach in a private network and without https, separated with commas. `*.example.com` means all names under it |
 | `SUMMARY_ORIGIN` | | The address of AI Security Workbench, such as `https://workbench.example.com`, whose start page may read [the summary](api.md#numbers-for-a-start-page). Exactly one origin, without a slash at the end |
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`*, `OIDC_PROVIDER_NAME`, `OIDC_ORGANIZATION`, `OIDC_ALLOW_HTTP` | | [Single sign-on](single-sign-on.md) |
-| `PUBLIC_URL` | | Where people open the application, for single sign-on: `https://audit.example.com` |
+| `PUBLIC_URL` | | Where people open the application, without a path: `https://audit.example.com`. Single sign-on needs it, and the [file of corrective actions](corrective-actions.md) gets links to the risks from it |
 | `AUTH_LOCAL_LOGIN` | `true` | `false` turns passwords off. Needs single sign-on |
 | `MAX_UPLOAD_MB` | `25` | The largest file, 1–200 |
 | `SIGN_INS_PER_MINUTE` | `10` | Sign-in attempts from one address |

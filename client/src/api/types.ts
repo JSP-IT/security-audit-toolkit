@@ -31,6 +31,14 @@ export interface ActionView {
   rowVersion: number;
 }
 
+export interface ActionsFile {
+  format: string;
+  version: number;
+  source: string;
+  exportedAt: string;
+  actions: ExportedAction[];
+}
+
 export interface AdapterView {
   key: string;
   versions: string[];
@@ -288,6 +296,30 @@ export interface EvidenceView {
   versions: VersionView[];
   controls: ControlLink[];
   risks: RiskLink[];
+}
+
+export interface ExportChoices {
+  actions: ExportedAction[];
+  total: number;
+}
+
+export interface ExportRequest {
+  ids: string[];
+}
+
+export interface ExportedAction {
+  id: string;
+  title: string;
+  instructions: string;
+  dueOn: string | null;
+  severity: Severity;
+  risk: ExportedRisk;
+  url: string | null;
+}
+
+export interface ExportedRisk {
+  number: number;
+  title: string;
 }
 
 export interface FileControl {
