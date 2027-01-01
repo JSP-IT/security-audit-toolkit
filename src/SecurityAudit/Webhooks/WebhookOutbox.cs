@@ -43,7 +43,7 @@ public sealed class WebhookOutbox(AuditDb db, Tenant tenant, CurrentUser current
         Add(webhook, organization, AssessmentCompleted, assessment.Title, new WebhookAssessment(assessment.Id, Clean(assessment.Title, organization), assessment.Status), null, report);
     }
 
-    /// <param name="before">The severity before the change, or null for a new risk.</param>
+    /// <param name="before">The severity before the change, or null for a risk that was not open: a new, closed or accepted one.</param>
     public async Task RiskChangedAsync(Risk risk, Severity? before, CancellationToken cancel)
     {
         if (risk.Severity != Severity.Critical || before == Severity.Critical || risk.Status is RiskStatus.Closed or RiskStatus.Accepted

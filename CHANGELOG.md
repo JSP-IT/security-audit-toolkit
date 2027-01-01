@@ -11,6 +11,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   Redact Studio. They have counts but no names or values. The full report of Document Privacy Studio is refused, because
   an import keeps the original file. See [import formats](docs/import-formats.md).
 
+### Changed
+
+- The event `risk.critical` is also sent when a closed or accepted critical risk is opened again, and when the acceptance
+  of a critical risk ends. Until now the receiver did not hear of them.
+
 ## [0.2.1] - 2026-12-27
 
 ### Changed

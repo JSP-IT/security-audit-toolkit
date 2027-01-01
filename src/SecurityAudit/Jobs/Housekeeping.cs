@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SecurityAudit.Data;
 using SecurityAudit.Features;
 using SecurityAudit.Files;
+using SecurityAudit.Webhooks;
 
 namespace SecurityAudit.Jobs;
 
@@ -47,7 +48,7 @@ public sealed class HousekeepingService(IServiceScopeFactory scopes, TimeProvide
     }
 }
 
-public sealed class Housekeeping(AuditDb db, Tenant tenant, AuditLog audit, FileStore files, TimeProvider clock)
+public sealed class Housekeeping(AuditDb db, Tenant tenant, AuditLog audit, FileStore files, WebhookOutbox webhooks, TimeProvider clock)
 {
     /// <summary>The database refuses to delete audit events, except in a transaction that says it applies retention.</summary>
     public static Task AllowAuditDeletionAsync(AuditDb db, CancellationToken cancel) =>
@@ -87,6 +88,7 @@ public sealed class Housekeeping(AuditDb db, Tenant tenant, AuditLog audit, File
         {
             (risk.Status, risk.AcceptanceReason, risk.AcceptedUntil) = (RiskStatus.Open, null, null);
             audit.Add("risk.acceptance_ended", "risk", risk.Id, $"R-{risk.Number} {risk.Title}");
+            await webhooks.RiskChangedAsync(risk, null, cancel);
         }
 
         var removedFiles = new List<Guid>();

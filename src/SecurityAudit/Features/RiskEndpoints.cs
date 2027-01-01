@@ -256,7 +256,7 @@ public static class RiskEndpoints
         await db.SaveChangesAsync(cancel);
     }
 
-    private static async Task DecideAsync(Guid id, DecisionRequest request, AuditDb db, Tenant tenant, CurrentUser current, AuditLog audit, TimeProvider clock, CancellationToken cancel)
+    private static async Task DecideAsync(Guid id, DecisionRequest request, AuditDb db, Tenant tenant, CurrentUser current, AuditLog audit, WebhookOutbox webhooks, TimeProvider clock, CancellationToken cancel)
     {
         var risk = await db.Risks.Include(r => r.Actions).SingleOrDefaultAsync(r => r.Id == id, cancel) ?? throw AppException.NotFound();
         db.Expect(risk, request.RowVersion);
@@ -336,6 +336,7 @@ public static class RiskEndpoints
                 NoteRequired();
                 (risk.Status, risk.ClosedAt, risk.ClosingNote, risk.AcceptanceReason, risk.AcceptedUntil) = (risk.Actions.Count > 0 ? RiskStatus.InTreatment : RiskStatus.Open, null, null, null, null);
                 audit.Add("risk.reopened", "risk", id, $"{Label(risk)}: {note}");
+                await webhooks.RiskChangedAsync(risk, null, cancel);
                 break;
             default:
                 throw AppException.Invalid("decision", "Unknown decision.");
