@@ -8098,8 +8098,7 @@
       "Summary": {
         "required": [
           "version",
-          "items",
-          "keys"
+          "items"
         ],
         "type": "object",
         "properties": {
