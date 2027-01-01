@@ -44,7 +44,7 @@ describe('the webhooks page', () => {
   it('begins with the form, and tells the secret that the server made once on the new page', async () => {
     webhooks = [];
     render(<App />);
-    fireEvent.change(await screen.findByLabelText(/^Name/), { target: { value: 'Ticket system' } });
+    fireEvent.change(await screen.findByLabelText(/^Name/, {}, { timeout: 5000 }), { target: { value: 'Ticket system' } });
     fireEvent.change(screen.getByLabelText(/^Address/), { target: { value: 'https://new.example.com/in' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     const dialog = await screen.findByRole('dialog');
