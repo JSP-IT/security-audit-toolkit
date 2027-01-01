@@ -10,10 +10,10 @@ using SecurityAudit.Reports;
 namespace SecurityAudit.Features;
 
 /// <summary>
-/// Corrective actions as a file that a person takes to another application, such as Business Checklists. Nothing is sent
-/// anywhere. The format is described in docs/corrective-actions.md, and other applications read it: a change that they
-/// would not understand needs a new version. They refuse the whole file if one action breaks a limit, so a file that
-/// breaks one is never made: the person is told which action it is.
+/// Corrective actions as a file that a person takes to another application, such as Business Checklists or Project
+/// Management. Nothing is sent anywhere. The format is described in docs/corrective-actions.md, and other applications read
+/// it: a change that they would not understand needs a new version. They refuse the whole file if one action breaks a limit,
+/// so a file that breaks one is never made: the person is told which action it is.
 /// </summary>
 public static class ActionExport
 {
@@ -79,7 +79,7 @@ public static class ActionExport
             }
             await db.SaveChangesAsync(cancel);
             return Results.File(content, "application/json", $"corrective-actions-{clock.Today():yyyy-MM-dd}.json");
-        }).Needs(Permission.Contribute).Produces<ActionsFile>().WithSummary("The chosen actions as a file for another application, such as Business Checklists");
+        }).Needs(Permission.Contribute).Produces<ActionsFile>().WithSummary("The chosen actions as a file for another application, such as Business Checklists or Project Management");
     }
 
     /// <summary>The same rule as in changing an action: its risk is open, and the person can edit it.</summary>

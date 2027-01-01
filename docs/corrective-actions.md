@@ -1,8 +1,15 @@
 # Corrective actions as a file
 
-The people who do the work may use another application, for example [Business Checklists](https://github.com/JSP-IT/business-checklists).
-Open actions can be taken there as a file. **Nothing is connected**: a person saves the file here and opens it in the other
-application. What happens there does not change anything here, so mark the action done here too.
+The people who do the work may use another application. Open actions can be taken there as a file. Two applications read it:
+
+- [Business Checklists](https://github.com/JSP-IT/business-checklists) (in Finnish *Tarkistuslistat*) makes each action a task
+  of a checklist. It suits small corrections that somebody does and ticks off.
+- [Project Management](https://github.com/JSP-IT/project-management) (in Finnish *Projektinhallinta*) makes a planned project
+  with a task for each action. It suits larger work, with several people, milestones, hours or a budget.
+
+**Nothing is connected**: a person saves the file here and opens it in the other application. What happens there does not
+change anything here, so mark the action done here too. Neither application is needed for using this one. They do not know of
+each other, so take each action to only one of them.
 
 ## Saving the file
 
@@ -63,7 +70,9 @@ application has it.
 ## Limits
 
 The other application refuses the whole file if one action breaks its rules, so this application does not make such a file.
-The rules of [Business Checklists](https://github.com/JSP-IT/business-checklists/blob/main/docs/corrective-actions.md) are:
+The rules are the same in
+[Business Checklists](https://github.com/JSP-IT/business-checklists/blob/main/docs/corrective-actions.md) and
+[Project Management](https://github.com/JSP-IT/project-management/blob/main/docs/corrective-actions.md):
 
 - 1–200 actions and at most 1 MB
 - titles of 1–300 characters on one line, and instructions of at most 8000 characters. A text that fits here can be too long
