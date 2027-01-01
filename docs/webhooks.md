@@ -8,7 +8,7 @@ Nothing is sent until an organisation administrator sets an address in *Settings
 | Event | When |
 |---|---|
 | `assessment.completed` | An assessment is completed, also again after it was reopened |
-| `risk.critical` | A risk becomes critical: when it is registered, changed or classified again. Closed and accepted risks send nothing |
+| `risk.critical` | A risk becomes critical: when it is registered, changed or classified again. Also when a critical risk is open again: after it was closed or accepted, or when its acceptance ends. Closed and accepted risks send nothing |
 | `webhook.test` | An administrator presses *Send a test* |
 
 ## Setting it up

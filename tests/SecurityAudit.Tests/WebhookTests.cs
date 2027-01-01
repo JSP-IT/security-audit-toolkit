@@ -240,6 +240,56 @@ public sealed class WebhookTests
     }
 
     [Fact]
+    public async Task A_critical_risk_that_is_open_again_is_sent_once_for_each_time()
+    {
+        await using var app = await StartAsync();
+        var team = await app.TeamAsync();
+        var critical = (await team.Auditor.RiskAsync("No backups", 5, 5)).Id;
+        var high = (await team.Auditor.RiskAsync("Old laptops", 3, 4)).Id;
+        await team.Admin.PutAsync("~/webhook", Settings("https://hooks.example.com/1"));
+        async Task DecideAsync(Guid risk, string decision, string? until = null)
+        {
+            var version = (await team.Auditor.GetAsync<RiskEndpoints.RiskView>($"~/risks/{risk}")).RowVersion;
+            await team.Auditor.PostAsync($"~/risks/{risk}/decision", new { decision, note = "Looked at together", until, rowVersion = version });
+        }
+        async Task<int> CountAsync() => (await RowsAsync(app, team)).Count;
+
+        foreach (var risk in new[] { critical, high })
+        {
+            await DecideAsync(risk, "submit");
+            await DecideAsync(risk, "reject");
+            await DecideAsync(risk, "submit");
+            await DecideAsync(risk, "verify");
+        }
+        Assert.Equal(0, await CountAsync());
+        await DecideAsync(critical, "reopen");
+        await DecideAsync(high, "reopen");
+        Assert.Equal("R-1 No backups", Assert.Single(await RowsAsync(app, team)).Subject);
+
+        await DecideAsync(critical, "accept", "2026-12-20");
+        Assert.Equal(1, await CountAsync());
+        await DecideAsync(critical, "reopen");
+        Assert.Equal(2, await CountAsync());
+
+        // A decision that is refused sends nothing: the event is saved with the change or not at all.
+        var old = (await team.Auditor.GetAsync<RiskEndpoints.RiskView>($"~/risks/{critical}")).RowVersion;
+        await DecideAsync(critical, "accept", "2026-12-20");
+        await team.Auditor.FailsAsync(409, "changed", HttpMethod.Post, $"~/risks/{critical}/decision", new { decision = "reopen", note = "Looked at together", rowVersion = old });
+        Assert.Equal(2, await CountAsync());
+
+        await DecideAsync(high, "accept", "2026-12-20");
+        app.Time.Now = app.Time.Now.AddDays(19);
+        await app.HousekeepAsync();
+        Assert.Equal(2, await CountAsync());
+        app.Time.Now = app.Time.Now.AddDays(1);
+        await app.HousekeepAsync();
+        await app.HousekeepAsync();
+        var last = (await RowsAsync(app, team))[^1];
+        Assert.Equal((3, "risk.critical", "R-1 No backups"), (await CountAsync(), last.Event, last.Subject));
+        Assert.Contains("\"status\":\"open\"", last.Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_completed_assessment_has_the_report_only_when_chosen_and_always_redacted()
     {
         await using var receiver = await Receiver.StartAsync();
