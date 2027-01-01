@@ -130,6 +130,23 @@ public sealed class ImportTests
         Assert.Contains("a.new.rule (2)", finding.Detail, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("en", "The file can still have earlier versions of the document", "Found: earlier versions in the file (2).", "covered text in a PDF")]
+    [InlineData("fi", "Tiedostossa voi olla yhä asiakirjan aiempia versioita", "Löytyi: aiemmat versiot tiedostossa (2).", "peitetty teksti PDF:ssä")]
+    public void The_summary_of_a_pdf_has_its_own_words(string language, string title, string detail, string never)
+    {
+        var report = Read(Changed("document-privacy-summary.json", j =>
+        {
+            j["document"]!["format"] = "pdf";
+            j["findings"] = new JsonArray(new JsonObject { ["rule"] = "pdf.earlier_versions", ["check"] = "tracked_changes", ["count"] = 2 });
+            j["notInspected"] = new JsonArray("pdf_pictures", "pdf_covered_text");
+        }), language: language);
+        var finding = Assert.Single(report.Findings);
+        Assert.Equal((title, detail, Severity.Medium), (finding.Title, finding.Detail, finding.Severity));
+        Assert.Equal("pdf", report.Facts["fileType"]);
+        Assert.Contains(never, report.Facts["neverInspected"], StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_check_that_was_not_made_does_not_look_clean()
     {
