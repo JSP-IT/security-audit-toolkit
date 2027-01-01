@@ -1,3 +1,4 @@
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.EntityFrameworkCore;
@@ -11,11 +12,16 @@ namespace SecurityAudit.Features;
 /// <summary>
 /// Corrective actions as a file that a person takes to another application, such as Business Checklists. Nothing is sent
 /// anywhere. The format is described in docs/corrective-actions.md, and other applications read it: a change that they
-/// would not understand needs a new version.
+/// would not understand needs a new version. They refuse the whole file if one action breaks a limit, so a file that
+/// breaks one is never made: the person is told which action it is.
 /// </summary>
 public static class ActionExport
 {
     public const int Most = 200;
+    public const int MostBytes = 1_000_000;
+    private const int TitleLength = 300;
+    private const int InstructionsLength = 8000;
+    private const int UrlLength = 500;
 
     public sealed record ExportedRisk(int Number, string Title);
     /// <param name="Url">The page of the risk. Null when the server does not know its own address (PUBLIC_URL).</param>
@@ -61,8 +67,17 @@ public static class ActionExport
             }
             var file = new ActionsFile("business-suite/corrective-actions", 1, "security-audit-toolkit", clock.UtcNow(),
                 await ReadAsync(db.Actions.Where(a => ids.Contains(a.Id)), db, tenant, settings, cancel));
+            foreach (var action in file.Actions)
+            {
+                EnsureFits(action);
+            }
+            // The file is saved and not shown as a page, so letters such as ä can be written as they are.
+            var content = JsonSerializer.SerializeToUtf8Bytes(file, indented ??= new JsonSerializerOptions(json.Value.SerializerOptions) { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+            if (content.Length > MostBytes)
+            {
+                throw AppException.File("export_too_large", "The file would be larger than 1 MB. Choose fewer actions.");
+            }
             await db.SaveChangesAsync(cancel);
-            var content = JsonSerializer.SerializeToUtf8Bytes(file, indented ??= new JsonSerializerOptions(json.Value.SerializerOptions) { WriteIndented = true });
             return Results.File(content, "application/json", $"corrective-actions-{clock.Today():yyyy-MM-dd}.json");
         }).Needs(Permission.Contribute).Produces<ActionsFile>().WithSummary("The chosen actions as a file for another application, such as Business Checklists");
     }
@@ -75,6 +90,21 @@ public static class ActionExport
             .Where(a => all || a.Risk!.OwnerId == me || a.Risk.CreatedById == me).OrderBy(a => a.DueOn).ThenBy(a => a.Id);
     }
 
+    /// <summary>The marks of redaction can be longer than what they replace, so a text that fits here may not fit in the file.</summary>
+    private static void EnsureFits(ExportedAction action)
+    {
+        static bool Text(string text) => !text.Any(c => char.IsControl(c) && c is not ('\n' or '\r' or '\t'));
+        if (action.Title.Length > TitleLength || action.Risk.Title.Length > TitleLength || action.Instructions.Length > InstructionsLength)
+        {
+            throw AppException.File("export_too_long", "The title or the instructions of the action, or the title of its risk, are too long for the file.", ("title", action.Title));
+        }
+        if (action.Title.Length == 0 || action.Risk.Title.Length == 0 || action.Risk.Number < 1 || !Enum.IsDefined(action.Severity) || action.Url?.Length > UrlLength
+            || !Text(action.Title) || !Text(action.Risk.Title) || !Text(action.Instructions))
+        {
+            throw AppException.File("export_unfit", "The action or its risk has a value that the file cannot have.", ("title", action.Title));
+        }
+    }
+
     /// <summary>
     /// What the file has. The assignee and the owner are left out on purpose, and what people have written is redacted like
     /// the events of webhooks, because the file leaves this application.
@@ -83,8 +113,9 @@ public static class ActionExport
     {
         var organization = await db.CurrentOrganizationAsync(tenant, cancel);
         string Clean(string text) => Redactor.All(text, organization.Settings.RedactionTerms, organization.Language);
+        string Line(string text) => string.Join(' ', Clean(text).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         var rows = await actions.OrderBy(a => a.DueOn).ThenBy(a => a.Id).Select(a => new { a.Id, a.Title, a.Instructions, a.DueOn, a.Risk!.Severity, a.RiskId, a.Risk.Number, RiskTitle = a.Risk.Title }).ToListAsync(cancel);
-        return [.. rows.Select(a => new ExportedAction(a.Id, Clean(a.Title), Clean(a.Instructions), a.DueOn, a.Severity, new ExportedRisk(a.Number, Clean(a.RiskTitle)),
+        return [.. rows.Select(a => new ExportedAction(a.Id, Line(a.Title), Clean(a.Instructions), a.DueOn, a.Severity, new ExportedRisk(a.Number, Line(a.RiskTitle)),
             settings.PublicUrl is { } own ? $"{own}/o/{organization.Id}/risks/{a.RiskId}" : null))];
     }
 }

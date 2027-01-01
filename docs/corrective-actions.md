@@ -14,7 +14,9 @@ want and save.
   that are accepted, closed or waiting for verification.
 - The rule is the same as in editing: auditors and administrators can take all of them, contributors those of the risks that
   they own or reported, and viewers none.
-- One file has at most 200 actions.
+- One file has at most 200 actions and 1 MB. The dialog tells when there are more than it shows.
+- If one chosen action does not fit the [limits](#limits), no file is made, and the page tells which action it is. Nothing is
+  left out silently.
 - Each time is in the history of the risk and in the audit log.
 
 ## What is in it
@@ -57,6 +59,17 @@ there. Read the texts before you save.
 
 The file tells about weak points that have not been repaired. Keep it as carefully as a report, and delete it when the other
 application has it.
+
+## Limits
+
+The other application refuses the whole file if one action breaks its rules, so this application does not make such a file.
+The rules of [Business Checklists](https://github.com/JSP-IT/business-checklists/blob/main/docs/corrective-actions.md) are:
+
+- 1–200 actions and at most 1 MB
+- titles of 1–300 characters on one line, and instructions of at most 8000 characters. A text that fits here can be too long
+  in the file, because *[redacted email]* can be longer than what it replaces
+- no control characters, except line breaks and tabs in the instructions
+- `severity` is one of the four, `risk.number` is at least 1, and `url` has at most 500 characters
 
 ## From a program
 

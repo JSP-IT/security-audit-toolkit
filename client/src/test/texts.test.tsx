@@ -125,7 +125,7 @@ describe('texts', () => {
   });
 
   it('tells in Finnish why an imported file was refused, with nothing of the English message', () => {
-    const values = { row: '3', column: 'encrypted', adapter: 'restore-evidence', version: '9', supported: '1', known: 'a, b', fields: '1', header: '2', max: '10' };
+    const values = { row: '3', column: 'encrypted', adapter: 'restore-evidence', version: '9', supported: '1', known: 'a, b', fields: '1', header: '2', max: '10', title: 'X' };
     for (const { code } of refusals) {
       const error = new ApiError(422, code, 'English from the server', {}, values);
       const [english, suomeksi] = [said('en', error), said('fi', error)];

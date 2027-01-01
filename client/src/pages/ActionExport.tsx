@@ -26,7 +26,6 @@ function ExportDialog({ query, onClose }: { query: Query; onClose: () => void })
       <div className="dialog-body">
         <p>{t('actionExport.text')}</p>
         <p className="hint">{t('actionExport.content')}</p>
-        {error && <Alert>{text(error)}</Alert>}
         <Loaded query={choices}>
           {({ actions, total }) =>
             actions.length === 0 ? (
@@ -61,6 +60,8 @@ function ExportDialog({ query, onClose }: { query: Query; onClose: () => void })
             )
           }
         </Loaded>
+        {/* Beside the button, because the list can be long. */}
+        {error && <Alert>{text(error)}</Alert>}
         <footer className="buttons">
           <button type="button" className="button" onClick={onClose}>
             {t('common.cancel')}

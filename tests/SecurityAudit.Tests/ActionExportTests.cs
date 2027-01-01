@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
 using SecurityAudit.Data;
 using SecurityAudit.Features;
 
@@ -53,6 +54,48 @@ public sealed class ActionExportTests
         var shown = (await team.Auditor.GetAsync<JsonElement>(Path)).GetProperty("actions").EnumerateArray().Where(a => a.GetProperty("title").GetString() != "Not chosen");
         Assert.Equal(JsonDocument.Parse(text).RootElement.GetProperty("actions").EnumerateArray().Select(a => JsonSerializer.Serialize(a)), shown.Select(a => JsonSerializer.Serialize(a)));
         Assert.Equal("R-1 The database cannot be restored (2)", (await team.Auditor.GetAsync<RiskEndpoints.RiskView>($"~/risks/{risk.Id}")).History.Single(h => h.Action == "action.exported").Detail);
+    }
+
+    [Fact]
+    public async Task No_file_breaks_the_limits_of_its_reader_and_the_person_is_told_why()
+    {
+        await using var app = await TestApp.StartAsync();
+        var team = await app.TeamAsync();
+        var risk = await team.Auditor.RiskAsync("Long texts");
+        var good = await ActionAsync(team.Auditor, risk.Id, "  Two\nlines  ", "Ä\n\tb");
+        // These fit here, but the marks that replace the addresses make them longer.
+        var title = await ActionAsync(team.Auditor, risk.Id, "Close " + string.Concat(Enumerable.Repeat("1.1.1.1 ", 24)));
+        var instructions = await ActionAsync(team.Auditor, risk.Id, "Instructions", string.Concat(Enumerable.Repeat("1.1.1.1 ", 900)));
+        foreach (var (action, name) in new[] { (title, "Close [redacted address]"), (instructions, "Instructions") })
+        {
+            var refused = await team.Auditor.SendAsync(HttpMethod.Post, Path, new { ids = new[] { good, action } });
+            var problem = JsonDocument.Parse(await refused.Content.ReadAsStringAsync()).RootElement;
+            Assert.Equal((422, "export_too_long"), ((int)refused.StatusCode, problem.GetProperty("code").GetString()));
+            Assert.StartsWith(name, problem.GetProperty("values").GetProperty("title").GetString(), StringComparison.Ordinal);
+        }
+        var file = await team.Auditor.PostAsync<ActionExport.ActionsFile>(Path, new { ids = new[] { good } });
+        Assert.Equal(("Two lines", "Ä\n\tb"), (file.Actions[0].Title, file.Actions[0].Instructions));
+
+        // Values that the application does not make itself, but a restored or changed database could have.
+        await app.InDbAsync(team.Organization, db => db.Risks.ExecuteUpdateAsync(r => r.SetProperty(x => x.Severity, (Severity)7)));
+        await team.Auditor.FailsAsync(422, "export_unfit", HttpMethod.Post, Path, new { ids = new[] { good } });
+        await app.InDbAsync(team.Organization, db => db.Risks.ExecuteUpdateAsync(r => r.SetProperty(x => x.Severity, Severity.High)));
+
+        // More than fits in one file: the list tells how many there are, and too large a choice is refused as a whole.
+        await app.InDbAsync(team.Organization, async db =>
+        {
+            db.Actions.AddRange(Enumerable.Range(0, 200).Select(i => new RemediationAction { RiskId = risk.Id, Title = $"Many {i}", Instructions = new string('x', 7000), DueOn = new DateOnly(2027, 1, 1), CreatedAt = app.Time.Now.UtcDateTime }));
+            return await db.SaveChangesAsync();
+        });
+        var choices = await team.Auditor.GetAsync<ActionExport.ExportChoices>(Path);
+        Assert.Equal((200, 203), (choices.Actions.Count, choices.Total));
+        var ids = choices.Actions.Select(a => a.Id).ToList();
+        await team.Auditor.FailsAsync(422, "export_too_large", HttpMethod.Post, Path, new { ids });
+        await team.Auditor.FailsAsync(400, "invalid", HttpMethod.Post, Path, new { ids = ids.Append(good) });
+        var response = await team.Auditor.SendAsync(HttpMethod.Post, Path, new { ids = ids.Take(130) });
+        Assert.InRange((await response.Content.ReadAsByteArrayAsync()).Length, 900_000, ActionExport.MostBytes);
+        // A file that was not made is not in the history either: one of one action and one of 130.
+        Assert.Equal(["Long texts (1)", "Long texts (130)"], (await team.Auditor.GetAsync<RiskEndpoints.RiskView>($"~/risks/{risk.Id}")).History.Where(h => h.Action == "action.exported").Select(h => h.Detail[4..]).Order(StringComparer.Ordinal));
     }
 
     [Fact]
