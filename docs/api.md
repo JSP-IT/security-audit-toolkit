@@ -22,7 +22,7 @@ The answer is `{"id": "…"}`. Tokens are made in *Settings → Import tokens* a
 
 ## Being told about events
 
-An organisation can have a webhook, so nothing has to ask for news in turns. The format, the signature and the attempts are
+An organisation can have webhooks, so nothing has to ask for news in turns. The format, the signature and the attempts are
 in [webhooks.md](webhooks.md).
 
 ## Everything else: a session

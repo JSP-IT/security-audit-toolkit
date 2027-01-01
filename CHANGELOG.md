@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Imports from two desktop programs**: the privacy summary of Document Privacy Studio and the redaction summary of Local
   Redact Studio. They have counts but no names or values. The full report of Document Privacy Studio is refused, because
   an import keeps the original file. See [import formats](docs/import-formats.md).
+- **Several webhooks**: an organisation can have five, each with its own name, address, secret, events and history, so that
+  one workflow handles the completed assessments and another one the critical risks. The list tells how many events failed
+  in the last 7 days, and the history has a filter. The address `/webhook` of the API works as before and means the oldest
+  one. A webhook that you already have is kept and named *Webhook*.
 
 ### Changed
 

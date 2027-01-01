@@ -469,11 +469,12 @@ public sealed class ImportToken : IOrgOwned
     public DateTime? LastUsedAt { get; set; }
 }
 
-/// <summary>Where the organisation's events are sent. One for each organisation, and none at first.</summary>
+/// <summary>Where the organisation's events are sent. At most five for each organisation, and none at first.</summary>
 public sealed class Webhook : IOrgOwned
 {
     public Guid Id { get; set; } = Guid.CreateVersion7();
     public Guid OrganizationId { get; set; }
+    public required string Name { get; set; }
     public required string Url { get; set; }
     /// <summary>Encrypted with the keys of the data folder, and never sent back.</summary>
     public required string Secret { get; set; }

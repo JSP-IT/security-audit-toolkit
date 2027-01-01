@@ -33,28 +33,35 @@ public sealed class WebhookOutbox(AuditDb db, Tenant tenant, CurrentUser current
     /// <summary>Call this after the completed assessment has been saved and before its transaction ends: the report is read from the database.</summary>
     public async Task AssessmentCompletedAsync(Assessment assessment, CancellationToken cancel)
     {
-        if (await db.Webhooks.SingleOrDefaultAsync(w => w.Enabled && w.AssessmentCompleted, cancel) is not { } webhook)
+        var webhooks = await db.Webhooks.Where(w => w.Enabled && w.AssessmentCompleted).ToListAsync(cancel);
+        if (webhooks.Count == 0)
         {
             return;
         }
         var organization = await db.CurrentOrganizationAsync(tenant, cancel);
-        var report = webhook.IncludeReport
+        var report = webhooks.Any(w => w.IncludeReport)
             ? await reports.BuildAsync(new ReportRequest("technical", assessment.Id, null, organization.Language, Redact: true, [], Frameworks: true), current.User?.Name ?? "", cancel) : null;
-        Add(webhook, organization, AssessmentCompleted, assessment.Title, new WebhookAssessment(assessment.Id, Clean(assessment.Title, organization), assessment.Status), null, report);
+        foreach (var webhook in webhooks)
+        {
+            Add(webhook, organization, AssessmentCompleted, assessment.Title, new WebhookAssessment(assessment.Id, Clean(assessment.Title, organization), assessment.Status), null, webhook.IncludeReport ? report : null);
+        }
     }
 
     /// <param name="before">The severity before the change, or null for a risk that was not open: a new, closed or accepted one.</param>
     public async Task RiskChangedAsync(Risk risk, Severity? before, CancellationToken cancel)
     {
         if (risk.Severity != Severity.Critical || before == Severity.Critical || risk.Status is RiskStatus.Closed or RiskStatus.Accepted
-            || await db.Webhooks.SingleOrDefaultAsync(w => w.Enabled && w.RiskCritical, cancel) is not { } webhook)
+            || await db.Webhooks.Where(w => w.Enabled && w.RiskCritical).ToListAsync(cancel) is not { Count: > 0 } webhooks)
         {
             return;
         }
         var organization = await db.CurrentOrganizationAsync(tenant, cancel);
         var category = await db.Categories.Where(c => c.Id == risk.CategoryId).Select(c => c.Name).SingleOrDefaultAsync(cancel);
-        Add(webhook, organization, RiskCritical, $"R-{risk.Number} {risk.Title}", null,
-            new WebhookRisk(risk.Id, risk.Number, Clean(risk.Title, organization), category, risk.Likelihood, risk.Impact, risk.Score, risk.Severity, risk.Status, risk.DueOn), null);
+        var body = new WebhookRisk(risk.Id, risk.Number, Clean(risk.Title, organization), category, risk.Likelihood, risk.Impact, risk.Score, risk.Severity, risk.Status, risk.DueOn);
+        foreach (var webhook in webhooks)
+        {
+            Add(webhook, organization, RiskCritical, $"R-{risk.Number} {risk.Title}", null, body, null);
+        }
     }
 
     public async Task<WebhookDelivery> TestAsync(Webhook webhook, CancellationToken cancel) =>

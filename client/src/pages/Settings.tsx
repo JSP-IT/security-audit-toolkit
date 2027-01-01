@@ -5,7 +5,7 @@ import type { CategoryView, Info, LinkToken, MemberView, NewToken, OrganizationV
 import { useText } from '../i18n';
 import { useMe, useOrg } from '../session';
 import { Alert, Badge, Card, Checkbox, ConfirmDialog, CopyBox, Dialog, Empty, Form, FormDialog, Icon, Input, List, Loaded, NothingFound, Page, Pager, SearchBox, Select, SeverityBadge, Tabs, TextArea, useFilters, useOptions, useToast, type Values } from '../ui';
-import { Webhook } from './Webhook';
+import { Webhooks } from './Webhooks';
 
 const Roles = ['viewer', 'contributor', 'auditor', 'orgAdmin'] as const;
 
@@ -466,7 +466,7 @@ export default function Settings() {
               <Route path="categories" element={<Categories />} />
               <Route path="privacy" element={<Privacy data={data} />} />
               <Route path="tokens" element={<Tokens />} />
-              <Route path="webhook" element={<Webhook />} />
+              <Route path="webhook/*" element={<Webhooks />} />
               <Route path="audit" element={<Audit />} />
               <Route path="*" element={<Navigate to={base} replace />} />
             </Routes>

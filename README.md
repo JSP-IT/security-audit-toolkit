@@ -93,7 +93,7 @@ format is refused. See [import formats](docs/import-formats.md).
 ## Limits of this version
 
 - It sends no email. Password links are given to people by hand, and due dates are seen on the dashboard.
-- An organisation has one webhook, with two events.
+- An organisation has at most five webhooks, and there are two events.
 - Uploaded files are not checked for malware. They are only downloaded, never opened by the server or shown in a page.
 - Redaction finds known patterns, not everything. Read a report before giving it to others.
 

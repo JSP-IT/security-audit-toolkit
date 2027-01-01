@@ -557,7 +557,7 @@ public sealed class WebhookTests
         var stored = await app.InDbAsync(team.Organization, db => db.Webhooks.Select(w => w.Secret).SingleAsync());
         Assert.All(new[] { made, Secret, another }, secret => Assert.DoesNotContain(secret, pages + stored, StringComparison.Ordinal));
         var log = await AuditAsync(app, team);
-        Assert.Equal(["webhook.created: 127.0.0.1, {webhookState.on}", "webhook.changed: 127.0.0.1, {webhookState.on}", "webhook.tested: 127.0.0.1", "webhook.secret_changed: 127.0.0.1"], log.Take(4));
+        Assert.Equal(["webhook.created: Webhook: 127.0.0.1, {webhookState.on}", "webhook.changed: Webhook: 127.0.0.1, {webhookState.on}", "webhook.tested: Webhook: 127.0.0.1", "webhook.secret_changed: Webhook: 127.0.0.1"], log.Take(4));
         // The path of an address can have a key in it.
         Assert.DoesNotContain(log, line => line.Contains("/hooks", StringComparison.Ordinal));
     }
@@ -602,6 +602,122 @@ public sealed class WebhookTests
         // Deleting the organisation removes its webhook and events.
         await theirs.Platform.DeleteAsync($"platform/organizations/{theirs.Organization}?confirm=TheirCompany");
         Assert.Equal((1, 3), await app.InDbAsync(null, async db => (await db.Webhooks.IgnoreQueryFilters().CountAsync(), await db.WebhookDeliveries.IgnoreQueryFilters().CountAsync())));
+    }
+
+    private static object Named(string name, string url, bool assessmentCompleted = false, bool riskCritical = false, bool includeReport = false, string? secret = null) =>
+        new { name, url, enabled = true, assessmentCompleted, riskCritical, includeReport, secret };
+
+    private static Task<List<WebhookEndpoints.WebhookRow>> ListAsync(Browser admin) => admin.GetAsync<List<WebhookEndpoints.WebhookRow>>("~/webhooks");
+
+    [Fact]
+    public async Task Each_webhook_gets_its_own_events_with_its_own_secret()
+    {
+        await using var workflows = await Receiver.StartAsync();
+        await using var alarms = await Receiver.StartAsync();
+        await using var app = await StartAsync();
+        var team = await app.TeamAsync();
+        var first = await team.Admin.PostAsync<WebhookEndpoints.NewWebhook>("~/webhooks", Named("Assessments", workflows.Url, assessmentCompleted: true, includeReport: true, secret: Secret));
+        var second = await team.Admin.PostAsync<WebhookEndpoints.NewWebhook>("~/webhooks", Named("Alarms", alarms.Url, assessmentCompleted: true, riskCritical: true));
+        Assert.Null(first.Secret);
+        Assert.Equal(["Assessments", "Alarms"], (await ListAsync(team.Admin)).Select(w => w.Name));
+
+        await team.Auditor.RiskAsync("No backups", 5, 5);
+        await app.SendWebhooksAsync();
+        Assert.Empty(workflows.Requests);
+        Assert.Equal("risk.critical", Assert.Single(alarms.Requests).Headers["webhook-event"]);
+        await CompleteAsync(team.Auditor, await team.Auditor.AssessmentAsync(result: ControlResult.Met));
+        await app.SendWebhooksAsync();
+
+        // The report goes only to the one that asked for it, and each event has an id and a signature of its own.
+        Assert.Equal((JsonValueKind.Object, JsonValueKind.Null), (workflows.Last.Json.GetProperty("report").ValueKind, alarms.Last.Json.GetProperty("report").ValueKind));
+        Assert.NotEqual(workflows.Last.Headers["idempotency-key"], alarms.Last.Headers["idempotency-key"]);
+        foreach (var (request, secret) in new[] { (workflows.Last, Secret), (alarms.Last, second.Secret!) })
+        {
+            Assert.Equal(WebhookSignature.Sign(secret, request.Headers["webhook-timestamp"], request.Headers["idempotency-key"], request.Headers["webhook-event"], request.Body), request.Headers["webhook-signature"]);
+        }
+        var history = await team.Admin.GetAsync<Paged<WebhookEndpoints.DeliveryRow>>($"~/webhooks/{second.Id}/deliveries");
+        Assert.Equal(["assessment.completed", "risk.critical"], history.Items.Select(d => d.Event));
+        Assert.Single(await HistoryAsync(team.Admin));
+
+        // Another secret, a test and a deletion touch only the one that was named.
+        await team.Admin.PostAsync($"~/webhooks/{second.Id}/secret", new { secret = Secret });
+        await team.Admin.PostAsync($"~/webhooks/{second.Id}/test");
+        Assert.Equal(("webhook.test", 1, 3), (alarms.Last.Headers["webhook-event"], workflows.Requests.Count, alarms.Requests.Count));
+        await team.Admin.DeleteAsync($"~/webhooks/{second.Id}");
+        Assert.Equal("Assessments", Assert.Single(await ListAsync(team.Admin)).Name);
+        Assert.Single(await RowsAsync(app, team));
+        await team.Admin.FailsAsync(404, "not_found", HttpMethod.Get, $"~/webhooks/{second.Id}/deliveries");
+    }
+
+    [Fact]
+    public async Task The_address_for_one_webhook_is_the_oldest_of_them()
+    {
+        await using var app = await StartAsync();
+        var team = await app.TeamAsync();
+        await team.Admin.PutAsync("~/webhook", Settings("https://one.example.com/1", riskCritical: false, includeReport: true));
+        Assert.Equal("Webhook", Assert.Single(await ListAsync(team.Admin)).Name);
+        app.Time.Now = app.Time.Now.AddMinutes(1);
+        var second = (await team.Admin.PostAsync<WebhookEndpoints.NewWebhook>("~/webhooks", Named("Alarms", "https://two.example.com/2", riskCritical: true))).Id;
+        await team.Auditor.RiskAsync("No backups", 5, 5);
+
+        Assert.Equal("https://one.example.com/1", (await team.Admin.GetAsync<WebhookEndpoints.WebhookView>("~/webhook")).Url);
+        Assert.Empty(await HistoryAsync(team.Admin));
+        await team.Admin.PutAsync("~/webhook", Settings("https://three.example.com/3", riskCritical: false));
+        var all = await ListAsync(team.Admin);
+        Assert.Equal([("Webhook", "https://three.example.com/3", false), ("Alarms", "https://two.example.com/2", true)], all.Select(w => (w.Name, w.Url, w.RiskCritical)));
+        var delivery = (await team.Admin.GetAsync<Paged<WebhookEndpoints.DeliveryRow>>($"~/webhooks/{second}/deliveries")).Items.Single().Id;
+        await team.Admin.FailsAsync(404, "not_found", HttpMethod.Post, $"~/webhook/deliveries/{delivery}/retry");
+
+        await team.Admin.PutAsync($"~/webhooks/{second}", Named("Critical risks", "https://two.example.com/2", riskCritical: true));
+        await team.Admin.DeleteAsync("~/webhook");
+        Assert.Equal("Critical risks", Assert.Single(await ListAsync(team.Admin)).Name);
+    }
+
+    [Fact]
+    public async Task An_organisation_has_at_most_five_webhooks()
+    {
+        await using var app = await StartAsync();
+        var team = await app.TeamAsync();
+        await team.Admin.FailsAsync(400, "invalid", HttpMethod.Post, "~/webhooks", Named("", "https://hooks.example.com/1", riskCritical: true));
+        await team.Admin.FailsAsync(400, "invalid", HttpMethod.Post, "~/webhooks", Named("Nothing to send", "https://hooks.example.com/1"));
+        await team.Admin.FailsAsync(400, "invalid", HttpMethod.Post, "~/webhooks", Named("Inside", "https://192.168.7.7/1", riskCritical: true));
+        // All at once, so that the limit holds also for those who press at the same time.
+        var answers = await Task.WhenAll(Enumerable.Range(1, 8).Select(i => team.Admin.SendAsync(HttpMethod.Post, "~/webhooks", Named($"Number {i}", $"https://hooks.example.com/{i}", riskCritical: true))));
+        Assert.Equal((5, 3), (answers.Count(a => a.IsSuccessStatusCode), answers.Count(a => (int)a.StatusCode == 409)));
+        await team.Admin.FailsAsync(409, "webhook_limit", HttpMethod.Post, "~/webhooks", Named("One more", "https://hooks.example.com/9", riskCritical: true));
+        await team.Admin.PutAsync("~/webhook", Settings("https://hooks.example.com/10"));
+        Assert.Equal(5, (await ListAsync(team.Admin)).Count);
+    }
+
+    [Fact]
+    public async Task Failed_events_are_counted_for_a_week_and_found_with_a_filter()
+    {
+        await using var broken = await Receiver.StartAsync();
+        await using var working = await Receiver.StartAsync();
+        await using var app = await StartAsync();
+        var team = await app.TeamAsync();
+        var first = (await team.Admin.PostAsync<WebhookEndpoints.NewWebhook>("~/webhooks", Named("Broken", broken.Url, riskCritical: true))).Id;
+        var second = (await team.Admin.PostAsync<WebhookEndpoints.NewWebhook>("~/webhooks", Named("Working", working.Url, riskCritical: true))).Id;
+        broken.Answer = r => r.StatusCode = 400;
+        foreach (var title in new[] { "One", "Two", "Three" })
+        {
+            await team.Auditor.RiskAsync(title, 5, 5);
+        }
+        // One that refuses does not hold up the other.
+        await app.SendWebhooksAsync();
+        Assert.Equal((1, 3), (broken.Requests.Count, working.Requests.Count));
+        await app.SendWebhooksAsync();
+        // A failed test was seen by the one who made it.
+        await team.Admin.PostAsync($"~/webhooks/{first}/test");
+        Assert.Equal([2, 0], (await ListAsync(team.Admin)).Select(w => w.FailedLately));
+
+        async Task<int> CountAsync(Guid webhook, string status) => (await team.Admin.GetAsync<Paged<WebhookEndpoints.DeliveryRow>>($"~/webhooks/{webhook}/deliveries?status={status}")).Total;
+        Assert.Equal((3, 1, 0), (await CountAsync(first, "failed"), await CountAsync(first, "pending"), await CountAsync(first, "delivered")));
+        Assert.Equal((0, 3), (await CountAsync(second, "failed"), await CountAsync(second, "delivered")));
+        Assert.Equal(1, (await team.Admin.GetAsync<Paged<WebhookEndpoints.DeliveryRow>>("~/webhook/deliveries?status=pending")).Total);
+
+        app.Time.Now = app.Time.Now.AddDays(8);
+        Assert.Equal([0, 0], (await ListAsync(await app.SignInAsync(team.People[Role.OrgAdmin].Name, team.Organization))).Select(w => w.FailedLately));
     }
 
     [Fact]
