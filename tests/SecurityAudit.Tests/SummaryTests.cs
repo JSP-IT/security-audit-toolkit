@@ -82,7 +82,8 @@ public sealed class SummaryTests
             Assert.False(summary.TryGetProperty("keys", out _));
         }
         // A platform administrator who is not a member sees nothing of the organisation.
-        Assert.Equal("""{"version":1,"items":[]}""", (await ReadAsync(team.Platform)).GetRawText());
+        await app.UserAsync("Outsider", platformAdmin: true);
+        Assert.Equal("""{"version":1,"items":[]}""", (await ReadAsync(await app.SignInAsync("Outsider"))).GetRawText());
 
         var text = (await ReadAsync(team.Admin)).GetRawText();
         foreach (var hidden in new[] { "Title", "Secret", "sati_", "example.com", "Company", "OrgAdmin" })

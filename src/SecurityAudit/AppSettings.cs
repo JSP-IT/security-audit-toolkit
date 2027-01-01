@@ -99,7 +99,7 @@ public sealed class AppSettings
     }
 
     private static bool IsOrigin(string text) =>
-        Uri.TryCreate(text, UriKind.Absolute, out var url) && url.Scheme is "https" or "http" && url.GetLeftPart(UriPartial.Authority) == text && !text.Contains('*', StringComparison.Ordinal);
+        Uri.TryCreate(text, UriKind.Absolute, out var url) && url.Scheme is "https" or "http" && url.GetLeftPart(UriPartial.Authority) == text && url.UserInfo.Length == 0 && !text.Contains('*', StringComparison.Ordinal);
 
     /// <summary>Half of the settings stops the start, so that nobody believes that single sign-on is on when it is not.</summary>
     private static SsoSettings? ReadSso(Func<string, string?> value, Func<string, string?> secret, bool allowHttp)
