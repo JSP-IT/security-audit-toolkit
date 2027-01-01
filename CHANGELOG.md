@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.1] - 2027-01-01
+
 ### Changed
 
 - The page and the docs of [corrective actions as a file](docs/corrective-actions.md) also name Project Management, which makes a
@@ -91,7 +93,8 @@ First version.
 - Retention rules, Docker Compose with optional https, demonstration data, and pages in Finnish and English with a light
   and a dark theme.
 
-[Unreleased]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.1.0...v0.2.0
