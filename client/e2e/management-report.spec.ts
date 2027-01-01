@@ -208,6 +208,7 @@ test('a webhook is set up, and a failed test tells the reason', async () => {
   await expect(page.getByLabel('Send events')).not.toBeChecked();
   await expect(page.getByRole('heading', { name: 'Sent events' })).toHaveCount(0);
   const address = page.getByLabel('Address of the receiver');
+  await page.getByRole('textbox', { name: 'Name' }).fill('Ticket system');
   await address.fill('https://127.0.0.1/hook');
   await page.getByLabel('Send events').check();
   await page.getByLabel('An assessment is completed').check();
@@ -226,6 +227,11 @@ test('a webhook is set up, and a failed test tells the reason', async () => {
   await button(page, 'Send a test').click();
   await expect(page.getByRole('alert')).toHaveText('No connection to the receiver.');
   await expect(page.getByRole('cell', { name: 'Failed' })).toBeVisible();
+  await accessible(page);
+  await page.getByLabel('Any status').selectOption('delivered');
+  await expect(page.getByText('Nothing found')).toBeVisible();
+  await page.getByRole('link', { name: '← Webhooks' }).click();
+  await expect(page.getByRole('link', { name: 'Ticket system' })).toBeVisible();
   await accessible(page);
 });
 
@@ -263,6 +269,7 @@ test('every control is assessed and the assessment is completed', async () => {
   await expect(auditorPage.getByText('The assessment is complete.')).toBeVisible();
   await expect(button(auditorPage, 'Save')).toHaveCount(0);
 
+  await page.getByRole('link', { name: 'Ticket system' }).click();
   await button(page, 'Refresh').click();
   await expect(page.getByRole('cell', { name: 'An assessment is completed Recovery check' })).toBeVisible();
 });

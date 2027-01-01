@@ -1149,6 +1149,11 @@ namespace SecurityAudit.Data.Migrations
                     b.Property<bool>("IncludeReport")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
                     b.Property<Guid>("OrganizationId")
                         .HasColumnType("uuid");
 
@@ -1175,8 +1180,7 @@ namespace SecurityAudit.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrganizationId")
-                        .IsUnique();
+                    b.HasIndex("OrganizationId");
 
                     b.ToTable("Webhooks");
                 });

@@ -7,7 +7,7 @@
 | Viewer | See everything in the organisation and download reports |
 | Contributor | Also assess controls, add evidence, import reports, register risks and do actions |
 | Auditor | Also make assessments, templates and schedules, complete assessments, accept risks and close them, and read the audit log |
-| Organisation administrator | Also manage people, settings, import tokens and the webhook, delete, and reopen |
+| Organisation administrator | Also manage people, settings, import tokens and webhooks, delete, and reopen |
 | Platform administrator | Create organisations and accounts. Sees the data of an organisation only as its member |
 
 Add people in *Settings → People*. The application sends no email: it shows a **password link**, which you give to the
@@ -98,7 +98,7 @@ The formats are in [import-formats.md](import-formats.md).
 
 ## Webhooks
 
-An organisation administrator can send signed events to another application in *Settings → Webhook*: how to connect one is in
+An organisation administrator can send signed events to another application in *Settings → Webhooks*: how to connect one is in
 [webhooks.md](webhooks.md). For the administrator of the server:
 
 - Receivers in your own network must be named in `OUTBOUND_PRIVATE_HOSTS`. The setting is the same for all organisations, so
