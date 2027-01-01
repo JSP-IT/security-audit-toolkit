@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
 ### Added
 
 - **Imports from two desktop programs**: the privacy summary of Document Privacy Studio and the redaction summary of Local
@@ -15,7 +17,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   one workflow handles the completed assessments and another one the critical risks. The list tells how many events failed
   in the last 7 days, and the history has a filter. The address `/webhook` of the API works as before and means the oldest
   one. A webhook that you already have is kept and named *Webhook*.
-
 - **Numbers for a start page**: `GET /api/v1/summary` tells how many critical and open risks, overdue actions, new findings
   and failed webhooks there are in the person's own organisations, and to administrators when the import tokens end. No
   names of people, no titles. The setting `SUMMARY_ORIGIN` lets the start page of AI Security Workbench read it; without it
@@ -84,7 +85,8 @@ First version.
 - Retention rules, Docker Compose with optional https, demonstration data, and pages in Finnish and English with a light
   and a dark theme.
 
-[Unreleased]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/JSP-IT/security-audit-toolkit/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/JSP-IT/security-audit-toolkit/releases/tag/v0.1.0

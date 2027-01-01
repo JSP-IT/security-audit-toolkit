@@ -62,6 +62,8 @@ key, https and the first administrator.
 | ![A risk with its remediation actions and history](docs/screenshots/risk.png) | ![Findings waiting for a decision](docs/screenshots/import.png) |
 | **The executive summary (PDF)** | **Dark theme** |
 | ![First page of the executive summary](docs/screenshots/report.png) | ![The dashboard in the dark theme](docs/screenshots/dashboard-dark.png) |
+| **Corrective actions for another application** | **Reports** |
+| ![Choosing open actions for a file, with a preview of what goes to it](docs/screenshots/corrective-actions.png) | ![Reports for the management and for the technical staff](docs/screenshots/reports.png) |
 
 The same pictures in Finnish are in [docs/screenshots/fi](docs/screenshots/fi).
 
