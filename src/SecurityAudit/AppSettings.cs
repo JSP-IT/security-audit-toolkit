@@ -102,7 +102,7 @@ public sealed class AppSettings
     }
 
     private static bool IsOrigin(string text) =>
-        Uri.TryCreate(text, UriKind.Absolute, out var url) && url.Scheme is "https" or "http" && url.GetLeftPart(UriPartial.Authority) == text && !text.Contains('*', StringComparison.Ordinal);
+        Uri.TryCreate(text, UriKind.Absolute, out var url) && url.Scheme is "https" or "http" && url.GetLeftPart(UriPartial.Authority) == text && url.UserInfo.Length == 0 && !text.Contains('*', StringComparison.Ordinal);
 
     private static string? ReadPublicUrl(Func<string, string?> value) =>
         Uri.TryCreate(value("PUBLIC_URL"), UriKind.Absolute, out var url) && url.Scheme is "https" or "http" && url.PathAndQuery == "/" && url.Fragment.Length == 0 && url.UserInfo.Length == 0
