@@ -73,6 +73,9 @@ The application reads the reports of these open-source tools, and works without 
 - [data-retention-auditor](https://github.com/JSP-IT/data-retention-auditor): files kept over their retention period
 - [restore-evidence](https://github.com/JSP-IT/restore-evidence): results of backup restore tests
 - [sbom-release-diff](https://github.com/JSP-IT/sbom-release-diff): changes in the components of a software release
+- [Document Privacy Studio](https://github.com/JSP-IT/document-privacy-studio): hidden information of a document, in a
+  summary without names or values
+- [Local Redact Studio](https://github.com/JSP-IT/local-redact-studio): how a file was redacted, as supporting evidence
 
 It also reads an asset inventory as CSV, and the findings of any script in a small JSON format. An unknown version of a
 format is refused. See [import formats](docs/import-formats.md).

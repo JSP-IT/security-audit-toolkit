@@ -57,7 +57,7 @@ builder.Services.AddScoped<Housekeeping>();
 builder.Services.AddScoped<DemoData>();
 builder.Services.AddSingleton<FileStore>();
 builder.Services.AddSingleton<SetupGate>();
-foreach (var adapter in new IImportAdapter[] { new ConfigurationBaselineAdapter(), new DataRetentionAdapter(), new RestoreEvidenceAdapter(), new SbomReleaseDiffAdapter(), new AssetInventoryAdapter(), new FindingsAdapter() })
+foreach (var adapter in new IImportAdapter[] { new ConfigurationBaselineAdapter(), new DataRetentionAdapter(), new RestoreEvidenceAdapter(), new SbomReleaseDiffAdapter(), new DocumentPrivacyAdapter(), new RedactionAdapter(), new AssetInventoryAdapter(), new FindingsAdapter() })
 {
     builder.Services.AddSingleton(adapter);
 }

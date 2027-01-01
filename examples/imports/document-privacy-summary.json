@@ -1,0 +1,28 @@
+{
+  "format": "document-privacy-summary",
+  "version": 1,
+  "tool": { "name": "Document Privacy Studio", "version": "0.3.0" },
+  "document": { "format": "docx" },
+  "status": "partial",
+  "checks": [
+    { "check": "people", "status": "inspected" },
+    { "check": "properties", "status": "inspected" },
+    { "check": "comments", "status": "inspected" },
+    { "check": "tracked_changes", "status": "inspected" },
+    { "check": "external_references", "status": "partial" },
+    { "check": "embedded_objects", "status": "inspected" },
+    { "check": "macros", "status": "not_inspected" },
+    { "check": "hidden_content", "status": "inspected" },
+    { "check": "archive", "status": "inspected" }
+  ],
+  "findings": [
+    { "rule": "ooxml.core.creator", "check": "people", "count": 1 },
+    { "rule": "ooxml.core.last_modified_by", "check": "people", "count": 1 },
+    { "rule": "ooxml.core.dates", "check": "properties", "count": 3 },
+    { "rule": "ooxml.comments", "check": "comments", "count": 3 },
+    { "rule": "ooxml.docx.tracked_changes", "check": "tracked_changes", "count": 12 },
+    { "rule": "ooxml.docx.track_changes_on", "check": "tracked_changes", "count": 1 },
+    { "rule": "ooxml.rels.file_paths", "check": "external_references", "count": 2 }
+  ],
+  "notInspected": ["body_text", "image_metadata", "embedded_object_contents", "macro_code", "binary_parts", "encrypted_documents", "cached_values"]
+}

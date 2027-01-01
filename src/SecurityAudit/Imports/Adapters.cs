@@ -82,6 +82,9 @@ public sealed class SuppliedData
         }
     }
 
+    /// <summary>Whether the file names itself as this format, in any version.</summary>
+    public bool HasFormat(string name) => Json.Has("format", out var format) && format.ValueKind == JsonValueKind.String && format.GetString() == name;
+
     public static AppException Version(IImportAdapter adapter, string found) =>
         AppException.File("import_version", $"This is a {adapter.Key} report of version {Short(found)}. Supported: {string.Join(", ", adapter.Versions)}.", ("adapter", adapter.Key), ("version", Short(found)), ("supported", string.Join(", ", adapter.Versions)));
 
@@ -438,8 +441,7 @@ public sealed class FindingsAdapter : IImportAdapter
     public IReadOnlyList<string> Versions => ["1"];
     public string CategoryKey => "endpoint-security";
 
-    public bool Recognises(SuppliedData data) =>
-        data.Json.Has("format", out var format) && format.ValueKind == JsonValueKind.String && format.GetString() == "security-audit-findings";
+    public bool Recognises(SuppliedData data) => data.HasFormat("security-audit-findings");
 
     public ParsedReport Parse(SuppliedData data, DateOnly today)
     {

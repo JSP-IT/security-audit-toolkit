@@ -99,9 +99,9 @@ describe('texts', () => {
       expect(values.length, type).toBeGreaterThan(2);
       expect(missing(values.map((value) => `${prefix}.${camel(value)}`))).toEqual([]);
     }
-    const adapters = files.filter((file) => /Imports.(Adapters|AssetInventory)\.cs$/.test(file.name)).map((file) => file.text).join('\n');
+    const adapters = files.filter((file) => /Imports.(Adapters|AssetInventory|PrivacyTools)\.cs$/.test(file.name)).map((file) => file.text).join('\n');
     const keys = all(/public string Key => "([^"]+)"/g, adapters);
-    expect(keys.length).toBe(6);
+    expect(keys.length).toBe(8);
     expect(missing(keys.flatMap((key) => [`adapter.${key}`, `adapterText.${key}`]))).toEqual([]);
     const facts = all(/\["(\w+)"\] = /g, adapters).concat(all(/Counts = \[([^\]]+)\]/g, adapters).flatMap((list) => all(/"(\w+)"/g, list)));
     expect(facts.length).toBeGreaterThan(20);

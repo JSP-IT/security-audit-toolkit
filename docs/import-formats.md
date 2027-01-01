@@ -13,6 +13,8 @@ JSON depth of 64. The examples of this page are in [`examples/imports`](../examp
 | `data-retention-auditor` | [data-retention-auditor](https://github.com/JSP-IT/data-retention-auditor), JSON report | `reportVersion` 1.0 | Data retention |
 | `restore-evidence` | [restore-evidence](https://github.com/JSP-IT/restore-evidence), JSON report | `report_schema_version` 1 | Backup and recovery |
 | `sbom-release-diff` | [sbom-release-diff](https://github.com/JSP-IT/sbom-release-diff), JSON report | `report_version` 1 | Software supply chain |
+| `document-privacy-summary` | [Document Privacy Studio](https://github.com/JSP-IT/document-privacy-studio), privacy summary | `version` 1 | Data retention |
+| `redaction-summary` | [Local Redact Studio](https://github.com/JSP-IT/local-redact-studio), redaction summary | `version` 1 | Data retention |
 | `asset-inventory-csv` | A spreadsheet or an inventory system | `asset_v1` | Several |
 | `findings-json` | Your own script | `version` 1 | Any |
 
@@ -29,6 +31,37 @@ None of the tools is needed to use this application, and the application does no
 
 The configuration-baseline report names neither itself nor a version, so it is recognised from its exact fields. If the
 tool changes them, the import says so.
+
+## Summaries of the desktop programs
+
+Two programs that people use on their own computers can save a small summary for this application. A person brings the
+file here: the programs are not connected to anything.
+
+**`document-privacy-summary`** tells which checks of a document found something, with the rules and their counts. It has
+no names, values, file name or checksum of the document.
+
+- Each check that found something is **one finding**, with its rules and counts in the details.
+- The program gives no severities. This application uses one rule: `hidden_content`, `tracked_changes`, `comments`,
+  `macros`, `embedded_objects` and `external_references` are **medium**, because a reader can find more in them than the
+  writer meant. `people`, `properties` and `archive` are **low**. A check that this version does not know is medium.
+- Checks that were made only in part, not at all, or that the file does not mention are listed in the preview and in the
+  import, and the outcome is then never *No remarks*. So is what the program never looks at, such as the visible text.
+- **The full inspection report of the same program is refused.** It has names and values of the document, and an import
+  keeps the original file as evidence. Export the privacy summary instead.
+
+**`redaction-summary`** tells how many things were hidden in a text or a picture, and by which rules, but not what they
+were. **It is supporting evidence of how the file was handled. It does not prove that everything sensitive was found or
+removed.** When all went well there are no findings. Otherwise:
+
+| In the summary | Finding |
+|---|---|
+| `review.confirmed` is false: nobody confirmed the redactions | Medium |
+| `output.verified` is false: the redacted copy was not verified | Medium |
+| `output.remainingValues` is over 0: hidden values are still in the copy | Medium |
+| `output.timedOutSearches` is over 0: a search did not finish | Low |
+| `output.metadataRemoved` is false, and the file is not a text | Low |
+
+The last three can be missing. The import then says that the program did not tell them.
 
 ## Asset inventory (CSV)
 
