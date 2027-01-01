@@ -119,6 +119,11 @@ the person's earlier choices, and the application's own switches write the new c
 takes a change into use when the person comes back to it, without losing what is being written. The language is also saved
 for the person's account. The cookie has nothing secret, and there is nothing to set.
 
+The start page can also show a few numbers from here, such as the open critical risks and the overdue actions. For that, set
+`SUMMARY_ORIGIN` to the address of AI Security Workbench and start the application again. Each person sees the numbers of
+their own organisations, and only while they are signed in here. What is told, and why it is safe, is in
+[api.md](api.md#numbers-for-a-start-page).
+
 ## Watching
 
 - `GET /health` answers 200 when the application and its database work.

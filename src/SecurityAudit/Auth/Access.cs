@@ -47,7 +47,7 @@ public sealed class SessionHandler(IOptionsMonitor<AuthenticationSchemeOptions> 
         {
             return AuthenticateResult.Fail("This way of signing in is off.");
         }
-        if (now - session.LastSeenAt > TimeSpan.FromMinutes(5))
+        if (now - session.LastSeenAt > TimeSpan.FromMinutes(5) && Context.GetEndpoint()?.Metadata.GetMetadata<LeavesSessionIdle>() is null)
         {
             await db.Sessions.Where(s => s.Id == session.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.LastSeenAt, now), Context.RequestAborted);
         }
@@ -96,6 +96,9 @@ public sealed class SessionHandler(IOptionsMonitor<AuthenticationSchemeOptions> 
         MaxAge = lifetime,
     };
 }
+
+/// <summary>On an endpoint that a page asks by itself: it does not count as a person using the application.</summary>
+public sealed class LeavesSessionIdle;
 
 /// <summary>What an endpoint of an organisation needs. Each endpoint names one, and a test checks that none is forgotten.</summary>
 public enum Permission
