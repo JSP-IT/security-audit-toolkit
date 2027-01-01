@@ -868,7 +868,7 @@ export interface StatusRequest {
 export interface Summary {
   version: number;
   items: SummaryItem[];
-  keys: SummaryKey[] | null;
+  keys?: SummaryKey[] | null;
 }
 
 export interface SummaryItem {
