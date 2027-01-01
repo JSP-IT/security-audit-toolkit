@@ -19,8 +19,12 @@ public static class SummaryEndpoints
     public sealed record SummaryItem(string Key, int Value, string Unit, bool Attention, string Path);
     /// <param name="Name">The name that an administrator gave. Never the credential itself.</param>
     public sealed record SummaryKey(string Key, string Name, DateOnly ExpiresOn, string Path);
-    /// <param name="Keys">Credentials that end some day, for those who can renew them. Others do not get the field at all.</param>
-    public sealed record Summary(int Version, IReadOnlyList<SummaryItem> Items, [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<SummaryKey>? Keys);
+    public sealed record Summary(int Version, IReadOnlyList<SummaryItem> Items)
+    {
+        /// <summary>Credentials that end some day, for those who can renew them. Others do not get the field at all.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public IReadOnlyList<SummaryKey>? Keys { get; init; }
+    }
 
     /// <summary>One number of one organisation.</summary>
     private sealed record Part(string Key, int Value, bool Attention, string Page);
@@ -75,7 +79,7 @@ public static class SummaryEndpoints
         }
         // No page shows several organisations at once, so the address is of the one where there is most to see.
         var items = parts.GroupBy(p => p.Key).Select(g => new SummaryItem(g.Key, g.Sum(p => p.Value), "count", g.Any(p => p.Attention), g.MaxBy(p => p.Value)!.Page));
-        return new Summary(1, [.. items], memberships.Any(m => m.Role >= Access.LowestRole(Permission.Manage)) ? keys : null);
+        return new Summary(1, [.. items]) { Keys = memberships.Any(m => m.Role >= Access.LowestRole(Permission.Manage)) ? keys : null };
     }
 
     /// <summary>The same conditions as in the lists that the addresses open.</summary>
