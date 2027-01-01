@@ -485,7 +485,7 @@ export const fi: Record<keyof typeof en, string> = {
 
   'actionExport.open': 'Vie toiseen sovellukseen',
   'actionExport.title': 'Toimenpiteet tiedostona',
-  'actionExport.text': 'Valitse avoimet toimenpiteet, jotka tehdään toisessa sovelluksessa, kuten Business Checklistsissä. Ne tallennetaan tiedostoon, ja viet tiedoston sinne itse. Mitään ei lähetetä, eikä se, mitä siellä tapahtuu, muuta tilaa täällä.',
+  'actionExport.text': 'Valitse avoimet toimenpiteet, jotka tehdään toisessa sovelluksessa, kuten Tarkistuslistoissa. Ne tallennetaan tiedostoon, ja viet tiedoston sinne itse. Mitään ei lähetetä, eikä se, mitä siellä tapahtuu, muuta tilaa täällä.',
   'actionExport.content': 'Tiedostossa on se, mitä näet alla: jokaisen valitun toimenpiteen otsikko, ohjeet, määräpäivä ja vakavuus, sen riskin numero ja otsikko sekä linkki riskiin, jos palvelin tietää oman osoitteensa. Tekijöitä ja omistajia siinä ei ole. Teksteistä korvataan sähköposti- ja IP-osoitteet, avaimet, salasanat ja organisaation omat peitettävät sanat. Tekstiin kirjoitettu nimi jää siihen: lue tekstit ensin.',
   'actionExport.none': 'Täällä ei ole avoimia toimenpiteitä, joita voit muokata.',
   'actionExport.chooseAll': 'Valitse kaikki',
