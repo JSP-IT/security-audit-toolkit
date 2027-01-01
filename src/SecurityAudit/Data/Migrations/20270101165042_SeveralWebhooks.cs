@@ -20,7 +20,8 @@ namespace SecurityAudit.Data.Migrations
                 type: "character varying(80)",
                 maxLength: 80,
                 nullable: false,
-                defaultValue: "");
+                // The name of the webhook that an organisation already has.
+                defaultValue: "Webhook");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Webhooks_OrganizationId",
@@ -31,6 +32,9 @@ namespace SecurityAudit.Data.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            // The older version knows one webhook for an organisation, so only the oldest one stays. The ids follow the time.
+            migrationBuilder.Sql("""DELETE FROM "Webhooks" w USING "Webhooks" older WHERE older."OrganizationId" = w."OrganizationId" AND older."Id" < w."Id";""");
+
             migrationBuilder.DropIndex(
                 name: "IX_Webhooks_OrganizationId",
                 table: "Webhooks");

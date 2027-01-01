@@ -3284,10 +3284,287 @@
         }
       }
     },
+    "/api/v1/organizations/{org}/webhooks": {
+      "get": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "The webhooks, the oldest first",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WebhookRow"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Make a webhook. An organisation can have five",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NamedWebhookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewWebhook"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{org}/webhooks/{id}": {
+      "put": {
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NamedWebhookRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Delete a webhook, its waiting events and its history",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{org}/webhooks/{id}/secret": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Change the secret",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SecretRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewSecret"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{org}/webhooks/{id}/test": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Send a test event now, also when the webhook is off",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{org}/webhooks/{id}/deliveries": {
+      "get": {
+        "tags": [
+          "Webhooks"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "pending",
+                "delivered",
+                "failed"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedOfDeliveryRow"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/organizations/{org}/webhooks/{id}/deliveries/{delivery}/retry": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Send a failed event again",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "delivery",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/v1/organizations/{org}/webhook": {
       "get": {
         "tags": [
-          "Webhook"
+          "The first webhook"
         ],
         "responses": {
           "200": {
@@ -3304,7 +3581,7 @@
       },
       "put": {
         "tags": [
-          "Webhook"
+          "The first webhook"
         ],
         "summary": "Make or change the webhook",
         "requestBody": {
@@ -3332,7 +3609,7 @@
       },
       "delete": {
         "tags": [
-          "Webhook"
+          "The first webhook"
         ],
         "summary": "Delete the webhook, its waiting events and its history",
         "responses": {
@@ -3345,7 +3622,7 @@
     "/api/v1/organizations/{org}/webhook/secret": {
       "post": {
         "tags": [
-          "Webhook"
+          "The first webhook"
         ],
         "summary": "Change the secret",
         "requestBody": {
@@ -3375,7 +3652,7 @@
     "/api/v1/organizations/{org}/webhook/test": {
       "post": {
         "tags": [
-          "Webhook"
+          "The first webhook"
         ],
         "summary": "Send a test event now, also when the webhook is off",
         "responses": {
@@ -3395,9 +3672,21 @@
     "/api/v1/organizations/{org}/webhook/deliveries": {
       "get": {
         "tags": [
-          "Webhook"
+          "The first webhook"
         ],
         "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "pending",
+                "delivered",
+                "failed"
+              ],
+              "type": "string"
+            }
+          },
           {
             "name": "page",
             "in": "query",
@@ -3440,7 +3729,7 @@
     "/api/v1/organizations/{org}/webhook/deliveries/{id}/retry": {
       "post": {
         "tags": [
-          "Webhook"
+          "The first webhook"
         ],
         "summary": "Send a failed event again",
         "parameters": [
@@ -5791,6 +6080,45 @@
           }
         }
       },
+      "NamedWebhookRequest": {
+        "required": [
+          "name",
+          "url",
+          "enabled",
+          "assessmentCompleted",
+          "riskCritical",
+          "includeReport",
+          "secret"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "assessmentCompleted": {
+            "type": "boolean"
+          },
+          "riskCritical": {
+            "type": "boolean"
+          },
+          "includeReport": {
+            "type": "boolean"
+          },
+          "secret": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Only for a new webhook: the secret that the receiver gave. Without it the server makes one."
+          }
+        }
+      },
       "NewSecret": {
         "required": [
           "secret"
@@ -5819,6 +6147,26 @@
           },
           "token": {
             "type": "string"
+          }
+        }
+      },
+      "NewWebhook": {
+        "required": [
+          "id",
+          "secret"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "secret": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "The secret that the server made, shown this once. Null when it was given."
           }
         }
       },
@@ -7942,6 +8290,57 @@
           }
         }
       },
+      "WebhookRow": {
+        "required": [
+          "id",
+          "name",
+          "url",
+          "enabled",
+          "assessmentCompleted",
+          "riskCritical",
+          "includeReport",
+          "secretCreatedAt",
+          "failedLately"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "assessmentCompleted": {
+            "type": "boolean"
+          },
+          "riskCritical": {
+            "type": "boolean"
+          },
+          "includeReport": {
+            "type": "boolean"
+          },
+          "secretCreatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "failedLately": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Events that could not be delivered in the last seven days, without the tests.",
+            "format": "int32"
+          }
+        }
+      },
       "WebhookView": {
         "required": [
           "url",
@@ -8021,7 +8420,10 @@
       "name": "Reports"
     },
     {
-      "name": "Webhook"
+      "name": "Webhooks"
+    },
+    {
+      "name": "The first webhook"
     }
   ]
 }

@@ -476,6 +476,16 @@ export interface MemberView {
   lastSignInAt: string | null;
 }
 
+export interface NamedWebhookRequest {
+  name: string;
+  url: string;
+  enabled: boolean;
+  assessmentCompleted: boolean;
+  riskCritical: boolean;
+  includeReport: boolean;
+  secret: string | null;
+}
+
 export interface NewSecret {
   secret: string | null;
 }
@@ -483,6 +493,11 @@ export interface NewSecret {
 export interface NewToken {
   id: string;
   token: string;
+}
+
+export interface NewWebhook {
+  id: string;
+  secret: string | null;
 }
 
 export interface Onboarding {
@@ -922,6 +937,18 @@ export interface WebhookRequest {
   riskCritical: boolean;
   includeReport: boolean;
   secret: string | null;
+}
+
+export interface WebhookRow {
+  id: string;
+  name: string;
+  url: string;
+  enabled: boolean;
+  assessmentCompleted: boolean;
+  riskCritical: boolean;
+  includeReport: boolean;
+  secretCreatedAt: string;
+  failedLately: number;
 }
 
 export interface WebhookView {
