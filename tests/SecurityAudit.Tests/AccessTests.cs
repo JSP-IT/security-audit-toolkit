@@ -59,6 +59,8 @@ public sealed class AccessTests
                 ["intervalMonths"] = 12,
                 ["leadDays"] = 1,
                 ["enabled"] = true,
+                ["url"] = "https://hooks.example.com/x",
+                ["riskCritical"] = true,
                 ["likelihood"] = 1,
                 ["impact"] = 1,
                 ["archived"] = false,
@@ -121,7 +123,7 @@ public sealed class AccessTests
         string[] Reading(Permission permission) => [.. Endpoints(app).Where(e => e.Method == HttpMethod.Get && e.Permission == permission).Select(e => e.Path).Order(StringComparer.Ordinal)];
         Assert.Equal(["~/audit"], Reading(Permission.Audit));
         // Whoever adds an endpoint here decides about the auditor too.
-        Assert.Equal(["~/import-tokens", "~/members", "~/webhook", "~/webhook/deliveries"], Reading(Permission.Manage));
+        Assert.Equal(["~/import-tokens", "~/members", "~/webhook", "~/webhook/deliveries", "~/webhooks", "~/webhooks/{id:guid}/deliveries"], Reading(Permission.Manage));
 
         var ours = await app.TeamAsync("Our");
         var theirs = await app.TeamAsync("Their");
@@ -229,7 +231,7 @@ public sealed class AccessTests
             Assert.Equal(0, (await ours.Admin.GetAsync<JsonElement>(path)).GetProperty("total").GetInt32());
             Assert.True((await theirs.Admin.GetAsync<JsonElement>(path)).GetProperty("total").GetInt32() > 0, path);
         }
-        foreach (var path in new[] { "~/dashboard", "~/people", "~/members", "~/audit", "~/schedules", "~/import-tokens", "~/reports/remediation?format=json", "~/webhook", "" })
+        foreach (var path in new[] { "~/dashboard", "~/people", "~/members", "~/audit", "~/schedules", "~/import-tokens", "~/reports/remediation?format=json", "~/webhook", "~/webhooks", "" })
         {
             Assert.DoesNotContain("their", (await ours.Admin.GetAsync<JsonElement>(path.Length == 0 ? "~" : path)).GetRawText(), StringComparison.OrdinalIgnoreCase);
         }
@@ -312,6 +314,7 @@ public sealed class AccessTests
             ["import-tokens"] = Ids(("id", token)),
             ["categories"] = Ids(("id", category)),
             ["webhook"] = Ids(("id", delivery)),
+            ["webhooks"] = Ids(("id", (await team.Admin.GetAsync<List<WebhookEndpoints.WebhookRow>>("~/webhooks"))[0].Id), ("delivery", delivery)),
             ["members"] = Ids(("user", team.People[Role.Viewer].Id)),
         };
         foreach (var other in new[] { "", "onboarding", "people", "audit", "dashboard", "reports" })

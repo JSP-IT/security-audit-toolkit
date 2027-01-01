@@ -106,7 +106,7 @@ public enum Permission
     Contribute,
     /// <summary>Auditor and up: templates, assessments, decisions on risks, and reading the audit log.</summary>
     Audit,
-    /// <summary>Organisation administrator: members, settings, tokens and the webhook.</summary>
+    /// <summary>Organisation administrator: members, settings, tokens and the webhooks.</summary>
     Manage,
 }
 

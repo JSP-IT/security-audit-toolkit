@@ -80,11 +80,11 @@ describe('texts', () => {
   });
 
   it('has a text for every event of the audit log and every name in its details', () => {
-    const events = all(/audit\.Add\("([^"]+)"/g);
+    const events = all(/\b[aA]udit\.Add\("([^"]+)"/g);
     expect(events.length).toBeGreaterThan(40);
-    expect(missing([...events, 'assessment.completed', 'assessment.submitted', 'assessment.reopened', 'webhook.created', 'webhook.changed'].map((event) => `audit.${event}`))).toEqual([]);
+    expect(missing([...events, 'assessment.completed', 'assessment.submitted', 'assessment.reopened'].map((event) => `audit.${event}`))).toEqual([]);
     // Only one event has a name that is put together from parts: the three states above.
-    expect(server.match(/audit\.Add\(\$"/g)?.length).toBe(1);
+    expect(server.match(/\b[aA]udit\.Add\(\$"/g)?.length).toBe(1);
     const names = ['actor.system', 'actor.server', 'actor.sso', 'user.active', 'user.disabled', 'user.platformAdmin', 'report.notRedacted', 'redacted.value', 'redacted.key', 'redacted.token'];
     expect(missing(names)).toEqual([]);
     // An event without a detail in words: no "system", "server" or "disabled=True" of the program.

@@ -1,9 +1,11 @@
 # Webhooks
 
-An organisation can have one webhook. It tells another application when something happens, and the receiver decides what to
-do with it: [AI Workflow Toolkit](https://github.com/JSP-IT/ai-workflow-toolkit) can start a workflow, for example.
+A webhook tells another application when something happens, and the receiver decides what to do with it:
+[AI Workflow Toolkit](https://github.com/JSP-IT/ai-workflow-toolkit) can start a workflow, for example.
 
-Nothing is sent until an organisation administrator sets an address in *Settings → Webhook* and turns the events on.
+Nothing is sent until an organisation administrator adds a webhook in *Settings → Webhooks* and turns it on. An
+organisation can have five, and each has its own name, address, secret, events and history. So one workflow can handle
+the completed assessments, and another one the critical risks.
 
 | Event | When |
 |---|---|
@@ -14,7 +16,7 @@ Nothing is sent until an organisation administrator sets an address in *Settings
 ## Setting it up
 
 1. In the receiver, make an address and a secret. In AI Workflow Toolkit, add a webhook trigger to a workflow: it shows both.
-2. In *Settings → Webhook*, give the address and paste the secret. If the receiver does not make secrets, leave the field
+2. In *Settings → Webhooks*, give a name and the address, and paste the secret. If the receiver does not make secrets, leave the field
    empty: the application makes one and shows it once.
 3. Choose the events, turn on *Send events*, save, and press *Send a test*.
 
@@ -123,11 +125,46 @@ loses nothing.
   2, 6 and 12 hours, seven times in all. A longer `Retry-After` with 429 or 503 is respected up to 12 hours.
 - **Any other answer** is final at once. Redirects are never followed.
 - A final failure is written to the audit log. An administrator can send the event again from the history.
-- After a failure the other events of the organisation wait for the next round, so events may arrive in another order.
-  `occurredAt` tells when each one happened.
+- After a failure the other events of the same webhook wait for the next round, so events may arrive in another order.
+  `occurredAt` tells when each one happened. Another webhook does not wait.
+- When two webhooks have chosen the same event, each gets it with an `id` of its own.
+- The list of webhooks tells how many events failed for good in the last 7 days, and the history can be limited to them.
+  Failed tests are in the history, but not in the number.
 
 The content of an event is deleted when it has been delivered. The history, with the content of failed events, is kept for
-30 days. Turning the webhook off stops the waiting events, and deleting it deletes them and the history.
+30 days. Turning a webhook off stops the waiting events, and deleting it deletes them and the history.
+
+## From another program
+
+An organisation administrator can do the same with the API. These are the addresses under
+`/api/v1/organizations/{organisation}`; [api.md](api.md) tells how to sign in.
+
+| Request | Does |
+|---|---|
+| `GET /webhooks` | The webhooks, the oldest first, with `id`, `name` and `failedLately`. Never the secrets |
+| `POST /webhooks` | Adds one. The answer has its `id`, and the `secret` only when the server made it |
+| `PUT /webhooks/{id}` | Changes everything except the secret |
+| `POST /webhooks/{id}/secret` | Changes the secret: `{"secret": "…"}`, or `{}` for a new one that the answer tells |
+| `POST /webhooks/{id}/test` | Sends a test now |
+| `GET /webhooks/{id}/deliveries?status=failed` | The history. `status` is `pending`, `delivered` or `failed` |
+| `POST /webhooks/{id}/deliveries/{delivery}/retry` | Sends a failed event again |
+| `DELETE /webhooks/{id}` | Deletes the webhook with its waiting events and history |
+
+```json
+{
+  "name": "Critical risks",
+  "url": "https://workflows.example.com/hooks/2",
+  "enabled": true,
+  "assessmentCompleted": false,
+  "riskCritical": true,
+  "includeReport": false
+}
+```
+
+Add `secret` with the secret that the receiver gave. Without it the server makes one and tells it in the answer.
+
+The address `/webhook` without an *s* is from the time when an organisation had only one. It works as before and means the
+oldest webhook.
 
 ## How the server is protected
 

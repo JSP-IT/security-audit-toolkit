@@ -35,6 +35,32 @@ public sealed class DatabaseTests
         }
     }
 
+    [Fact]
+    public async Task The_webhook_of_an_older_version_gets_a_name_and_stays_alone_when_going_back()
+    {
+        var name = $"sat_migrate_{Guid.NewGuid():N}";
+        await TemplateDatabase.ExecuteAsync($"CREATE DATABASE {name}");
+        try
+        {
+            await using var db = TemplateDatabase.Context(name);
+            var migrator = db.GetService<IMigrator>();
+            await migrator.MigrateAsync("SingleSignOn");
+            static string Insert(string columns, string values, string id) =>
+                $"""INSERT INTO "Webhooks" ("Id", "OrganizationId", {columns} "Url", "Secret", "SecretCreatedAt", "Enabled", "AssessmentCompleted", "RiskCritical", "IncludeReport") SELECT '{id}', "Id", {values} 'https://hooks.example.com/1', 'x', now(), true, true, false, true FROM "Organizations";""";
+            await TemplateDatabase.ExecuteAsync("""INSERT INTO "Organizations" ("Id", "Name", "Language", "CreatedAt", "Settings", "NextRiskNumber") VALUES (gen_random_uuid(), 'Company', 'en', now(), '{}', 1);""" + Insert("", "", "019ad8f0-1111-7000-8000-000000000001"), name);
+            await migrator.MigrateAsync();
+            Assert.Equal(("Webhook", "https://hooks.example.com/1", true), await db.Webhooks.IgnoreQueryFilters().Select(w => new ValueTuple<string, string, bool>(w.Name, w.Url, w.IncludeReport)).SingleAsync());
+
+            await TemplateDatabase.ExecuteAsync(Insert("\"Name\",", "'Second',", "019ad8f0-1111-7000-8000-000000000002"), name);
+            await migrator.MigrateAsync("SingleSignOn");
+            Assert.Equal("019ad8f0-1111-7000-8000-000000000001", await db.Database.SqlQueryRaw<string>("SELECT \"Id\"::text AS \"Value\" FROM \"Webhooks\"").SingleAsync());
+        }
+        finally
+        {
+            await TemplateDatabase.ExecuteAsync($"DROP DATABASE IF EXISTS {name} WITH (FORCE)");
+        }
+    }
+
     [Theory]
     [InlineData("UPDATE \"AuditEvents\" SET \"Actor\" = 'someone else'")]
     [InlineData("DELETE FROM \"AuditEvents\"")]

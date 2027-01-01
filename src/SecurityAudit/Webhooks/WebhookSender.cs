@@ -13,7 +13,7 @@ namespace SecurityAudit.Webhooks;
 /// <summary>Looks for waiting events every few seconds. The queue is in the database, so nothing is lost in a restart.</summary>
 public sealed class WebhookService(IServiceScopeFactory scopes, TimeProvider clock, ILogger<WebhookService> log) : BackgroundService
 {
-    /// <summary>For one organisation in one round, so that a long queue does not hold up the others.</summary>
+    /// <summary>For one webhook in one round, so that a long queue does not hold up the others.</summary>
     private const int PerRound = 5;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -35,22 +35,22 @@ public sealed class WebhookService(IServiceScopeFactory scopes, TimeProvider clo
 
     public async Task RunAsync(CancellationToken cancel)
     {
-        List<Guid> organizations;
+        List<(Guid Organization, Guid Webhook)> waiting;
         await using (var scope = scopes.CreateAsyncScope())
         {
             var now = clock.UtcNow();
             // Only the ids: the events themselves are read inside their own organisation.
-            organizations = await scope.ServiceProvider.GetRequiredService<AuditDb>().WebhookDeliveries.IgnoreQueryFilters()
-                .Where(d => d.Status == DeliveryStatus.Pending && d.NextAttemptAt <= now).Select(d => d.OrganizationId).Distinct().ToListAsync(cancel);
+            waiting = [.. (await scope.ServiceProvider.GetRequiredService<AuditDb>().WebhookDeliveries.IgnoreQueryFilters()
+                .Where(d => d.Status == DeliveryStatus.Pending && d.NextAttemptAt <= now).Select(d => new { d.OrganizationId, d.WebhookId }).Distinct().ToListAsync(cancel)).Select(d => (d.OrganizationId, d.WebhookId))];
         }
-        await Parallel.ForEachAsync(organizations, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = cancel }, async (organization, stop) =>
+        await Parallel.ForEachAsync(waiting, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = cancel }, async (next, stop) =>
         {
             for (var i = 0; i < PerRound; i++)
             {
                 await using var scope = scopes.CreateAsyncScope();
-                scope.ServiceProvider.GetRequiredService<Tenant>().Enter(organization, Role.OrgAdmin);
+                scope.ServiceProvider.GetRequiredService<Tenant>().Enter(next.Organization, Role.OrgAdmin);
                 // After a failure the rest wait for the next round: a server that does not answer would only be asked in vain.
-                if (!await scope.ServiceProvider.GetRequiredService<WebhookSender>().SendNextAsync(stop))
+                if (!await scope.ServiceProvider.GetRequiredService<WebhookSender>().SendNextAsync(next.Webhook, stop))
                 {
                     return;
                 }
@@ -70,11 +70,11 @@ public sealed class WebhookSender(AuditDb db, Tenant tenant, OutboundGate gate, 
 
     public static int MaxAttempts(string name) => name == WebhookOutbox.Test ? 1 : Waits.Length + 1;
 
-    /// <summary>Takes the oldest waiting event. False when there is none or the attempt failed.</summary>
-    public async Task<bool> SendNextAsync(CancellationToken cancel)
+    /// <summary>Takes the oldest waiting event of the webhook. False when there is none or the attempt failed.</summary>
+    public async Task<bool> SendNextAsync(Guid webhook, CancellationToken cancel)
     {
         var now = clock.UtcNow();
-        var due = db.WebhookDeliveries.Where(d => d.Status == DeliveryStatus.Pending && d.NextAttemptAt <= now);
+        var due = db.WebhookDeliveries.Where(d => d.WebhookId == webhook && d.Status == DeliveryStatus.Pending && d.NextAttemptAt <= now);
         if (await due.OrderBy(d => d.NextAttemptAt).ThenBy(d => d.Id).Select(d => (Guid?)d.Id).FirstOrDefaultAsync(cancel) is not { } id
             // With several servers, only one of them gets to change the row.
             || await due.Where(d => d.Id == id).ExecuteUpdateAsync(d => d.SetProperty(x => x.Attempts, x => x.Attempts + 1).SetProperty(x => x.LastAttemptAt, now).SetProperty(x => x.NextAttemptAt, now + Lease), cancel) == 0)

@@ -199,8 +199,8 @@ public sealed class AuditDb(DbContextOptions<AuditDb> options, Tenant tenant) : 
         modelBuilder.Entity<ImportToken>().HasIndex(t => t.TokenHash).IsUnique();
         modelBuilder.Entity<Webhook>(e =>
         {
+            e.Property(w => w.Name).HasMaxLength(80);
             e.Property(w => w.Url).HasMaxLength(500);
-            e.HasIndex(w => w.OrganizationId).IsUnique();
         });
         modelBuilder.Entity<WebhookDelivery>(e =>
         {
