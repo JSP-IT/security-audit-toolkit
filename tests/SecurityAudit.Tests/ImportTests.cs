@@ -106,7 +106,7 @@ public sealed class ImportTests
     public void A_privacy_summary_gives_one_finding_for_each_check()
     {
         var report = Read(Samples.Import("document-privacy-summary.json"));
-        Assert.Equal([("PEOPLE", Severity.Low), ("PROPERTIES", Severity.Low), ("COMMENTS", Severity.Medium), ("TRACKED_CHANGES", Severity.Medium), ("EXTERNAL_REFERENCES", Severity.Medium)], report.Findings.Select(f => (f.Code, f.Severity)));
+        Assert.Equal("PEOPLE Low, PROPERTIES Low, COMMENTS Medium, TRACKED_CHANGES Medium, EXTERNAL_REFERENCES Medium", string.Join(", ", report.Findings.Select(f => $"{f.Code} {f.Severity}")));
         Assert.Equal("Found: tracked changes (12), change tracking is on (1).", report.Findings[3].Detail);
         Assert.EndsWith("there can be more.", report.Findings[4].Detail, StringComparison.Ordinal);
         Assert.Equal("Löytyi: tekijä (1), viimeksi muokannut (1).", Read(Samples.Import("document-privacy-summary.json"), language: "fi").Findings[0].Detail);
@@ -190,10 +190,10 @@ public sealed class ImportTests
     {
         var report = Read(Changed("redaction-summary.json", j =>
         {
-            foreach (var field in new[] { "metadataRemoved", "remainingValues", "timedOutSearches" })
-            {
-                j["output"]!.AsObject().Remove(field);
-            }
+            var output = j["output"]!.AsObject();
+            output.Remove("metadataRemoved");
+            output.Remove("remainingValues");
+            output.Remove("timedOutSearches");
         }));
         Assert.Equal(("pass", "not told", "not told"), (report.Outcome, report.Facts["remainingValues"], report.Facts["metadataRemoved"]));
         Assert.Equal(("email addresses (4)", "email addresses (1), IPv4 addresses (2)"), (report.Facts["redactedByRule"], report.Facts["proposalsRejected"]));
