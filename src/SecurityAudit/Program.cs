@@ -198,6 +198,7 @@ AssessmentEndpoints.Map(org);
 EvidenceEndpoints.Map(org);
 ImportEndpoints.Map(org, api);
 RiskEndpoints.Map(org);
+ActionExport.Map(org);
 DashboardEndpoints.Map(org);
 ReportEndpoints.Map(org);
 WebhookEndpoints.Map(org);

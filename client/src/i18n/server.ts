@@ -39,6 +39,7 @@ export const finnish: Record<string, string> = {
   'The address must begin with https://.': 'Osoitteen pitää alkaa https://.',
   'The server does not allow connections to this address.': 'Palvelin ei salli yhteyttä tähän osoitteeseen.',
   'Choose at least one event.': 'Valitse ainakin yksi tapahtuma.',
+  'Choose from 1 to 200 actions.': 'Valitse 1–200 toimenpidettä.',
   'The secret must be at least 16 bytes in base64.': 'Salaisuuden pitää olla vähintään 16 tavua base64-muodossa.',
   'The request is not valid.': 'Tiedoissa on virhe.',
 };

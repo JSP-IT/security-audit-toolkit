@@ -130,7 +130,7 @@ public static class RiskEndpoints
         }).Needs(Permission.Contribute);
     }
 
-    private static string Label(Risk risk) => $"R-{risk.Number} {risk.Title}";
+    public static string Label(Risk risk) => $"R-{risk.Number} {risk.Title}";
 
     private static async Task<Risk> FindAsync(AuditDb db, Guid id, CancellationToken cancel) =>
         await db.Risks.SingleOrDefaultAsync(r => r.Id == id, cancel) ?? throw AppException.NotFound();
@@ -142,7 +142,7 @@ public static class RiskEndpoints
     private static bool IsEditor(Risk risk, Tenant tenant, CurrentUser current) =>
         tenant.Role >= Role.Auditor || (tenant.Role == Role.Contributor && (risk.OwnerId == current.Required.Id || risk.CreatedById == current.Required.Id));
 
-    private static void EnsureEditor(Risk risk, Tenant tenant, CurrentUser current)
+    public static void EnsureEditor(Risk risk, Tenant tenant, CurrentUser current)
     {
         if (!IsEditor(risk, tenant, current))
         {
@@ -150,7 +150,7 @@ public static class RiskEndpoints
         }
     }
 
-    private static void EnsureOpen(Risk risk)
+    public static void EnsureOpen(Risk risk)
     {
         if (risk.Status is not (RiskStatus.Open or RiskStatus.InTreatment))
         {
@@ -346,17 +346,22 @@ public static class RiskEndpoints
         await db.SaveChangesAsync(cancel);
     }
 
-    private static async Task<Paged<ActionView>> ActionsAsync(string? search, Choice<ActionStatus>? status, bool? open, Guid? assigneeId, bool? overdue, string? sort, bool? descending, int? page, int? pageSize, AuditDb db, TimeProvider clock, CancellationToken cancel)
+    /// <summary>The filters of the list of actions.</summary>
+    public static IQueryable<RemediationAction> Filter(AuditDb db, DateOnly today, string? search, ActionStatus? status, bool? open, Guid? assigneeId, bool? overdue)
     {
-        var today = clock.Today();
-        var wanted = status?.Value;
         var pattern = Common.Pattern(search);
-        var down = descending ?? false;
-        var query = db.Actions.Where(a => pattern == null || EF.Functions.ILike(a.Title, pattern, Common.EscapeCharacter) || EF.Functions.ILike(a.Risk!.Title, pattern, Common.EscapeCharacter))
-            .Where(a => (wanted == null || a.Status == wanted) && (assigneeId == null || a.AssigneeId == assigneeId))
+        return db.Actions.Where(a => pattern == null || EF.Functions.ILike(a.Title, pattern, Common.EscapeCharacter) || EF.Functions.ILike(a.Risk!.Title, pattern, Common.EscapeCharacter))
+            .Where(a => (status == null || a.Status == status) && (assigneeId == null || a.AssigneeId == assigneeId))
             // The actions of an accepted risk need no work.
             .Where(a => open != true || ((a.Status == ActionStatus.Open || a.Status == ActionStatus.InProgress) && a.Risk!.Status != RiskStatus.Accepted))
             .Where(a => overdue != true || ((a.Status == ActionStatus.Open || a.Status == ActionStatus.InProgress) && a.Risk!.Status != RiskStatus.Accepted && a.DueOn < today));
+    }
+
+    private static async Task<Paged<ActionView>> ActionsAsync(string? search, Choice<ActionStatus>? status, bool? open, Guid? assigneeId, bool? overdue, string? sort, bool? descending, int? page, int? pageSize, AuditDb db, TimeProvider clock, CancellationToken cancel)
+    {
+        var today = clock.Today();
+        var down = descending ?? false;
+        var query = Filter(db, today, search, status?.Value, open, assigneeId, overdue);
         var sorted = sort switch
         {
             null or "dueOn" => query.Sort(a => a.DueOn, down),

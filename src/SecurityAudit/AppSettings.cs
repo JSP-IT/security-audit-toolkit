@@ -21,6 +21,8 @@ public sealed class AppSettings
     public required string[] PrivateHosts { get; init; }
     /// <summary>The one other site whose page may read the summary with the person's session. Null: none.</summary>
     public required string? SummaryOrigin { get; init; }
+    /// <summary>Where people open this application, for the links in files. Null when it is not set, or is not such an address.</summary>
+    public required string? PublicUrl { get; init; }
     /// <summary>The single sign-on provider. Null when everybody signs in here.</summary>
     public required SsoSettings? Sso { get; init; }
     /// <summary>Whether people can have a password here. Always true without single sign-on.</summary>
@@ -93,6 +95,7 @@ public sealed class AppSettings
             PrivateHosts = (Value("OUTBOUND_PRIVATE_HOSTS") ?? "").Split([',', ' '], StringSplitOptions.RemoveEmptyEntries),
             SummaryOrigin = Value("SUMMARY_ORIGIN") is not { } origin || IsOrigin(origin) ? Value("SUMMARY_ORIGIN")
                 : throw new InvalidOperationException("SUMMARY_ORIGIN must be one origin as a browser sends it, such as https://workbench.example.com: in small letters, without a path and without a slash at the end."),
+            PublicUrl = ReadPublicUrl(Value),
             Sso = sso,
             LocalLogin = localLogin,
         };
@@ -100,6 +103,10 @@ public sealed class AppSettings
 
     private static bool IsOrigin(string text) =>
         Uri.TryCreate(text, UriKind.Absolute, out var url) && url.Scheme is "https" or "http" && url.GetLeftPart(UriPartial.Authority) == text && !text.Contains('*', StringComparison.Ordinal);
+
+    private static string? ReadPublicUrl(Func<string, string?> value) =>
+        Uri.TryCreate(value("PUBLIC_URL"), UriKind.Absolute, out var url) && url.Scheme is "https" or "http" && url.PathAndQuery == "/" && url.Fragment.Length == 0 && url.UserInfo.Length == 0
+            ? url.GetLeftPart(UriPartial.Authority) : null;
 
     /// <summary>Half of the settings stops the start, so that nobody believes that single sign-on is on when it is not.</summary>
     private static SsoSettings? ReadSso(Func<string, string?> value, Func<string, string?> secret, bool allowHttp)
@@ -118,10 +125,6 @@ public sealed class AppSettings
         {
             throw new InvalidOperationException("OIDC_ISSUER must use https. In a closed test network OIDC_ALLOW_HTTP=true allows http.");
         }
-        if (value("PUBLIC_URL") is not { } own || !Uri.TryCreate(own, UriKind.Absolute, out var url) || url.Scheme is not ("https" or "http") || url.PathAndQuery != "/" || url.Fragment.Length > 0 || url.UserInfo.Length > 0)
-        {
-            throw new InvalidOperationException("Single sign-on needs PUBLIC_URL: the address where people open this application, such as https://audit.example.com, without a path.");
-        }
         return new SsoSettings
         {
             Issuer = issuer,
@@ -129,7 +132,8 @@ public sealed class AppSettings
             ClientSecret = secret("OIDC_CLIENT_SECRET") is { Length: > 0 } text ? text
                 : throw new InvalidOperationException("Single sign-on needs OIDC_CLIENT_SECRET or OIDC_CLIENT_SECRET_FILE."),
             ProviderName = value("OIDC_PROVIDER_NAME")?.Trim(),
-            PublicUrl = url.GetLeftPart(UriPartial.Authority),
+            PublicUrl = ReadPublicUrl(value)
+                ?? throw new InvalidOperationException("Single sign-on needs PUBLIC_URL: the address where people open this application, such as https://audit.example.com, without a path."),
             Organization = value("OIDC_ORGANIZATION")?.Trim() is { Length: > 0 } organization
                 ? organization.Length <= 160 ? organization : throw new InvalidOperationException("OIDC_ORGANIZATION can have at most 160 characters.") : null,
         };

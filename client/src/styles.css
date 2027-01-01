@@ -918,6 +918,11 @@ td .overdue .small {
   overflow-wrap: anywhere;
 }
 
+/* What goes to a file is under the row of its choice. */
+.rows > li > .exported {
+  flex-basis: 100%;
+}
+
 .rows .small,
 .plain-list .small {
   display: block;

@@ -86,7 +86,8 @@ format is refused. See [import formats](docs/import-formats.md).
 - [Administration](docs/administration.md): roles, backup and restore, updates, retention, redaction
 - [Single sign-on](docs/single-sign-on.md): settings, an example with Keycloak, roles
 - [Reports](docs/reports.md): what they contain and how the result is counted
-- [Import formats](docs/import-formats.md), [webhooks](docs/webhooks.md) and [API](docs/api.md)
+- [Import formats](docs/import-formats.md), [corrective actions as a file](docs/corrective-actions.md),
+  [webhooks](docs/webhooks.md) and [API](docs/api.md)
 - [Architecture](docs/architecture.md): the parts, and how organisations are isolated
 - [Security policy](SECURITY.md), [contributing](CONTRIBUTING.md) and [changelog](CHANGELOG.md)
 

@@ -483,6 +483,17 @@ export const fi: Record<keyof typeof en, string> = {
   'action.finish': 'Merkitse tehdyksi',
   'action.takeBack': 'Ei vielä tehty',
 
+  'actionExport.open': 'Vie toiseen sovellukseen',
+  'actionExport.title': 'Toimenpiteet tiedostona',
+  'actionExport.text': 'Valitse avoimet toimenpiteet, jotka tehdään toisessa sovelluksessa, kuten Business Checklistsissä. Ne tallennetaan tiedostoon, ja viet tiedoston sinne itse. Mitään ei lähetetä, eikä se, mitä siellä tapahtuu, muuta tilaa täällä.',
+  'actionExport.content': 'Tiedostossa on se, mitä näet alla: jokaisen valitun toimenpiteen otsikko, ohjeet, määräpäivä ja vakavuus, sen riskin numero ja otsikko sekä linkki riskiin, jos palvelin tietää oman osoitteensa. Tekijöitä ja omistajia siinä ei ole. Teksteistä korvataan sähköposti- ja IP-osoitteet, avaimet, salasanat ja organisaation omat peitettävät sanat. Tekstiin kirjoitettu nimi jää siihen: lue tekstit ensin.',
+  'actionExport.none': 'Täällä ei ole avoimia toimenpiteitä, joita voit muokata.',
+  'actionExport.chooseAll': 'Valitse kaikki',
+  'actionExport.chooseNone': 'Poista valinnat',
+  'actionExport.more': 'Näkyvissä {n} ensimmäistä, yhteensä {total}. Rajaa luetteloa sen suodattimilla, niin näet muitakin.',
+  'actionExport.save': 'Tallenna tiedosto ({n})',
+  'actionExport.done': 'Tiedosto tallennettiin.',
+
   'report.intro': 'Valitse raportti ja sen sisältö.',
   'report.kind': 'Raportti',
 
@@ -713,6 +724,7 @@ export const fi: Record<keyof typeof en, string> = {
   'audit.action.created': 'Toimenpide lisätty',
   'audit.action.deleted': 'Toimenpide poistettu',
   'audit.action.done': 'Toimenpide tehty',
+  'audit.action.exported': 'Toimenpiteitä tallennettu tiedostoon',
   'audit.action.status_changed': 'Toimenpiteen tilaa muutettu',
   'audit.assessment.submitted': 'Katselmus lähetetty tarkistettavaksi',
   'audit.evidence.downloaded': 'Näyttö ladattu',
@@ -857,6 +869,7 @@ export const fi: Record<keyof typeof en, string> = {
   'error.completed': 'Valmis katselmus ei muutu.',
   'error.not_assessed': 'Anna ensin jokaiselle kontrollille tulos.',
   'error.actions_open': 'Tee ensin kaikki toimenpiteet valmiiksi.',
+  'error.action_finished': 'Valittu toimenpide on jo tehty. Valitse uudelleen.',
   'error.separate_verifier': 'Varmistajan pitää olla toinen henkilö kuin vastuuhenkilö tai työn tekijä.',
   'error.last_admin': 'Organisaatiossa pitää olla vähintään yksi ylläpitäjä.',
   'error.own_account': 'Et voi muuttaa omia oikeuksiasi.',
